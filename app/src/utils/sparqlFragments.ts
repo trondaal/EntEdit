@@ -48,7 +48,7 @@ export const createLanguageFallbackFragment = (
             ${subject} rdfs:label ?${labelVar}_none .
             FILTER(LANG(?${labelVar}_none) = "") .
           }
-          # Fallback to Norwegian if English, or English if Norwegian
+          # Fallback: English, or Norwegian when English is the chosen language
           OPTIONAL {
             ${subject} rdfs:label ?${labelVar}_fallback .
             FILTER(LANG(?${labelVar}_fallback) = "${fallbackLanguage}") .
@@ -89,14 +89,16 @@ export const createSchemaLabelFragment = (
 };
 
 /**
- * Determines the fallback language based on the primary language
- * Currently supports English <-> Norwegian fallback
+ * Determines the fallback language based on the primary language: English for
+ * every language except English itself, which falls back to Norwegian (the
+ * other language the bundled vocabularies label throughout). German therefore
+ * shows English where a German label is missing, never Norwegian.
  *
  * @param language - The primary language code
  * @returns The fallback language code
  */
 export const getFallbackLanguage = (language: string): string => {
-  return language === "no" ? "en" : "no";
+  return language === "en" ? "no" : "en";
 };
 
 /**
@@ -112,4 +114,8 @@ export const notDeprecated = (property: string): string =>
   `FILTER NOT EXISTS { ${property} <http://metadataregistry.org/uri/profile/regap/status> <http://metadataregistry.org/uri/RegStatus/1008> }`;
 
 /** Languages supported by the application */
-export const SUPPORTED_LANGUAGES = ["en", "no"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "no", "de"] as const;
+
+/** Whether a code is one of the application's interface languages */
+export const isSupportedLanguage = (code: string | null | undefined): code is (typeof SUPPORTED_LANGUAGES)[number] =>
+  !!code && (SUPPORTED_LANGUAGES as readonly string[]).includes(code);

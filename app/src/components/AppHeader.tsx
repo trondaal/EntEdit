@@ -24,6 +24,7 @@ import EndpointConfig from "./EndpointConfig";
 import ExportDialog from "./ExportDialog";
 import ImportDialog from "./ImportDialog";
 import LoggingControls from "./LoggingControls";
+import { isSupportedLanguage } from "../utils/sparqlFragments";
 
 interface AppHeaderProps {
   config: SparqlEndpointConfig;
@@ -276,7 +277,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
               color="inherit"
               aria-label={t("labels.help")}
               onClick={() => {
-                const lang = ["no"].includes(selectedLanguage) ? selectedLanguage : "en";
+                const lang = isSupportedLanguage(selectedLanguage) ? selectedLanguage : "en";
                 window.open(`./docs/${lang}/index.html`, "_blank", "noopener,noreferrer");
               }}
             >

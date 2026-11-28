@@ -82,7 +82,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const [showAll, setShowAll] = useState<Partial<Record<FilterField, boolean>>>({});
-  const locale = i18n.language === "no" ? "nb-NO" : "en";
+  const locale = i18n.language === "no" ? "nb-NO" : i18n.language;
   const valueLabel = (value: string) => capitalizeFirstLetter(labels.get(value) ?? localName(value)) ?? value;
 
   const groups = fields.map((field) => {

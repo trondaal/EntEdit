@@ -1,0 +1,120 @@
+{
+  "title": {
+    "create": "{{className}} beschreiben",
+    "edit": "{{className}} bearbeiten",
+    "defaultClassName": "Entität"
+  },
+  "sections": {
+    "labels": "Bezeichnungen",
+    "textMetadata": "Textangaben",
+    "controlledValues": "Kontrollierte Werte",
+    "relatedEntities": "Verbundene Entitäten",
+    "wemiRelationships": "WEMI-Beziehungen",
+    "relatedAgents": "Verbundene Akteure",
+    "relatedWorks": "Verbundene Werke",
+    "relatedExpressions": "Verbundene Expressionen",
+    "relatedManifestations": "Verbundene Manifestationen",
+    "identity": "Identität"
+  },
+  "placeholders": {
+    "enterUri": "Eigene URI eingeben oder leer lassen, um sie automatisch zu erzeugen",
+    "enterValue": "{{propertyName}} eingeben",
+    "filterEntities": "Filtern...",
+    "enterOrGenerateUri": "URI eingeben oder erzeugen"
+  },
+  "tooltips": {
+    "copyUri": "URI kopieren",
+    "dragToReorder": "Zum Umordnen ziehen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "nothingToSave": "Vor dem Speichern einen Wert oder eine Bezeichnung hinzufügen",
+    "noChanges": "Keine Änderungen zu speichern",
+    "languageOfValue": "Sprache dieses Werts: {{lang}}",
+    "requiredMissing": "Vor dem Speichern {{fields}} eingeben",
+    "valueLanguage": "Sprache",
+    "noLanguage": "Keine Sprache",
+    "collapseAll": "Die Werte aller Eigenschaften ausblenden",
+    "expandAll": "Die Werte aller Eigenschaften anzeigen"
+  },
+  "messages": {
+    "noLabel": "Keine Bezeichnung",
+    "noLabels": "Diese Entität hat keine Bezeichnungen. Klicken Sie auf „Bezeichnungen bearbeiten“, um eine hinzuzufügen.",
+    "selectClass": "Wählen Sie im linken Bereich eine Klasse, um eine neue Entität anzulegen.",
+    "noRangeSpecified": "Für diese Eigenschaft ist kein Wertebereich angegeben. Es können keine Entitäten vorgeschlagen werden.",
+    "noEntitiesFound": "Keine Entitäten vom Typ {{typeName}} gefunden",
+    "noEntitiesMatchFilter": "Keine Entitäten passen zum Filter",
+    "selectEntity": "Entität für die Beziehung wählen:",
+    "selectWEMIEntity": "WEMI-Entität für die Beziehung wählen:",
+    "selectRelatedAgent": "Verbundenen Akteur wählen:",
+    "selectRelatedWork": "Verbundenes Werk wählen:",
+    "selectRelatedExpression": "Verbundene Expression wählen:",
+    "selectRelatedManifestation": "Verbundene Manifestation wählen:",
+    "entitySaved": "Entität gespeichert",
+    "entityCreated": "Entität angelegt",
+    "entityDeleted": "Entität gelöscht",
+    "uriCopied": "URI in die Zwischenablage kopiert",
+    "copyFailed": "URI konnte nicht kopiert werden",
+    "writeError": {
+      "network": "Die Datenbank ist nicht erreichbar. Es kann sich um einen schreibgeschützten Demo-Server, einen nicht erreichbaren Endpunkt oder eine Cross-Origin-Einschränkung handeln. Ihre Änderungen wurden nicht gespeichert.",
+      "unauthorized": "Die Datenbank verlangt Benutzername und Passwort, um Änderungen anzunehmen. Geben Sie die Zugangsdaten in den Einstellungen ein.",
+      "forbidden": "Die Datenbank hat die Änderung abgelehnt. Dieser Endpunkt ist schreibgeschützt – typisch für einen Demo-Server. Richten Sie in den Einstellungen einen beschreibbaren Endpunkt ein, um zu speichern.",
+      "server": "Die Datenbank hat einen Fehler gemeldet und die Änderung nicht übernommen. Versuchen Sie es erneut oder prüfen Sie die Serverprotokolle."
+    },
+    "uriInUse": "Dieser Identifikator wird bereits von „{{label}}“ ({{types}}) verwendet. Wählen Sie einen anderen Identifikator oder öffnen Sie die vorhandene Entität aus der Liste.",
+    "saveConflict": "Jemand anderes hat diese Entität geändert, während Sie sie bearbeitet haben ({{properties}}). Laden Sie mit „Aktualisieren“ die andere Fassung und nehmen Sie Ihre Änderungen dann erneut vor.",
+    "invalidUri": "Das ist keine gültige URI",
+    "duplicateValue": "Für diese Eigenschaft bereits erfasst – wird beim Speichern entfernt"
+  },
+  "labelManager": {
+    "title": "Bezeichnungen verwalten",
+    "empty": "Noch keine Bezeichnungen – klicken Sie auf „Hinzufügen“, um eine anzulegen",
+    "placeholders": {
+      "labelValue": "Bezeichnung"
+    },
+    "tooltips": {
+      "delete": "Löschen"
+    },
+    "errors": {
+      "duplicateLanguage": "Es gibt bereits eine Bezeichnung in der Sprache „{{lang}}“",
+      "duplicateNoLanguage": "Es gibt bereits eine Bezeichnung ohne Sprachangabe"
+    }
+  },
+  "dialogs": {
+    "delete": {
+      "title": "Entität löschen",
+      "message": "Möchten Sie diese Entität wirklich löschen? Dabei werden alle Aussagen über diese Entität endgültig aus der Datenbank entfernt; das lässt sich nicht rückgängig machen.",
+      "entityLabel": "Entität: {{entityName}}"
+    },
+    "discard": {
+      "title": "Änderungen verwerfen?",
+      "message": "Sie haben ungespeicherte Änderungen. Beim Abbrechen werden alle Änderungen dieser Bearbeitung verworfen.",
+      "confirm": "Änderungen verwerfen"
+    },
+    "export": {
+      "title": "Entitäten exportieren",
+      "description": "Wählen Sie die Entitätstypen, die als Turtle-RDF-Datei exportiert werden sollen.",
+      "selectAll": "Alle auswählen",
+      "largeWarning": "Sie sind dabei, {{count}} Entitäten zu exportieren. Das Ergebnis kann groß sein und einige Zeit brauchen. Sehr große Exporte können mehr sein, als die Datenbank in einer Abfrage bewältigt; der Export von GraphDB selbst kann stattdessen das ganze Repository exportieren.",
+      "tooLarge": "Der Export ist zu groß, um ihn in einer Abfrage zusammenzustellen: Speicher oder Zeit haben nicht gereicht.",
+      "useWorkbench": "Exportieren Sie weniger Entitätstypen auf einmal oder verwenden Sie den Export von GraphDB: Öffnen Sie in der GraphDB Workbench Explore → Graphs overview und wählen Sie Export repository. Wählen Sie Turtle* (oder TriG*, das auch benannte Graphen erhält), damit die Reihenfolge der Werte erhalten bleibt.",
+      "openWorkbench": "GraphDB-Export öffnen",
+      "exportAnyway": "Trotzdem exportieren",
+      "exportButton": "Exportieren ({{count}})"
+    },
+    "turtleExport": {
+      "title": "Als Turtle exportieren",
+      "copyButton": "In die Zwischenablage kopieren",
+      "downloadButton": "{{extension}} herunterladen",
+      "valueOrderOption": "Reihenfolge der Werte einschließen (Turtle-star)",
+      "valueOrderHelp": "Fügt die im Editor festgelegte Reihenfolge der Werte als RDF-star-Annotationen hinzu. GraphDB und Turtle 1.2 lesen sie, gewöhnliche Turtle-Werkzeuge nicht.",
+      "copied": "Turtle in die Zwischenablage kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+      "errorMessage": "Daten der Entität konnten nicht geladen werden: {{message}}"
+    }
+  },
+  "values": {
+    "collapse": "Werte von {{property}} ausblenden",
+    "expand": "Werte von {{property}} anzeigen",
+    "showMore": "{{count}} weitere anzeigen (noch {{left}})"
+  }
+}

@@ -4,8 +4,10 @@ import { initReactI18next } from "react-i18next";
 // Import translation files
 import commonEN from "../locales/en/common.json";
 import commonNO from "../locales/no/common.json";
+import commonDE from "../locales/de/common.json";
 import entityEditorEN from "../locales/en/entityEditor.json";
 import entityEditorNO from "../locales/no/entityEditor.json";
+import entityEditorDE from "../locales/de/entityEditor.json";
 
 i18n
   .use(initReactI18next)
@@ -18,6 +20,10 @@ i18n
       no: {
         common: commonNO,
         entityEditor: entityEditorNO,
+      },
+      de: {
+        common: commonDE,
+        entityEditor: entityEditorDE,
       },
     },
     lng: "en", // default language
