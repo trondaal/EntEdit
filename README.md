@@ -26,7 +26,7 @@ without changing the browser's saved settings.
 - Manage multilingual labels (rdfs:label)
 - Navigate WEMI relationships (Work → Expression → Manifestation → Item)
 - Link entities to agents (creators, contributors, etc.)
-- English and Norwegian interface
+- English, Norwegian and German interface
 
 ## Getting started
 
@@ -178,7 +178,7 @@ header.
 |---|---|
 | SPARQL endpoint | URL of the GraphDB repository |
 | Username / password | Optional, for repositories that require a login |
-| Language | Interface language (English / Norwegian) |
+| Language | Interface language (English / Norwegian / German) |
 | Cataloguing style | How visible RDF identifiers and labels are while editing |
 
 **Cataloguing style** covers two ways of working. *Classic cataloguing* keeps
@@ -198,7 +198,7 @@ which is handy for handing a class a single link.
   the example collections, hosting GraphDB yourself, troubleshooting
 
 Both are also served by your own installation, under `/entedit/docs/`, and are
-available in Norwegian.
+available in Norwegian and German.
 
 ## For developers and administrators
 

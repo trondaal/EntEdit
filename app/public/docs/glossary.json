@@ -1,39 +1,48 @@
 {
-  "_comment": "Terminology glossary for translating EntEdit documentation. English is the source language. Property labels (marked with 'ui: true') are what the user sees in the application — use these exact terms in documentation. This file is maintained alongside the English docs and consulted when translating.",
+  "_comment": "Terminology glossary for translating EntEdit documentation. English is the source language. Property labels (marked with 'ui: true') are what the user sees in the application — use these exact terms in documentation. This file is maintained alongside the English docs and consulted when translating. Columns: 'no' Norwegian, 'de' German. German property labels are the RDA Registry's own German labels (database/types/entedit_profile/labels.de.ttl); open German questions are in TRANSLATION-REVIEW-DE.md.",
   "classes": {
-    "_policy": "WEMI class names are translated in each language. They appear in entity badges, prose, entity-tree diagrams, and example cards.",
+    "_policy": "WEMI class names are translated in each language. They appear in entity badges, prose, entity-tree diagrams, and example cards. German follows RDA's German class labels: das Werk, die Expression, die Manifestation, das Exemplar, der Akteur.",
     "Work": {
-      "no": "Verk"
+      "no": "Verk",
+      "de": "Werk"
     },
     "Expression": {
-      "no": "Uttrykk"
+      "no": "Uttrykk",
+      "de": "Expression"
     },
     "Manifestation": {
-      "no": "Manifestasjon"
+      "no": "Manifestasjon",
+      "de": "Manifestation"
     },
     "Item": {
-      "no": "Eksemplar"
+      "no": "Eksemplar",
+      "de": "Exemplar"
     },
     "Agent": {
-      "no": "Agent"
+      "no": "Agent",
+      "de": "Akteur"
     }
   },
   "wemi_relationships": {
     "_policy": "These are the labels the user sees on relationship dropdowns in the UI. When the user has Norwegian selected, the database returns the Norwegian label. Documentation for each language should use the label the user actually sees.",
     "has expression of work": {
       "no": "har uttrykk av verk",
+      "de": "hat Expression eines Werks",
       "ui": true
     },
     "is expression of work": {
       "no": "er uttrykk av verk",
+      "de": "hat durch eine Expression realisiertes Werk",
       "ui": true
     },
     "has expression manifested": {
       "no": "har uttrykk",
+      "de": "hat in der Manifestation verkörperte Expression",
       "ui": true
     },
     "has manifestation of expression": {
       "no": "har manifestasjon",
+      "de": "hat Manifestation einer Expression",
       "ui": true
     }
   },
@@ -41,152 +50,189 @@
     "_policy": "Same as WEMI relationships — use the label the user sees in the UI for the given language.",
     "has author": {
       "no": "har forfatter",
+      "de": "hat Verfasserin/Verfasser (Akteur)",
       "ui": true
     },
     "is author of": {
       "no": "forfatter",
+      "de": "ist Akteur als Verfasserin/Verfasser von",
       "ui": true
     },
     "has translator": {
       "no": "har oversetter",
+      "de": "hat Übersetzerin/Übersetzer (Akteur)",
       "ui": true
     },
     "is translator of": {
       "no": "er oversetter av",
+      "de": "ist Akteur als Übersetzerin/Übersetzer von",
       "ui": true
     },
     "has performer": {
       "no": "har utøver",
+      "de": "hat Ausführende/Ausführenden (Akteur)",
       "ui": true
     },
     "is performer of": {
       "no": "er utøver i",
+      "de": "ist Akteur als Ausführende/Ausführender von",
       "ui": true
     },
     "has narrator": {
       "no": "har forteller",
+      "de": "hat Geschichtenerzählerin/Geschichtenerzähler (Akteur)",
       "ui": true
     },
     "is narrator of": {
       "no": "er forteller av",
+      "de": "ist Akteur als Geschichtenerzählerin/Geschichtenerzähler von",
       "ui": true
     },
     "has publisher": {
       "no": "har utgiver",
+      "de": "hat Verlag (Akteur)",
       "ui": true
     },
     "has creator": {
       "no": "har skaper",
+      "de": "hat geistige Schöpferin/geistigen Schöpfer eines Werks (Akteur)",
       "ui": true
     },
     "is creator of": {
       "no": "er skaper av",
+      "de": "ist Akteur als geistige Schöpferin/geistiger Schöpfer eines Werks von",
       "ui": true
     },
     "has editor": {
       "no": "har redaktør",
+      "de": "hat Aggregatorin/Aggregator (Akteur)",
       "ui": true
     },
     "is editor of": {
       "no": "er redaktør av",
+      "de": "ist Akteur als Aggregatorin/Aggregator von",
       "ui": true
     },
     "has director": {
       "no": "har regissør",
+      "de": "hat Regisseurin/Regisseur (Akteur)",
       "ui": true
     },
     "has film director": {
       "no": "har filmregissør",
+      "de": "hat Filmregisseurin/Filmregisseur (Akteur)",
       "ui": true
     },
     "has composer": {
       "no": "har komponist for verk",
+      "de": "hat Komponistin/Komponisten eines Werks (Akteur)",
       "ui": true
     },
     "has conductor": {
       "no": "har dirigent",
+      "de": "hat Dirigentin/Dirigent (Akteur)",
       "ui": true
     },
     "has singer": {
       "no": "har sanger",
+      "de": "hat Sängerin/Sänger (Akteur)",
       "ui": true
     },
     "has instrumentalist": {
       "no": "har instrumentalist",
+      "de": "hat Instrumentalmusikerin/Instrumentalmusiker (Akteur)",
       "ui": true
     },
     "has actor": {
       "no": "har skuespiller",
+      "de": "hat Schauspielerin/Schauspieler (Akteur)",
       "ui": true
     },
     "has author of introduction": {
       "no": "har forfatter av innledning",
+      "de": "hat Verfasserin/Verfasser einer Einleitung",
       "ui": true
     },
     "is author of introduction in": {
       "no": "er forfatter av innledning i",
+      "de": "ist Verfasserin/Verfasser einer Einleitung in",
       "ui": true
     },
     "has illustrator": {
       "no": "har illustratør",
+      "de": "hat Illustratorin/Illustrator",
       "ui": true
     },
     "is illustrator in": {
       "no": "er illustratør i",
+      "de": "ist Illustratorin/Illustrator in",
       "ui": true
     },
     "has author of foreword": {
       "no": "har forfatter av forord",
+      "de": "hat Verfasserin/Verfasser eines Vorworts",
       "ui": true
     },
     "is author of foreword in": {
       "no": "er forfatter av forord i",
+      "de": "ist Verfasserin/Verfasser eines Vorworts in",
       "ui": true
     },
     "has author of afterword": {
       "no": "har forfatter av etterord",
+      "de": "hat Verfasserin/Verfasser eines Nachworts",
       "ui": true
     },
     "is author of afterword in": {
       "no": "er forfatter av etterord i",
+      "de": "ist Verfasserin/Verfasser eines Nachworts in",
       "ui": true
     },
     "has annotator": {
       "no": "har kommentator",
+      "de": "hat Kommentatorin/Kommentator",
       "ui": true
     },
     "is annotator in": {
       "no": "er kommentator i",
+      "de": "ist Kommentatorin/Kommentator in",
       "ui": true
     },
     "has photographer": {
       "no": "har fotograf",
+      "de": "hat Fotografin/Fotograf",
       "ui": true
     },
     "is photographer in": {
       "no": "er fotograf i",
+      "de": "ist Fotografin/Fotograf in",
       "ui": true
     },
     "has alternate identity": {
       "no": "har alternativ identitet",
+      "de": "hat andere Identität",
       "ui": true
     },
     "has real identity": {
       "no": "har virkelig identitet",
+      "de": "hat wirkliche Identität",
       "ui": true
     }
   },
   "work_relationships": {
     "is motion picture adaptation of": {
       "no": "er filmatisering av",
+      "de": "ist Filmbearbeitung von (Werk)",
       "ui": true
     },
     "has subject (work)": {
       "no": "har emne (verk)",
+      "de": "hat Thema (Werk)",
       "ui": true
     },
     "has subject (agent)": {
       "no": "har emne (agent)",
+      "de": "hat Thema (Akteur)",
       "ui": true
     }
   },
@@ -194,90 +240,112 @@
     "_policy": "These are the labels shown in the 'Text metadata' and 'Controlled values' sections of the editor. They come from the database.",
     "title of work": {
       "no": "tittel",
+      "de": "hat bevorzugten Titel eines Werks",
       "ui": true
     },
     "title variant": {
       "no": "tittelvariant",
+      "de": "hat abweichenden Titel eines Werks",
       "ui": true
     },
     "title of expression": {
       "no": "tittel",
+      "de": "hat bevorzugten Titel einer Expression",
       "ui": true
     },
     "title proper": {
       "no": "tittel",
+      "de": "hat Haupttitel",
       "ui": true
     },
     "other title information": {
       "no": "annen tittelinformasjon",
+      "de": "hat Titelzusatz",
       "ui": true
     },
     "statement of responsibility": {
       "no": "ansvarsangivelse",
+      "de": "hat Verantwortlichkeitsangabe",
       "ui": true
     },
     "access point name": {
       "no": "navn",
+      "de": "hat bevorzugten Namen eines Akteurs",
       "ui": true
     },
     "name variant": {
       "no": "variant av navn",
+      "de": "hat abweichenden Namen eines Akteurs",
       "ui": true
     },
     "dates": {
       "no": "årstall",
+      "de": "hat mit Akteur in Beziehung stehenden Zeitraum",
       "ui": true
     },
     "place of publication": {
       "no": "utgivelsessted",
+      "de": "hat Erscheinungsort",
       "ui": true
     },
     "publisher name": {
       "no": "navn på utgiver",
+      "de": "hat Verlagsnamen",
       "ui": true
     },
     "date of publication": {
       "no": "utgivelsesdato",
+      "de": "hat Erscheinungsdatum",
       "ui": true
     },
     "edition": {
       "no": "utgave",
+      "de": "hat Ausgabevermerk",
       "ui": true
     },
     "extent": {
       "no": "omfang",
+      "de": "hat Umfang einer Manifestation",
       "ui": true
     },
     "dimensions": {
       "no": "dimensjon",
+      "de": "hat Maße",
       "ui": true
     },
     "identifier": {
       "no": "identifikator",
+      "de": "hat Identifikator für eine Manifestation",
       "ui": true
     },
     "note": {
       "no": "note",
+      "de": "hat Anmerkung zur Manifestation",
       "ui": true
     },
     "series statement": {
       "no": "serieangivelse",
+      "de": "hat Gesamttitelangabe",
       "ui": true
     },
     "series numbering": {
       "no": "nummerering i serie",
+      "de": "hat Zählung einer fortlaufenden Ressource",
       "ui": true
     },
     "numbering": {
       "no": "nummerering",
+      "de": "hat Zählung eines Teils",
       "ui": true
     },
     "subject": {
       "no": "emne",
+      "de": "hat Thema",
       "ui": true
     },
     "date": {
       "no": "dato",
+      "de": "hat Datum eines Werks",
       "ui": true
     }
   },
@@ -285,284 +353,365 @@
     "_policy": "Section headings and dropdown labels for controlled values.",
     "Language": {
       "no": "Språk",
+      "de": "Sprache",
       "ui": true
     },
     "Content type": {
       "no": "Innholdstype",
+      "de": "Inhaltstyp",
       "ui": true
     },
     "Media type": {
       "no": "Medietype",
+      "de": "Medientyp",
       "ui": true
     },
     "Carrier type": {
       "no": "Bærertype",
+      "de": "Datenträgertyp",
       "ui": true
     },
     "Category of work": {
       "no": "Verkskategori",
+      "de": "Werkkategorie",
       "ui": true
     },
     "Genre or form": {
       "no": "Sjanger eller form",
+      "de": "Gattung oder Form",
       "ui": true
     }
   },
   "ui_sections": {
-    "_policy": "Section headings and button labels in the application UI. These come from the i18n locale files. The term \"label\" is deliberately not translated into Norwegian: it names the rdfs:label property, and \"etikett\" invites confusion with other senses of the word. Plural \"labels\", definite \"labelen\"/\"labelene\".",
+    "_policy": "Section headings and button labels in the application UI. These come from the i18n locale files. The term \"label\" is deliberately not translated into Norwegian: it names the rdfs:label property, and \"etikett\" invites confusion with other senses of the word. Plural \"labels\", definite \"labelen\"/\"labelene\". German translates \"label\" as \"Bezeichnung\" (plural \"Bezeichnungen\").",
     "Text metadata": {
-      "no": "Tekstmetadata"
+      "no": "Tekstmetadata",
+      "de": "Textangaben"
     },
     "Controlled values": {
-      "no": "Kontrollerte verdier"
+      "no": "Kontrollerte verdier",
+      "de": "Kontrollierte Werte"
     },
     "WEMI relationships": {
-      "no": "WEMI-relasjoner"
+      "no": "WEMI-relasjoner",
+      "de": "WEMI-Beziehungen"
     },
     "Related Agents": {
-      "no": "Relaterte agenter"
+      "no": "Relaterte agenter",
+      "de": "Verbundene Akteure"
     },
     "Related Works": {
-      "no": "Relaterte verk"
+      "no": "Relaterte verk",
+      "de": "Verbundene Werke"
     },
     "Related Expressions": {
-      "no": "Relaterte uttrykk"
+      "no": "Relaterte uttrykk",
+      "de": "Verbundene Expressionen"
     },
     "Related Manifestations": {
-      "no": "Relaterte manifestasjoner"
+      "no": "Relaterte manifestasjoner",
+      "de": "Verbundene Manifestationen"
     },
     "Edit": {
-      "no": "Rediger"
+      "no": "Rediger",
+      "de": "Bearbeiten"
     },
     "Save": {
-      "no": "Lagre"
+      "no": "Lagre",
+      "de": "Speichern"
     },
     "Cancel": {
-      "no": "Avbryt"
+      "no": "Avbryt",
+      "de": "Abbrechen"
     },
     "Delete": {
-      "no": "Slett"
+      "no": "Slett",
+      "de": "Löschen"
     },
     "New": {
-      "no": "Ny"
+      "no": "Ny",
+      "de": "Neu"
     },
     "Add": {
-      "no": "Legg til"
+      "no": "Legg til",
+      "de": "Hinzufügen"
     },
     "Apply": {
-      "no": "Bruk"
+      "no": "Bruk",
+      "de": "Übernehmen"
     },
     "Export as Turtle": {
-      "no": "Eksporter som Turtle"
+      "no": "Eksporter som Turtle",
+      "de": "Als Turtle exportieren"
     },
     "Graph": {
-      "no": "Graf"
+      "no": "Graf",
+      "de": "Graph"
     },
     "Download .ttl": {
-      "no": "Last ned .ttl"
+      "no": "Last ned .ttl",
+      "de": ".ttl herunterladen"
     },
     "Copy to Clipboard": {
-      "no": "Kopier til utklippstavle"
+      "no": "Kopier til utklippstavle",
+      "de": "In die Zwischenablage kopieren"
     },
     "Entity Editor": {
-      "no": "Entitetseditor"
+      "no": "Entitetseditor",
+      "de": "Entitätseditor"
     },
     "Search": {
-      "no": "Søk"
+      "no": "Søk",
+      "de": "Suche"
     },
     "Refresh": {
-      "no": "Oppdater"
+      "no": "Oppdater",
+      "de": "Aktualisieren"
     },
     "Save & refresh": {
-      "no": "Lagre og oppdater"
+      "no": "Lagre og oppdater",
+      "de": "Speichern und aktualisieren"
     },
     "Discard & refresh": {
-      "no": "Forkast og oppdater"
+      "no": "Forkast og oppdater",
+      "de": "Verwerfen und aktualisieren"
     },
     "Import": {
-      "no": "Importer"
+      "no": "Importer",
+      "de": "Importieren"
     },
     "Start logging": {
-      "no": "Start logging"
+      "no": "Start logging",
+      "de": "Protokollierung starten"
     },
     "Logging": {
       "no": "Logger",
+      "de": "Protokollierung",
       "_note": "Label on the recording indicator chip while a logging session is running."
     },
     "Download Log": {
-      "no": "Last ned logg"
+      "no": "Last ned logg",
+      "de": "Protokoll herunterladen"
     },
     "Identity": {
       "no": "Identifikasjon",
+      "de": "Identität",
       "ui": true
     },
     "Identifier (URI)": {
       "no": "Identifikator (URI)",
+      "de": "Identifikator (URI)",
       "ui": true
     },
     "Labels": {
       "no": "Labels",
+      "de": "Bezeichnungen",
       "ui": true
     },
     "Edit labels": {
       "no": "Rediger labels",
+      "de": "Bezeichnungen bearbeiten",
       "ui": true
     },
     "Identifier and labels…": {
       "no": "Identifikator og labels …",
+      "de": "Identifikator und Bezeichnungen…",
       "ui": true
     },
     "Cataloguing style": {
       "no": "Katalogiseringsstil",
+      "de": "Katalogisierungsstil",
       "ui": true
     },
     "Classic cataloguing": {
       "no": "Klassisk katalogisering",
+      "de": "Klassische Katalogisierung",
       "ui": true
     },
     "Semantic web cataloguing": {
       "no": "Semantisk katalogisering",
+      "de": "Semantic-Web-Katalogisierung",
       "ui": true
     },
     "Show in the form": {
       "no": "Vis i skjemaet",
+      "de": "Im Formular anzeigen",
       "ui": true
     },
     "Require before saving": {
       "no": "Påkrevd før lagring",
+      "de": "Vor dem Speichern verlangen",
       "ui": true
     },
     "inferred": {
       "no": "utledet",
+      "de": "abgeleitet",
       "ui": true
     },
     "Mark values the database inferred": {
       "no": "Merk verdier databasen har utledet",
+      "de": "Von der Datenbank abgeleitete Werte kennzeichnen",
       "ui": true
     },
     "No language": {
       "no": "Uten språk",
+      "de": "Keine Sprache",
       "ui": true
     },
     "Show the language of text values": {
       "no": "Vis språket til tekstverdier",
+      "de": "Sprache von Textwerten anzeigen",
       "ui": true
     },
     "Generate": {
       "no": "Generer",
+      "de": "Erzeugen",
       "ui": true
     },
     "Graph for new data": {
       "no": "Graf for nye data",
+      "de": "Graph für neue Daten",
       "ui": true
     },
     "Where new data is saved": {
       "no": "Hvor nye data lagres",
+      "de": "Wo neue Daten gespeichert werden",
       "ui": true
     },
     "Change…": {
       "no": "Endre…",
+      "de": "Ändern…",
       "ui": true
     },
     "Use the default": {
       "no": "Bruk standard",
+      "de": "Standard verwenden",
       "ui": true
     },
     "Settings": {
       "no": "Innstillinger",
+      "de": "Einstellungen",
       "ui": true
     }
   },
   "general_terms": {
     "_policy": "Domain terms used in descriptive text throughout the documentation.",
     "entity": {
-      "no": "entitet"
+      "no": "entitet",
+      "de": "Entität"
     },
     "entity (plural)": {
-      "no": "entiteter"
+      "no": "entiteter",
+      "de": "Entitäten"
     },
     "class": {
-      "no": "klasse"
+      "no": "klasse",
+      "de": "Klasse"
     },
     "class (plural)": {
-      "no": "klasser"
+      "no": "klasser",
+      "de": "Klassen"
     },
     "property": {
-      "no": "egenskap"
+      "no": "egenskap",
+      "de": "Eigenschaft"
     },
     "property (plural)": {
-      "no": "egenskaper"
+      "no": "egenskaper",
+      "de": "Eigenschaften"
     },
     "label": {
-      "no": "label"
+      "no": "label",
+      "de": "Bezeichnung"
     },
     "label (plural)": {
-      "no": "labels"
+      "no": "labels",
+      "de": "Bezeichnungen"
     },
     "relationship": {
-      "no": "relasjon"
+      "no": "relasjon",
+      "de": "Beziehung"
     },
     "relationship (plural)": {
-      "no": "relasjoner"
+      "no": "relasjoner",
+      "de": "Beziehungen"
     },
     "triple": {
-      "no": "trippel"
+      "no": "trippel",
+      "de": "Tripel"
     },
     "graph database": {
-      "no": "grafdatabase"
+      "no": "grafdatabase",
+      "de": "Graphdatenbank"
     },
     "endpoint": {
-      "no": "endepunkt"
+      "no": "endepunkt",
+      "de": "Endpunkt"
     },
     "ontology": {
-      "no": "ontologi"
+      "no": "ontologi",
+      "de": "Ontologie"
     },
     "vocabulary": {
-      "no": "vokabular"
+      "no": "vokabular",
+      "de": "Vokabular"
     },
     "translation": {
-      "no": "oversettelse"
+      "no": "oversettelse",
+      "de": "Übersetzung"
     },
     "adaptation": {
-      "no": "tilpasning"
+      "no": "tilpasning",
+      "de": "Bearbeitung"
     },
     "omnibus": {
-      "no": "omnibus"
+      "no": "omnibus",
+      "de": "Sammelband"
     },
     "anthology": {
-      "no": "antologi"
+      "no": "antologi",
+      "de": "Anthologie"
     },
     "cataloguing": {
-      "no": "katalogisering"
+      "no": "katalogisering",
+      "de": "Katalogisierung"
     },
     "format": {
       "no": "format",
+      "de": "Format",
       "_note": "Neuter noun (et format). Use definite form 'formatet' when referring to a specific format, e.g. 'Turtle-formatet'."
     },
     "interoperability": {
       "no": "interoperabilitet",
+      "de": "Interoperabilität",
       "_note": "Always 'interoperabilitet', never 'samoperabilitet'."
     },
     "interaction logging": {
-      "no": "interaksjonslogging"
+      "no": "interaksjonslogging",
+      "de": "Protokollierung der Interaktionen"
     },
     "application header": {
       "no": "applikasjons-headeren",
+      "de": "Kopfzeile der Anwendung",
       "_note": "Definite form as used in running text."
     },
     "repository (GraphDB)": {
       "no": "datalager",
-      "_note": "Never 'repositorium' (not a proper Norwegian word). Add '(repository)' in parentheses at the first mention in a document so users can map the term to the English GraphDB Workbench UI. GraphDB UI labels like 'Repository ID' and menu paths stay in English."
+      "de": "Repository",
+      "_note": "Never 'repositorium' (not a proper Norwegian word). Add '(repository)' in parentheses at the first mention in a document so users can map the term to the English GraphDB Workbench UI. GraphDB UI labels like 'Repository ID' and menu paths stay in English. German: 'Repository' (das Repository, plural 'Repositorys'), as in the GraphDB Workbench."
     },
     "repository (Git)": {
       "no": "prosjektet",
+      "de": "das Projekt",
       "_note": "For the Git/GitHub repository, refer to 'prosjektet' or 'EntEdit-prosjektet' rather than 'repositoriet'."
     },
     "inferred value": {
-      "no": "utledet verdi"
+      "no": "utledet verdi",
+      "de": "abgeleiteter Wert"
     },
     "language tag": {
-      "no": "språkmerkelapp"
+      "no": "språkmerkelapp",
+      "de": "Sprachangabe"
     }
   }
 }

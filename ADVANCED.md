@@ -69,7 +69,7 @@ Details that follow from the index:
   before lower case, so "de Gaulle" sorts after "Zebra". An entity with labels in
   several languages is placed by one of them (not necessarily the one shown). The
   labels shown follow the language chosen in the application: selected language,
-  then no language tag, then the other of English/Norwegian, then any label, and
+  then no language tag, then English (Norwegian when English is selected), then any label, and
   the URI only for an entity without a label.
 - It indexes the classes in the connector's `types` (work, expression,
   manifestation, item, agent, person, corporate body, family). A class added to

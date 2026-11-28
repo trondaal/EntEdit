@@ -537,7 +537,15 @@ Two namespaces in `app/src/locales/{lang}/`:
 - `common.json` - Shared UI strings (buttons, messages, navigation)
 - `entityEditor.json` - Entity editor specific labels
 
-Language fallback: selected language → no language tag → opposite language (en↔no)
+Interface languages are `SUPPORTED_LANGUAGES` (`en`, `no`, `de`; `isSupportedLanguage` in
+`sparqlFragments.ts` checks `?lang=`, the help link and stored config). Language fallback:
+selected language → no language tag → English (Norwegian when English is selected,
+`getFallbackLanguage`) → any label where the query asks for it. German data labels are the
+generated `database/types/entedit_profile/labels.de.ttl` (`database/utils/generate-german-labels.py`:
+RDA's own German labels copied from the unconstrained element to the object/datatype property
+the profile enables, value and ISO 639-2 prefLabels, hand-written labels for EntEdit's own terms;
+never edit the file, rerun the script). Genres and work types have no German yet.
+`TRANSLATION-REVIEW-DE.md` collects open German questions for a native reviewer
 
 ### Documentation
 
@@ -545,8 +553,8 @@ User-facing docs are static HTML in `app/public/docs/{lang}/`:
 - `index.html` — Cataloguing guide (WEMI model, examples, exercises)
 - `setup.html` — Database setup guide (Docker, GraphDB, ontology)
 
-English (`en/`) is the primary language; Norwegian (`no/`) is a translation that must
-be updated whenever English changes. Redirectors at `docs/index.html` and `docs/setup.html`
+English (`en/`) is the primary language; Norwegian (`no/`) and German (`de/`) are
+translations that must be updated whenever English changes. Redirectors at `docs/index.html` and `docs/setup.html`
 read `entEdit.language` from localStorage to pick the language folder.
 
 A terminology glossary at `docs/glossary.json` maps English terms to each language.
@@ -557,12 +565,16 @@ consult the glossary when translating documentation.
 
 WEMI class names are translated: Work=Verk, Expression=Uttrykk, Manifestation=Manifestasjon,
 Item=Eksemplar, Agent=Agent. Norwegian gender: Verk/Uttrykk are neuter (et/nytt),
-Manifestasjon/Agent are masculine (en/ny). When listing classes, use the order:
+Manifestasjon/Agent are masculine (en/ny). German follows RDA's German class labels:
+das Werk, die Expression, die Manifestation, das Exemplar, der Akteur; "label" is
+"Bezeichnung", and German property names in the docs are the RDA labels the app shows. When listing classes, use the order:
 Work → Expression → Manifestation → (Item) → Agent.
 
-Adding a new language: create `docs/{lang}/` with translated files, add the language code
-to the redirectors' JS and to `AppHeader.tsx`'s help button URL logic, and add a column
-for the new language in `docs/glossary.json`.
+Adding a new language: add `locales/{lang}/` and register it in `i18n/config.ts`, add the
+code to `SUPPORTED_LANGUAGES` (the help link, `?lang=` and the selector follow it), create
+`docs/{lang}/` with translated files, add the code to the redirectors' JS, add a column
+for the new language in `docs/glossary.json`, and give the data labels in that language
+(German did it with a generated `labels.de.ttl`, see Localization).
 
 Vite base path is `/entedit/`, so dev server serves docs at `/entedit/docs/{lang}/`.
 
