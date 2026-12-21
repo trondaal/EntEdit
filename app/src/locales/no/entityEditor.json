@@ -105,8 +105,8 @@
       "title": "Eksporter som Turtle",
       "copyButton": "Kopier til utklippstavle",
       "downloadButton": "Last ned {{extension}}",
-      "valueOrderOption": "Ta med verdirekkefølge (Turtle-star)",
-      "valueOrderHelp": "Legger til rekkefølgen verdiene har fått i redigeringsverktøyet, som RDF-star-annotasjoner. GraphDB og Turtle 1.2 leser dem; vanlige Turtle-verktøy gjør det ikke.",
+      "valueOrderOption": "Ta med verdirekkefølge",
+      "valueOrderHelp": "Legger til rekkefølgen verdiene har fått i redigeringsverktøyet, som annotasjoner på utsagnene. GraphDB og Turtle 1.2 leser dem; vanlige Turtle-verktøy gjør det ikke.",
       "copied": "Turtle kopiert til utklippstavlen",
       "copyFailed": "Kunne ikke kopiere til utklippstavlen",
       "errorMessage": "Feil ved henting av entitetsdata: {{message}}"

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildEntityDeletion,
   buildEntityUpdate,
   changedProperties,
   buildInverseCleanup,
@@ -51,6 +52,7 @@ describe("buildEntityUpdate", () => {
         snapshot: storedWork,
         desired: desiredWork,
         managedProperties: managed,
+        annotationSyntax: "rdf-star",
         targetGraph: EXAMPLES,
       }),
     ).toBe("");
@@ -66,6 +68,7 @@ describe("buildEntityUpdate", () => {
           : term,
       ),
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toContain('"No Country for Old Men"');
@@ -91,7 +94,7 @@ describe("buildEntityUpdate", () => {
       },
     ];
     expect(
-      buildEntityUpdate({ entityUri: WORK, snapshot: stored, desired, managedProperties: managed }),
+      buildEntityUpdate({ entityUri: WORK, snapshot: stored, desired, managedProperties: managed, annotationSyntax: "rdf-star" }),
     ).toBe("");
   });
 
@@ -103,6 +106,7 @@ describe("buildEntityUpdate", () => {
       snapshot: storedWork,
       desired: [...desiredWork, { property: TITLE, value: "Extra", order: 2 }],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).not.toContain("C10013");
@@ -117,6 +121,7 @@ describe("buildEntityUpdate", () => {
         { property: TITLE, value: "Nytt", lang: "no", order: 1 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toContain(`DELETE DATA {\n    GRAPH <${EXAMPLES}>`);
@@ -130,6 +135,7 @@ describe("buildEntityUpdate", () => {
       snapshot: [...storedWork, { property: unmanaged, value: "vtls000", graph: EXAMPLES }],
       desired: desiredWork,
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toBe("");
@@ -141,6 +147,7 @@ describe("buildEntityUpdate", () => {
       snapshot: storedWork,
       desired: desiredWork.filter((term) => term.lang !== "no"),
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toContain('"Ingen land for gamle menn"@no .');
@@ -163,6 +170,7 @@ describe("buildEntityUpdate", () => {
         { property: RDFS_LABEL, value: "Label", order: 0 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
     });
     expect(update).toContain(`<< <${WORK}> <${TITLE}> "B" >> <http://oslomet.no/abi/vocab#valueOrder> 0 .`);
     expect(update).toContain(`<< <${WORK}> <${TITLE}> "A" >> <http://oslomet.no/abi/vocab#valueOrder> 1 .`);
@@ -184,6 +192,7 @@ describe("buildEntityUpdate", () => {
         { property: TITLE, value: "C", order: 2 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: "http://example.org/entity-graph",
     });
     const annotation = (value: string, order: number) =>
@@ -207,6 +216,7 @@ describe("buildEntityUpdate", () => {
         { property: TITLE, value: "A", order: 1 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).not.toContain("GRAPH");
@@ -226,6 +236,7 @@ describe("buildEntityUpdate", () => {
         { property: TITLE, value: "Story", order: 1 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toContain(`<< <${WORK}> <${TITLE}> "Preface" >> <http://oslomet.no/abi/vocab#valueOrder> 0 .`);
@@ -245,6 +256,7 @@ describe("buildEntityUpdate", () => {
         { property: TITLE, value: "Preface", order: 1 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
     });
     expect(update).toBe("");
   });
@@ -258,6 +270,7 @@ describe("buildEntityUpdate", () => {
       ],
       desired: [{ property: TITLE, value: "A", order: 0 }],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
     });
     expect(update).toContain("<< <" + WORK + "> <" + TITLE + "> ?o >>");
     expect(update).not.toContain("valueOrder> 0");
@@ -272,6 +285,7 @@ describe("buildEntityUpdate", () => {
         { property: RDFS_LABEL, value: "New work", order: 0 },
       ],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
     });
     expect(update.startsWith("INSERT DATA")).toBe(true);
     expect(update).not.toContain("DELETE");
@@ -283,6 +297,7 @@ describe("buildEntityUpdate", () => {
       snapshot: [],
       desired: [{ property: RDFS_LABEL, value: 'He said "no"\n', order: 0 }],
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
     });
     expect(update).toContain('"He said \\"no\\"\\n"');
     expect(() =>
@@ -291,6 +306,7 @@ describe("buildEntityUpdate", () => {
         snapshot: [],
         desired: [{ property: AUTHOR, value: "http://x/ <evil>", isUri: true, order: 0 }],
         managedProperties: managed,
+        annotationSyntax: "rdf-star",
       }),
     ).toThrow(/Unsafe URI/);
   });
@@ -300,14 +316,14 @@ describe("buildInverseCleanup", () => {
   it("deletes only inverse properties of the removed relationship (D8)", () => {
     const update = buildInverseCleanup(WORK, [
       { property: AUTHOR, value: "http://viaf.org/viaf/29558386" },
-    ]);
+    ], "rdf-star");
     expect(update).toContain("owl#inverseOf");
     expect(update).toContain("<http://viaf.org/viaf/29558386> ?inverse <" + WORK + ">");
     expect(update).toContain("?annotationProperty");
   });
 
   it("returns an empty string when nothing was removed", () => {
-    expect(buildInverseCleanup(WORK, [])).toBe("");
+    expect(buildInverseCleanup(WORK, [], "rdf-star")).toBe("");
   });
 });
 
@@ -469,6 +485,7 @@ describe("normalizeNewLiterals", () => {
         snapshot: stored,
         desired: normalizeNewLiterals(stored, desired),
         managedProperties: new Set([PLACE]),
+        annotationSyntax: "rdf-star",
       }),
     ).toBe("");
   });
@@ -545,6 +562,7 @@ describe("a triple stored in two graphs", () => {
       snapshot: inBoth,
       desired,
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toContain(`GRAPH <${EXAMPLES}>`);
@@ -558,8 +576,66 @@ describe("a triple stored in two graphs", () => {
       snapshot: inBoth,
       desired: desiredWork,
       managedProperties: managed,
+        annotationSyntax: "rdf-star",
       targetGraph: EXAMPLES,
     });
     expect(update).toBe("");
+  });
+});
+
+describe("annotation syntax", () => {
+  // The part of each operation between DELETE { and }, where RDF 1.2 allows no << >>
+  const deleteTemplates = (update: string) =>
+    [...update.matchAll(/DELETE \{([^}]*)\}/g)].map((match) => match[1]);
+
+  const reorder = (annotationSyntax: "rdf-star" | "rdf-1.2") =>
+    buildEntityUpdate({
+      entityUri: WORK,
+      snapshot: [
+        { property: TITLE, value: "A", order: 0 },
+        { property: TITLE, value: "B", order: 1 },
+      ],
+      desired: [
+        { property: TITLE, value: "B", order: 0 },
+        { property: TITLE, value: "A", order: 1 },
+      ],
+      managedProperties: managed,
+      annotationSyntax,
+    });
+
+  it("names the reifier when deleting annotations in RDF 1.2", () => {
+    const update = reorder("rdf-1.2");
+    expect(update).toContain(`<< <${WORK}> <${TITLE}> ?o ~ ?reifier >> ?annotationProperty`);
+    expect(deleteTemplates(update).join()).not.toContain("<<");
+  });
+
+  it("never sends the reifier syntax to an RDF-star server", () => {
+    const relations = [{ property: AUTHOR, value: "http://viaf.org/viaf/29558386" }];
+    expect(reorder("rdf-star")).not.toContain("~");
+    expect(buildInverseCleanup(WORK, relations, "rdf-star")).not.toContain("~");
+    expect(buildEntityDeletion(WORK, "rdf-star")).not.toContain("~");
+  });
+
+  it("inserts annotations the same way for both", () => {
+    const inserted = (update: string) => update.slice(update.indexOf("INSERT DATA"));
+    expect(inserted(reorder("rdf-1.2"))).toBe(inserted(reorder("rdf-star")));
+  });
+
+  it("removes a relationship and an entity without << >> in a DELETE template", () => {
+    const relations = [{ property: AUTHOR, value: "http://viaf.org/viaf/29558386" }];
+    for (const update of [
+      buildInverseCleanup(WORK, relations, "rdf-1.2"),
+      buildEntityDeletion(WORK, "rdf-1.2"),
+    ]) {
+      expect(update).toContain("~ ?reifier >>");
+      expect(deleteTemplates(update).join()).not.toContain("<<");
+    }
+  });
+
+  it("deletes an entity with its annotations in both directions", () => {
+    const update = buildEntityDeletion(WORK, "rdf-star");
+    expect(update).toContain(`<< <${WORK}> ?p ?o >> ?annotationProperty`);
+    expect(update).toContain(`<< ?s ?p <${WORK}> >> ?annotationProperty`);
+    expect(update.match(/DELETE \{/g)).toHaveLength(3);
   });
 });

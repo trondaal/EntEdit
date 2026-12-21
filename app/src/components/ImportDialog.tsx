@@ -26,7 +26,8 @@ const ACCEPTED_EXTENSIONS = [".ttl", ".ttls", ".nt", ".rdf"] as const;
 const contentTypeFor = (filename: string): string | null => {
   const lower = filename.toLowerCase();
   if (lower.endsWith(".ttl")) return "text/turtle";
-  // Turtle-star, e.g. an export with value order (entedit:valueOrder annotations)
+  // Turtle-star: exports with value order from earlier versions of EntEdit, or from
+  // GraphDB 10 and 11. GraphDB 12 no longer writes the format but still reads it
   if (lower.endsWith(".ttls")) return "application/x-turtlestar";
   if (lower.endsWith(".nt")) return "application/n-triples";
   if (lower.endsWith(".rdf")) return "application/rdf+xml";

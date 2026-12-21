@@ -497,6 +497,10 @@ docker compose up -d</code></pre>
   I stedet for Docker-installasjonen kan EntEdit bruke en GraphDB du kjører selv — en frittstående installasjon, eller en server som deles av en klasse eller en organisasjon. Datalageret settes opp akkurat som i <a href="#additional-repositories">seksjon 6</a>: opprett det med regelsettet RDFS-Plus (Optimized), importer vokabularet og dataene dine, og kjør oppdateringene for søkeindeksene, med Workbench på serverens adresse. Skal du opprette mange datalagre på én gang, for eksempel ett per studentgruppe, se <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#provisioning-many-repositories">Provisioning many repositories</a> i ADVANCED.md.
 </p>
 
+<p>
+  EntEdit er testet med GraphDB 10.8, som er versjonen i Docker-installasjonen, og GraphDB 12. GraphDB 12 krever en lisensfil, som Ontotext sender på forespørsel for gratisutgaven. Før du oppgraderer en server som allerede har data, bør du lese <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> i ADVANCED.md: rekkefølgen på verdier som er satt i redigeringsverktøyet, blir bare med videre gjennom eksport og import.
+</p>
+
 <div class="info-box tip">
   <strong>Tips:</strong> Hvis du hopper over søkeindeksene, vil entitetseditoren fortsatt fungere — du kan bla gjennom og redigere entiteter som normalt. Bare Søk-fanen krever Lucene-koblingene.
 </div>

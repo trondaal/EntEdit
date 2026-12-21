@@ -1,3 +1,4 @@
+import { annotationDeletion, type AnnotationSyntax } from "./annotationSyntax";
 import { sanitizeSparqlUri } from "./labelUtils";
 import { serializeTerm, termKey, type RdfTerm } from "./rdfTerms";
 
@@ -51,6 +52,8 @@ export interface BuildEntityUpdateArgs {
   managedProperties: Set<string>;
   /** Named graph for newly inserted triples; undefined means the default graph. */
   targetGraph?: string;
+  /** How the server wants annotations deleted (`detectAnnotationSyntax`). */
+  annotationSyntax: AnnotationSyntax;
 }
 
 const groupKey = (property: string, term: RdfTerm) =>
@@ -116,6 +119,7 @@ export function buildEntityUpdate({
   desired,
   managedProperties,
   targetGraph,
+  annotationSyntax,
 }: BuildEntityUpdateArgs): string {
   const subject = sanitizeSparqlUri(entityUri);
 
@@ -148,11 +152,13 @@ export function buildEntityUpdate({
   const storedProperties = new Set(snapshot.map((term) => term.property));
   for (const property of touchedProperties) {
     if (!storedProperties.has(property)) continue;
-    operations.push(`DELETE {
-  << <${subject}> <${sanitizeSparqlUri(property)}> ?o >> ?annotationProperty ?annotationValue .
-} WHERE {
-  << <${subject}> <${sanitizeSparqlUri(property)}> ?o >> ?annotationProperty ?annotationValue .
-}`);
+    const { template, pattern } = annotationDeletion(
+      `<${subject}>`,
+      `<${sanitizeSparqlUri(property)}>`,
+      "?o",
+      annotationSyntax,
+    );
+    operations.push(`DELETE {\n  ${template}\n} WHERE {\n  ${pattern}\n}`);
   }
 
   // 2. Remove the triples themselves, each from the graph it lives in.
@@ -233,6 +239,7 @@ export function normalizeNewLiterals(
 export function buildInverseCleanup(
   entityUri: string,
   removedRelations: Array<{ property: string; value: string }>,
+  annotationSyntax: AnnotationSyntax,
 ): string {
   const subject = sanitizeSparqlUri(entityUri);
   return removedRelations
@@ -240,16 +247,49 @@ export function buildInverseCleanup(
       const other = sanitizeSparqlUri(value);
       const prop = sanitizeSparqlUri(property);
       const inverseOf = `{ ?inverse <http://www.w3.org/2002/07/owl#inverseOf> <${prop}> } UNION { <${prop}> <http://www.w3.org/2002/07/owl#inverseOf> ?inverse }`;
+      const { template, pattern } = annotationDeletion(
+        `<${other}>`,
+        "?inverse",
+        `<${subject}>`,
+        annotationSyntax,
+      );
       return `DELETE {
-  << <${other}> ?inverse <${subject}> >> ?annotationProperty ?annotationValue .
+  ${template}
   <${other}> ?inverse <${subject}> .
 } WHERE {
   <${other}> ?inverse <${subject}> .
   ${inverseOf}
-  OPTIONAL { << <${other}> ?inverse <${subject}> >> ?annotationProperty ?annotationValue . }
+  OPTIONAL { ${pattern} }
 }`;
     })
     .join(" ;\n");
+}
+
+/**
+ * Builds the update that deletes an entity: the annotations on its outgoing and
+ * incoming triples, then the triples themselves. Sent as one request, so a failure
+ * cannot leave annotations pointing at statements that are gone.
+ */
+export function buildEntityDeletion(
+  entityUri: string,
+  annotationSyntax: AnnotationSyntax,
+): string {
+  const entity = `<${sanitizeSparqlUri(entityUri)}>`;
+  const annotations = [
+    annotationDeletion(entity, "?p", "?o", annotationSyntax),
+    annotationDeletion("?s", "?p", entity, annotationSyntax),
+  ].map(({ template, pattern }) => `DELETE {\n  ${template}\n} WHERE {\n  ${pattern}\n}`);
+  return [
+    ...annotations,
+    `DELETE {
+  ${entity} ?p ?o .
+  ?s ?p2 ${entity} .
+} WHERE {
+  { ${entity} ?p ?o . }
+  UNION
+  { ?s ?p2 ${entity} . }
+}`,
+  ].join(" ;\n");
 }
 
 /**

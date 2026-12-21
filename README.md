@@ -146,6 +146,9 @@ the vocabulary files from `database/types/`, and create the Lucene full-text
 indexes by running the SPARQL queries in `database/lucene_connectors/`. The
 **[Database Setup Guide](http://entedit.org/docs/en/setup.html)** walks through
 each step under *Additional repositories* and *Hosting GraphDB yourself*.
+EntEdit is tested with GraphDB 10.8 and 12; version 12 needs a licence file, which
+Ontotext sends on request for the free edition. See
+[GraphDB versions](ADVANCED.md#graphdb-versions) before upgrading an existing server.
 
 **3. Build and run the app:**
 

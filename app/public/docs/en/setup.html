@@ -497,6 +497,10 @@ docker compose up -d</code></pre>
   Instead of the Docker installation, EntEdit can use a GraphDB you run yourself — a standalone installation, or a server shared by a class or an organisation. The repository is set up exactly as in <a href="#additional-repositories">section 6</a>: create it with the RDFS-Plus (Optimized) ruleset, import the vocabulary and your data, and run the search index updates, using the Workbench at your server's address. For many repositories at once, for example one per student group, see <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#provisioning-many-repositories">Provisioning many repositories</a> in ADVANCED.md.
 </p>
 
+<p>
+  EntEdit is tested with GraphDB 10.8, the version in the Docker installation, and GraphDB 12. GraphDB 12 needs a licence file, which Ontotext sends on request for the free edition. Before upgrading a server that already holds data, read <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> in ADVANCED.md: the order of values set in the editor only survives with an export and import.
+</p>
+
 <div class="info-box tip">
   <strong>Tip:</strong> If you skip the search indexes, the Entity Editor still works — you can browse and edit entities normally. Only the Search tab requires the Lucene connectors.
 </div>

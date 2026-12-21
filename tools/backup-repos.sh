@@ -4,10 +4,10 @@
 # create-repos.sh produces.
 #
 # Every repository is exported in full (vocabulary, profile and the users'
-# entities, all named graphs) as compressed TriG-star, so the RDF-star
-# entedit:valueOrder annotations survive. Only explicitly asserted statements
-# are exported (no inferred ones), so a restore reproduces the repository
-# exactly. Each repository's configuration is saved next to it.
+# entities, all named graphs) as compressed TriG-star (TriG from GraphDB 12, which
+# has no TriG-star), so the entedit:valueOrder annotations survive. Only explicitly
+# asserted statements are exported (no inferred ones), so a restore reproduces the
+# repository exactly. Each repository's configuration is saved next to it.
 #
 # With --graph the backup is limited to the named graphs you list ("default" is the
 # default graph), e.g. just the data users created: --graph http://entedit.org/data.
@@ -16,7 +16,8 @@
 #
 # Restore one repository: create it (create-repos.sh, or the Workbench),
 # then POST the decompressed file to <endpoint>/repositories/<repo>/statements
-# with Content-Type: application/x-trigstar. Run --help for all options.
+# with Content-Type: application/x-trigstar (application/trig for a .trig file).
+# Run --help for all options.
 
 set -euo pipefail
 
@@ -55,16 +56,19 @@ Options:
                        <repo>.partial.<ext> and the manifest lists the graphs.
                        Without this option everything is exported.
   -f, --format NAME    Export format (default: trigstar):
-                         trigstar  TriG-star, keeps named graphs and RDF-star
-                                   value-order annotations (.trigs.gz)
-                         nquads    N-Quads, keeps named graphs but drops the
-                                   RDF-star annotations (.nq.gz)
+                         trigstar  TriG-star, keeps named graphs and the
+                                   value-order annotations (.trigs.gz). GraphDB 12
+                                   has no TriG-star: its TriG, which keeps them
+                                   too, is saved instead (.trig.gz)
+                         nquads    N-Quads, keeps named graphs but, from GraphDB
+                                   10 and 11, drops the annotations (.nq.gz)
   -U, --user NAME      GraphDB admin user (env: GRAPHDB_USER)
   -P, --password PASS  GraphDB admin password (env: GRAPHDB_PASSWORD); asked for if omitted
       --dry-run        Print what would happen, change nothing
   -h, --help           Show this help
 
-The backup directory gets, per repository, <repo>.trigs.gz and <repo>.config.ttl,
+The backup directory gets, per repository, <repo>.trigs.gz (or .trig.gz) and
+<repo>.config.ttl,
 and one manifest.tsv listing statement counts and file sizes.
 
 What users create is in http://entedit.org/data; the vocabularies and the profile
@@ -72,7 +76,9 @@ live in graphs of their own, and edits to an existing entity stay in the graph i
 was loaded from (the data graph, also for the shipped examples). To restore, create the
 repository, install the vocabularies (tools/install-vocabularies.sh) and POST the
 decompressed file to <endpoint>/repositories/<repo>/statements with
-Content-Type: application/x-trigstar: each statement lands in the graph it came from.
+Content-Type: application/x-trigstar (application/trig for a .trig file): each statement
+lands in the graph it came from. GraphDB 12 reads both, so a .trigs file from an older
+server can be restored there; a .trig file from GraphDB 12 needs GraphDB 12.
 
 Examples:
   ./tools/backup-repos.sh -e http://localhost:7200 -p VBINF6000-H26- -n 12
@@ -223,6 +229,14 @@ explicit_size() {
     ${GRAPH_ARGS[@]+"${GRAPH_ARGS[@]}"} 2>/dev/null | tr -dc '0-9'
 }
 
+# Prints the HTTP status; the export goes to the file in $3.
+export_repo() {
+  api -o "$3" -w '%{http_code}' -G "${BASE_URL}/repositories/$1/statements" \
+    --data-urlencode "infer=false" \
+    ${GRAPH_ARGS[@]+"${GRAPH_ARGS[@]}"} \
+    -H "Accept: $2"
+}
+
 backup_repo() {
   local repo="$1" tmp="${TMP_DIR}/${repo}.export" out="${OUTPUT_DIR}/${repo}.${PART}${EXT}"
   local code size bytes
@@ -237,12 +251,15 @@ backup_repo() {
     return 2
   fi
 
-  # Named graphs, RDF-star annotations, no inferred statements.
-  code="$(api -o "$tmp" -w '%{http_code}' -G \
-    "${BASE_URL}/repositories/${repo}/statements" \
-    --data-urlencode "infer=false" \
-    ${GRAPH_ARGS[@]+"${GRAPH_ARGS[@]}"} \
-    -H "Accept: ${ACCEPT}")"
+  # Named graphs, annotations, no inferred statements.
+  code="$(export_repo "$repo" "$ACCEPT" "$tmp")"
+  # GraphDB 12 dropped TriG-star; its TriG is RDF 1.2 and has the annotations. Older
+  # servers must be asked for TriG-star first: their TriG loses them without an error.
+  if [ "$code" = "406" ] && [ "$FORMAT" = "trigstar" ]; then
+    log "  No TriG-star on this server (GraphDB 12): saving TriG"
+    out="${OUTPUT_DIR}/${repo}.${PART}trig.gz"
+    code="$(export_repo "$repo" "application/trig" "$tmp")"
+  fi
   if [ "$code" != "200" ]; then
     warn "  Export of ${repo} failed (HTTP ${code})"
     sed -n '1,5p' "$tmp" >&2 || true

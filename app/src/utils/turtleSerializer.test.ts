@@ -126,7 +126,7 @@ describe("value order", () => {
     expect(ttl).toContain('"Alpha" {| entedit:valueOrder 1 |} ,');
     expect(ttl).toContain('"Gamma" .');
     expect(ttl).toContain("@prefix entedit: <http://oslomet.no/abi/vocab#> .");
-    expect(ttl.startsWith("# Value order is written as RDF-star annotations")).toBe(true);
+    expect(ttl.startsWith("# Value order is written as annotations")).toBe(true);
   });
 
   it("adds no header when nothing is annotated", () => {

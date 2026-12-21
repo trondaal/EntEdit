@@ -133,24 +133,25 @@ export type PredObjBinding = { predicate: SparqlBinding; object: SparqlBinding; 
 export interface TurtleOptions {
   /**
    * Write `entedit:valueOrder` annotations in the annotation syntax
-   * `s p o {| entedit:valueOrder n |}`, which both Turtle-star (GraphDB) and
-   * Turtle 1.2 read; standard Turtle 1.1 parsers reject it.
+   * `s p o {| entedit:valueOrder n |}`, which both Turtle-star (GraphDB
+   * 10 and 11) and Turtle 1.2 (GraphDB 12) read; standard Turtle 1.1 parsers reject it.
    */
   valueOrder?: boolean;
 }
 
-/** File extension for a Turtle export, with or without value-order annotations. */
-export const turtleExtension = (valueOrder: boolean): string => (valueOrder ? ".ttls" : ".ttl");
-
-/** MIME type for a Turtle export, with or without value-order annotations. */
-export const turtleMimeType = (valueOrder: boolean): string =>
-  valueOrder ? "application/x-turtlestar;charset=utf-8" : "text/turtle;charset=utf-8";
+/**
+ * File extension and MIME type of a Turtle export, with or without value-order
+ * annotations. GraphDB 10 to 12 all read the annotation syntax as plain Turtle, while
+ * the Turtle-star names (.ttls, application/x-turtlestar) are gone from GraphDB 12.
+ */
+export const TURTLE_EXTENSION = ".ttl";
+export const TURTLE_MIME_TYPE = "text/turtle;charset=utf-8";
 
 /** Header written above a document that carries value-order annotations. */
 const VALUE_ORDER_HEADER = [
-  "# Value order is written as RDF-star annotations: s p o {| entedit:valueOrder n |}.",
-  "# Readable by Turtle-star (e.g. GraphDB, where it annotates the triple) and",
-  "# Turtle 1.2 (where it annotates a reifier of the triple), not by Turtle 1.1.",
+  "# Value order is written as annotations: s p o {| entedit:valueOrder n |}.",
+  "# Readable by GraphDB and by tools for Turtle-star or Turtle 1.2, not by",
+  "# standard Turtle 1.1 tools.",
 ];
 
 

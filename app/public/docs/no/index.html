@@ -1334,7 +1334,7 @@
                 Fra entitetsredigeringen, åpne <strong>⋮</strong> (flere handlinger) menyen og velg <strong>Turtle RDF</strong>. Dette eksporterer gjeldende entitets data med alle egenskaper og relasjoner. En dialog åpnes som viser formatert Turtle-tekst, med to alternativer:
             </p>
             <ul>
-                <li><strong>Last ned .ttl</strong> — lagrer entiteten som en Turtle-fil (<code>.ttls</code> med valget for verdirekkefølge, se nedenfor).</li>
+                <li><strong>Last ned .ttl</strong> — lagrer entiteten som en Turtle-fil.</li>
                 <li><strong>Kopier til utklippstavle</strong> — kopierer Turtle-teksten slik at du kan lime den inn andre steder.</li>
             </ul>
             <p>
@@ -1362,11 +1362,10 @@
                 rekkefølgen de har fått i redigeringsverktøyet. Vanlig Turtle
                 kan ikke lagre rekkefølgen, så den går tapt når filen lastes
                 inn andre steder. Valget <strong>Ta med
-                verdirekkefølge (Turtle-star)</strong>, som er på som
+                verdirekkefølge</strong>, som er på som
                 standard, beholder den: hver
                 ordnet verdi får da en annotasjon som
-                <code>{| entedit:valueOrder 0 |}</code>, og filen lastes ned
-                som <code>.ttls</code>. GraphDB og verktøy som leser Turtle
+                <code>{| entedit:valueOrder 0 |}</code>. GraphDB og verktøy som leser Turtle
                 1.2, forstår disse annotasjonene, så rekkefølgen blir med når
                 filen importeres tilbake i EntEdit; vanlige Turtle-verktøy
                 avviser filen. Fjern avkryssingen for filer som skal brukes i
@@ -1384,7 +1383,7 @@
                 applikasjons-headeren laster en RDF-fil direkte inn i
                 databasen. Støttede formater er Turtle (<code>.ttl</code>),
                 Turtle-star (<code>.ttls</code>, f.eks. en eksport med
-                verdirekkefølge), N-Triples (<code>.nt</code>) og RDF/XML
+                verdirekkefølge fra en tidligere versjon), N-Triples (<code>.nt</code>) og RDF/XML
                 (<code>.rdf</code>).
             </p>
             <p>
