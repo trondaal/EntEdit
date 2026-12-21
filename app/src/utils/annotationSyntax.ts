@@ -67,3 +67,36 @@ export function annotationDeletion(
   const annotated = `<< ${s} ${p} ${o} >> ${annotation}`;
   return { template: annotated, pattern: annotated };
 }
+
+const RDF_REIFIES = "<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>";
+
+/**
+ * Like `annotationDeletion`, but for the annotations made with one property only; the
+ * others on the same triples stay. In RDF 1.2 several annotations can share a
+ * reifier (`{| a 1 ; b 2 |}`), so its `rdf:reifies` statement goes only when
+ * nothing else is said about it.
+ */
+export function singleAnnotationDeletion(
+  s: string,
+  p: string,
+  o: string,
+  annotationProperty: string,
+  syntax: AnnotationSyntax,
+): { template: string; pattern: string } {
+  const annotation = `${annotationProperty} ?annotationValue .`;
+  if (syntax === "rdf-1.2") {
+    return {
+      template: `?reifier ${annotation} ?reifier ${RDF_REIFIES} ?reified .`,
+      pattern: `<< ${s} ${p} ${o} ~ ?reifier >> ${annotation}
+  OPTIONAL {
+    ?reifier ${RDF_REIFIES} ?reified .
+    FILTER NOT EXISTS {
+      ?reifier ?other ?otherValue .
+      FILTER(?other NOT IN (${annotationProperty}, ${RDF_REIFIES}))
+    }
+  }`,
+    };
+  }
+  const annotated = `<< ${s} ${p} ${o} >> ${annotation}`;
+  return { template: annotated, pattern: annotated };
+}

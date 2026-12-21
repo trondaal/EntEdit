@@ -605,7 +605,7 @@ describe("annotation syntax", () => {
 
   it("names the reifier when deleting annotations in RDF 1.2", () => {
     const update = reorder("rdf-1.2");
-    expect(update).toContain(`<< <${WORK}> <${TITLE}> ?o ~ ?reifier >> ?annotationProperty`);
+    expect(update).toContain(`<< <${WORK}> <${TITLE}> ?o ~ ?reifier >> <http://oslomet.no/abi/vocab#valueOrder>`);
     expect(deleteTemplates(update).join()).not.toContain("<<");
   });
 
@@ -615,6 +615,33 @@ describe("annotation syntax", () => {
     expect(buildInverseCleanup(WORK, relations, "rdf-star")).not.toContain("~");
     expect(buildEntityDeletion(WORK, "rdf-star")).not.toContain("~");
   });
+
+  it.each(["rdf-star", "rdf-1.2"] as const)(
+    "leaves annotations other than the order alone when reordering (%s)",
+    (syntax) => {
+      expect(reorder(syntax)).not.toContain("?annotationProperty");
+    },
+  );
+
+  it.each(["rdf-star", "rdf-1.2"] as const)(
+    "drops every annotation of a removed value, and of no other (%s)",
+    (annotationSyntax) => {
+      const update = buildEntityUpdate({
+        entityUri: WORK,
+        snapshot: [
+          { property: TITLE, value: "A", order: 0 },
+          { property: TITLE, value: "B", order: 1 },
+        ],
+        desired: [{ property: TITLE, value: "A", order: 0 }],
+        managedProperties: managed,
+        annotationSyntax,
+      });
+      const [, everything] = update.split(" ;\n");
+      expect(everything).toContain('VALUES ?o { "B" }');
+      expect(everything).toContain("?annotationProperty");
+      expect(update.match(/VALUES/g)).toHaveLength(1);
+    },
+  );
 
   it("inserts annotations the same way for both", () => {
     const inserted = (update: string) => update.slice(update.indexOf("INSERT DATA"));

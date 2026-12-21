@@ -1,4 +1,8 @@
-import { annotationDeletion, type AnnotationSyntax } from "./annotationSyntax";
+import {
+  annotationDeletion,
+  singleAnnotationDeletion,
+  type AnnotationSyntax,
+} from "./annotationSyntax";
 import { sanitizeSparqlUri } from "./labelUtils";
 import { serializeTerm, termKey, type RdfTerm } from "./rdfTerms";
 
@@ -147,18 +151,36 @@ export function buildEntityUpdate({
 
   const operations: string[] = [];
 
-  // 1. Drop order annotations on the touched properties (in any graph).
-  // Properties with nothing stored yet cannot carry annotations.
+  // 1. Drop order annotations on the touched properties (in any graph), and only
+  // those: other annotations, such as the title a value has in this context
+  // (entedit:valueTitle), have nothing to do with the order and the editor does not
+  // show them. Properties with nothing stored yet cannot carry annotations.
   const storedProperties = new Set(snapshot.map((term) => term.property));
   for (const property of touchedProperties) {
     if (!storedProperties.has(property)) continue;
-    const { template, pattern } = annotationDeletion(
+    const predicate = `<${sanitizeSparqlUri(property)}>`;
+    const order = singleAnnotationDeletion(
       `<${subject}>`,
-      `<${sanitizeSparqlUri(property)}>`,
+      predicate,
       "?o",
+      `<${VALUE_ORDER}>`,
       annotationSyntax,
     );
-    operations.push(`DELETE {\n  ${template}\n} WHERE {\n  ${pattern}\n}`);
+    operations.push(`DELETE {\n  ${order.template}\n} WHERE {\n  ${order.pattern}\n}`);
+
+    // A value that goes away takes everything said about it along
+    const removed = new Set(
+      removals.filter((term) => term.property === property).map(serializeTerm),
+    );
+    if (removed.size > 0) {
+      const all = annotationDeletion(`<${subject}>`, predicate, "?o", annotationSyntax);
+      operations.push(`DELETE {
+  ${all.template}
+} WHERE {
+  VALUES ?o { ${[...removed].join(" ")} }
+  ${all.pattern}
+}`);
+    }
   }
 
   // 2. Remove the triples themselves, each from the graph it lives in.

@@ -160,8 +160,10 @@ EntEdit/
   cleanup and concurrent-edit detection; unit-tested in `entityUpdate.test.ts`
 - `annotationSyntax.ts` - RDF-star (GraphDB 10–11) or RDF 1.2 (GraphDB 12): `detectAnnotationSyntax`
   asks each endpoint once per page load with a query only RDF 1.2 accepts (400 = RDF-star, any
-  other failure is thrown), and `annotationDeletion` gives the DELETE template and WHERE pattern
-  for it. Every update that deletes annotations goes through it; unit-tested
+  other failure is thrown), and `annotationDeletion` (everything said about the
+  triples) and `singleAnnotationDeletion` (one property, the rest kept) give the DELETE
+  template and WHERE pattern for it. Every update that deletes annotations goes through
+  them; unit-tested
 - `rdfTerms.ts` - RDF term model shared by load and save (IRI / literal with language
   tag or datatype), SPARQL serialization and term identity for diffing
 - `luceneQuery.ts` - turns free-text search input into a Lucene query: every word
@@ -272,7 +274,11 @@ single `;`-joined update:
 3. RDF-star `entedit:valueOrder` annotations rewritten only for properties whose
    values or order actually changed, each in the graph of the triple it
    annotates; data that was never ordered by the editor stays unannotated
-   until a value is moved from its load position (`reorderedProperties`)
+   until a value is moved from its load position (`reorderedProperties`). Other
+   annotations are independent of the order and stay with their value:
+   `entedit:valueTitle` and `valueCredit` (the title and credit an expression has in
+   one manifestation, written by the isfdb2lrm conversion) are not shown in the
+   editor, so losing them would go unnoticed. They go only with a removed value
 4. `buildInverseCleanup` removes inverse triples (`owl:inverseOf` in either
    direction) for relationship values the user removed, plus their annotations
 
