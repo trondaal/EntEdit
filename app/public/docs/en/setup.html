@@ -335,7 +335,11 @@
 </ul>
 
 <div class="info-box">
-  <strong>Your data</strong> lives in a Docker volume and survives stopping and updating; adding <code>-v</code> to <code>down</code> deletes it. <strong>Installed before December 2026?</strong> Until then the data was kept in the GraphDB container itself, and <code>down</code> deleted it. Do not run <code>down</code> on such an installation before you have <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#moving-data-from-an-installation-made-before-december-2026">moved your data</a>. The new version does not touch the old container: with it still running, <code>up</code> stops with <em>"port is already allocated"</em>.
+  <strong>Where your data is</strong> It lives in a Docker volume and survives stopping and updating; adding <code>-v</code> to <code>down</code> deletes it.
+</div>
+
+<div class="info-box">
+  <strong>Installed before December 2026?</strong> Until then the data was kept in the GraphDB container itself, and <code>down</code> deleted it. Do not run <code>down</code> on such an installation before you have <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#moving-data-from-an-installation-made-before-december-2026">moved your data</a>. The new version does not touch the old container: with it still running, <code>up</code> stops with <em>"port is already allocated"</em>.
 </div>
 
 <p>
