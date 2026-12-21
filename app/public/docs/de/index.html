@@ -1406,7 +1406,7 @@
                 Öffnen Sie im Entitätseditor das Menü <strong>⋮</strong> (Weitere Aktionen) und wählen Sie <strong>Turtle RDF</strong>. Damit wird die gewählte Entität mit allen Eigenschaften und Beziehungen exportiert. Ein Dialog zeigt den formatierten Turtle-Text mit zwei Möglichkeiten:
             </p>
             <ul>
-                <li><strong>.ttl herunterladen</strong> — speichert die Entität als Turtle-Datei (<code>.ttls</code> mit der Option für die Reihenfolge der Werte, siehe unten).</li>
+                <li><strong>.ttl herunterladen</strong> — speichert die Entität als Turtle-Datei.</li>
                 <li><strong>In die Zwischenablage kopieren</strong> — kopiert den Turtle-Text, damit Sie ihn anderswo einfügen können.</li>
             </ul>
             <p>
@@ -1436,16 +1436,24 @@
                 Editor festgelegten Reihenfolge. Gewöhnliches Turtle kann diese
                 Reihenfolge nicht festhalten, sodass sie verloren geht, wenn die
                 Datei anderswo geladen wird. Die standardmäßig eingeschaltete
-                Option <strong>Reihenfolge der Werte einschließen
-                (Turtle-star)</strong> bewahrt sie: Auf jeden geordneten Wert
+                Option <strong>Reihenfolge der Werte, gedruckte Titel und
+                Autorenangaben einschließen</strong> bewahrt sie: Auf jeden geordneten Wert
                 folgt dann eine Annotation wie
-                <code>{| entedit:valueOrder 0 |}</code>, und die Datei wird als
-                <code>.ttls</code> heruntergeladen. GraphDB und Werkzeuge, die
+                <code>{| entedit:valueOrder 0 |}</code>. GraphDB und Werkzeuge, die
                 Turtle 1.2 lesen, verstehen diese Annotationen, sodass die
                 Reihenfolge einen erneuten Import in EntEdit übersteht;
                 gewöhnliche Turtle-Werkzeuge lehnen die Datei ab. Schalten Sie
                 die Option für Dateien ab, die für andere Werkzeuge gedacht
                 sind.
+            </p>
+            <p>
+                Dieselbe Option bewahrt den Titel und die Autorenangabe, die
+                ein Text in einer bestimmten Veröffentlichung hat, sofern die
+                Daten sie enthalten: etwa bei einer Erzählung, die unter einem
+                anderen als dem üblichen Titel oder unter einem Pseudonym
+                abgedruckt wurde. Solche Angaben kommen mit importierten Daten.
+                EntEdit zeigt sie nicht an, behält sie aber, wenn Sie die
+                Veröffentlichung bearbeiten.
             </p>
 
             <div class="info-box tip">
@@ -1459,7 +1467,7 @@
                 in der Kopfzeile lädt eine RDF-Datei direkt in die Datenbank.
                 Unterstützt werden Turtle (<code>.ttl</code>), Turtle-star
                 (<code>.ttls</code>, z. B. ein Export mit Reihenfolge der
-                Werte), N-Triples (<code>.nt</code>) und RDF/XML
+                Werte aus einer früheren Version), N-Triples (<code>.nt</code>) und RDF/XML
                 (<code>.rdf</code>).
             </p>
             <p>

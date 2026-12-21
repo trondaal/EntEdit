@@ -105,8 +105,8 @@
       "title": "Als Turtle exportieren",
       "copyButton": "In die Zwischenablage kopieren",
       "downloadButton": "{{extension}} herunterladen",
-      "valueOrderOption": "Reihenfolge der Werte einschließen (Turtle-star)",
-      "valueOrderHelp": "Fügt die im Editor festgelegte Reihenfolge der Werte als RDF-star-Annotationen hinzu. GraphDB und Turtle 1.2 lesen sie, gewöhnliche Turtle-Werkzeuge nicht.",
+      "valueOrderOption": "Reihenfolge der Werte, gedruckte Titel und Autorenangaben einschließen",
+      "valueOrderHelp": "Fügt die im Editor festgelegte Reihenfolge der Werte sowie Titel und Autorenangaben, die nur für eine Veröffentlichung gelten, als Annotationen an den Aussagen hinzu. GraphDB und Turtle 1.2 lesen sie, gewöhnliche Turtle-Werkzeuge nicht.",
       "copied": "Turtle in die Zwischenablage kopiert",
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
       "errorMessage": "Daten der Entität konnten nicht geladen werden: {{message}}"

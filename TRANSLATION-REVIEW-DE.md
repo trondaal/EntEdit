@@ -143,3 +143,7 @@ These have no source vocabulary and were written to match the RDA German style
   and names are not translated, only the explanations.
 - Please check the guides for terms that a German cataloguer would phrase
   differently, especially in the WEMI explanations and the exercises.
+- "Printed titles and credits" in the Turtle export (`entedit:valueTitle`,
+  `entedit:valueCredit`: the title and the name a text has in one publication) is
+  *gedruckte Titel und Autorenangaben*. *Verfasserangaben* would be closer to
+  cataloguing usage; which is clearer?
