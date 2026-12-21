@@ -20,6 +20,23 @@ until curl -sf "${GRAPHDB_URL}/rest/repositories" > /dev/null 2>&1; do
 done
 echo "GraphDB is ready."
 
+# GraphDB 12 starts without a licence but refuses every query. Wait for the user to add
+# one. (10 reports its built-in free licence as valid; a server that does not tell, e.g.
+# because it requires a login, is not waited for.)
+licence_missing() {
+  curl -s "${GRAPHDB_URL}/rest/graphdb-settings/license" 2>/dev/null |
+    grep -q '"valid"[[:space:]]*:[[:space:]]*false'
+}
+
+if licence_missing; then
+  echo "GraphDB has no valid licence yet. Add it in the GraphDB Workbench (port 7200 on this"
+  echo "computer unless you chose another), under Setup > License. Waiting for it..."
+  while licence_missing; do
+    sleep 5
+  done
+  echo "Licence found."
+fi
+
 if curl -sf "${GRAPHDB_URL}/rest/repositories/${REPO}" > /dev/null 2>&1; then
   echo "Repository '${REPO}' already exists."
 else

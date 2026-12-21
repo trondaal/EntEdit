@@ -125,32 +125,49 @@ function compactUri(
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 const RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label";
 
-const VALUE_ORDER = "http://oslomet.no/abi/vocab#valueOrder";
+export const VALUE_ORDER = "http://oslomet.no/abi/vocab#valueOrder";
 
-/** One statement about a subject, with its `entedit:valueOrder` if annotated. */
-export type PredObjBinding = { predicate: SparqlBinding; object: SparqlBinding; order?: number };
+/**
+ * What an export keeps about a statement: the position of its value, and the title
+ * and credit the value has in this context (e.g. in one manifestation).
+ */
+export const EXPORTED_ANNOTATIONS = [
+  VALUE_ORDER,
+  "http://oslomet.no/abi/vocab#valueTitle",
+  "http://oslomet.no/abi/vocab#valueCredit",
+];
+
+/** One statement about a subject, with its `entedit:valueOrder` and other annotations. */
+export interface PredObjBinding {
+  predicate: SparqlBinding;
+  object: SparqlBinding;
+  order?: number;
+  annotations?: { predicate: SparqlBinding; object: SparqlBinding }[];
+}
 
 export interface TurtleOptions {
   /**
-   * Write `entedit:valueOrder` annotations in the annotation syntax
-   * `s p o {| entedit:valueOrder n |}`, which both Turtle-star (GraphDB) and
-   * Turtle 1.2 read; standard Turtle 1.1 parsers reject it.
+   * Write the annotations (value order, and the title and credit a value has in this
+   * context) in the annotation syntax `s p o {| entedit:valueOrder n |}`, which both Turtle-star (GraphDB
+   * 10 and 11) and Turtle 1.2 (GraphDB 12) read; standard Turtle 1.1 parsers reject it.
    */
   valueOrder?: boolean;
 }
 
-/** File extension for a Turtle export, with or without value-order annotations. */
-export const turtleExtension = (valueOrder: boolean): string => (valueOrder ? ".ttls" : ".ttl");
+/**
+ * File extension and MIME type of a Turtle export, with or without
+ * annotations. GraphDB 10 to 12 all read the annotation syntax as plain Turtle, while
+ * the Turtle-star names (.ttls, application/x-turtlestar) are gone from GraphDB 12.
+ */
+export const TURTLE_EXTENSION = ".ttl";
+export const TURTLE_MIME_TYPE = "text/turtle;charset=utf-8";
 
-/** MIME type for a Turtle export, with or without value-order annotations. */
-export const turtleMimeType = (valueOrder: boolean): string =>
-  valueOrder ? "application/x-turtlestar;charset=utf-8" : "text/turtle;charset=utf-8";
-
-/** Header written above a document that carries value-order annotations. */
-const VALUE_ORDER_HEADER = [
-  "# Value order is written as RDF-star annotations: s p o {| entedit:valueOrder n |}.",
-  "# Readable by Turtle-star (e.g. GraphDB, where it annotates the triple) and",
-  "# Turtle 1.2 (where it annotates a reifier of the triple), not by Turtle 1.1.",
+/** Header written above a document that carries annotations. */
+const ANNOTATIONS_HEADER = [
+  "# Value order, and titles and credits that apply to one statement only, are",
+  "# written as annotations: s p o {| entedit:valueOrder n |}.",
+  "# Readable by GraphDB and by tools for Turtle-star or Turtle 1.2, not by",
+  "# standard Turtle 1.1 tools.",
 ];
 
 
@@ -203,6 +220,21 @@ function registerBindingNamespaces(
   }
 }
 
+const isAnnotated = (b: PredObjBinding) =>
+  b.order !== undefined || (b.annotations?.length ?? 0) > 0;
+
+/** The inside of `{| … |}` for a statement: its order first; empty without annotations. */
+function serializeAnnotations(b: PredObjBinding, usedNamespaces: Map<string, string>): string {
+  const parts =
+    b.order !== undefined ? [`${compactUri(VALUE_ORDER, usedNamespaces)} ${b.order}`] : [];
+  for (const { predicate, object } of b.annotations ?? []) {
+    parts.push(
+      `${compactUri(predicate.value, usedNamespaces)} ${serializeObject(object, usedNamespaces)}`,
+    );
+  }
+  return parts.join(" ; ");
+}
+
 /**
  * Builds the property-list block (lines after the subject) for a single
  * subject. Does not include the subject line itself or the prefix header.
@@ -220,7 +252,6 @@ function buildSubjectBlock(
     grouped.get(pred)!.push(b);
   }
   for (const [pred, values] of grouped) grouped.set(pred, sortByValueOrder(values, (b) => b.order));
-  const valueOrder = compactUri(VALUE_ORDER, usedNamespaces);
 
   // Sort predicates: rdf:type first, rdfs:label second, then alphabetically by compact name
   const predicateOrder = [...grouped.keys()].sort((a, b) => {
@@ -241,9 +272,8 @@ function buildSubjectBlock(
       pred === RDF_TYPE ? "a" : compactUri(pred, usedNamespaces);
     const objectStrings = objects.map((b) => {
       const obj = serializeObject(b.object, usedNamespaces, pred === RDF_TYPE);
-      return options.valueOrder && b.order !== undefined
-        ? `${obj} {| ${valueOrder} ${b.order} |}`
-        : obj;
+      const annotations = options.valueOrder ? serializeAnnotations(b, usedNamespaces) : "";
+      return annotations ? `${obj} {| ${annotations} |}` : obj;
     });
 
     const separator = i < predicateOrder.length - 1 ? " ;" : " .";
@@ -302,14 +332,19 @@ export function serializeGraphToTurtle(
   }
   const annotated =
     options.valueOrder === true &&
-    [...subjectBindings.values()].some((bindings) => bindings.some((b) => b.order !== undefined));
-  if (annotated) register(VALUE_ORDER);
+    [...subjectBindings.values()].some((bindings) => bindings.some(isAnnotated));
+  if (annotated) {
+    register(VALUE_ORDER);
+    for (const bindings of subjectBindings.values()) {
+      for (const b of bindings) registerBindingNamespaces(b.annotations ?? [], register);
+    }
+  }
 
   const prefixLines = buildPrefixLines(prefixToNamespace);
 
   const parts: string[] = [];
   if (annotated) {
-    parts.push(...VALUE_ORDER_HEADER, "");
+    parts.push(...ANNOTATIONS_HEADER, "");
   }
   if (prefixLines.length > 0) {
     parts.push(prefixLines.join("\n"));

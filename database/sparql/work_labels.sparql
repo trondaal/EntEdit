@@ -28,15 +28,20 @@ PREFIX entedit: <http://oslomet.no/abi/vocab#>
 PREFIX vtp: <https://schema.nb.no/Bibliographic/Values/>
 
 # 1. Remove existing labels
+#    The two lines marked "GraphDB 10-11" are RDF-star, which GraphDB 12 rejects
+#    ("DELETE clause may not contain blank nodes"). On GraphDB 12, put a # in front
+#    of them and remove it from the two lines marked "GraphDB 12"
 DELETE {
   ?w rdfs:label ?old .
-  << ?w rdfs:label ?old >> ?ap ?ao .
+  << ?w rdfs:label ?old >> ?ap ?ao .  # GraphDB 10-11
+  # ?r ?ap ?ao .  # GraphDB 12
 }
 WHERE {
   ?w a rdac:C10001 ;
      rdawd:P10223 ?anyTitle ;
      rdfs:label ?old .
-  OPTIONAL { << ?w rdfs:label ?old >> ?ap ?ao . }
+  OPTIONAL { << ?w rdfs:label ?old >> ?ap ?ao . }  # GraphDB 10-11
+  # OPTIONAL { << ?w rdfs:label ?old ~ ?r >> ?ap ?ao . }  # GraphDB 12
 };
 
 # 2. Build the new labels in a staging graph. USING onto:explicit reads only

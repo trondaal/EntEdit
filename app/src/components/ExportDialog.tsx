@@ -24,7 +24,7 @@ import { openWorkbenchExport } from "../utils/graphUtils";
 import { formatLabel, extractUriFragment, repositoryFilenamePrefix } from "../utils/labelUtils";
 import { useRdfClasses } from "../hooks/useSchemaQueries";
 import { useAllEntitiesTurtleExportQuery } from "../hooks/useAllEntitiesTurtleExportQuery";
-import { serializeGraphToTurtle, turtleExtension, turtleMimeType } from "../utils/turtleSerializer";
+import { serializeGraphToTurtle, TURTLE_EXTENSION, TURTLE_MIME_TYPE } from "../utils/turtleSerializer";
 import ValueOrderOption from "./ValueOrderOption";
 
 const LARGE_EXPORT_THRESHOLD = 1000;
@@ -168,15 +168,15 @@ const ExportDialog: React.FC<ExportDialogProps> = ({
     const stem = allSelected
       ? "all-entities"
       : classUrisArray.map((u) => extractUriFragment(u)).join("-");
-    const filename = `${repositoryFilenamePrefix(config.url)}${stem}${turtleExtension(valueOrder)}`;
-    const blob = new Blob([turtle], { type: turtleMimeType(valueOrder) });
+    const filename = `${repositoryFilenamePrefix(config.url)}${stem}${TURTLE_EXTENSION}`;
+    const blob = new Blob([turtle], { type: TURTLE_MIME_TYPE });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-  }, [turtle, allSelected, classUrisArray, valueOrder, config.url]);
+  }, [turtle, allSelected, classUrisArray, config.url]);
 
   const handleClose = useCallback(() => {
     setShowResult(false);
@@ -357,7 +357,7 @@ const ExportDialog: React.FC<ExportDialogProps> = ({
               startIcon={<Download />}
               disabled={!turtle || turtleLoading}
             >
-              {t("entityEditor:dialogs.turtleExport.downloadButton", { extension: turtleExtension(valueOrder) })}
+              {t("entityEditor:dialogs.turtleExport.downloadButton", { extension: TURTLE_EXTENSION })}
             </Button>
             <Button
               onClick={handleCopy}

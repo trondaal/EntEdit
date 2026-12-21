@@ -4,8 +4,17 @@
 # are built with `docker buildx` (see ADVANCED.md).
 
 services:
-  graphdb:
+  # Named graphdb until December 2026, when its volume was mounted at a folder GraphDB
+  # does not use, so the data was in the container only. Do not reuse that name:
+  # Compose would replace the containers of those installations and delete their data.
+  # Under a new name they are left alone, and the data can be moved (ADVANCED.md).
+  graphdb-server:
     image: ontotext/graphdb:10.8.12
+    # The name the app's nginx and the init script reach GraphDB by
+    networks:
+      default:
+        aliases:
+          - graphdb
     # Host ports can be changed when 80 or 7200 is already taken on the
     # machine, e.g. ENTEDIT_PORT=8080 docker compose ... up -d. The app needs
     # no other setting: its endpoint and the Workbench link follow its origin.
@@ -18,7 +27,8 @@ services:
       # quarter of the memory Docker can use.
       - GDB_HEAP_SIZE=${GDB_HEAP_SIZE:-}
     volumes:
-      - graphdb-data:/opt/graphdb/data
+      # GraphDB's home (graphdb.home in the image): repositories, settings and work files
+      - graphdb-home:/opt/graphdb/home
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:7200/rest/repositories"]
       interval: 10s
@@ -45,7 +55,7 @@ services:
       # detect the init marker and skip re-initialization.
       - FORCE_REINIT=${FORCE_REINIT:-0}
     depends_on:
-      graphdb:
+      graphdb-server:
         condition: service_healthy
     restart: "no"
 
@@ -56,8 +66,8 @@ services:
       - target: 80
         published: "${ENTEDIT_PORT:-80}"
     depends_on:
-      graphdb:
+      graphdb-server:
         condition: service_healthy
 
 volumes:
-  graphdb-data:
+  graphdb-home:

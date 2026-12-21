@@ -16,8 +16,8 @@ import { useTranslation } from "react-i18next";
 import { extractUriFragment, repositoryFilenamePrefix } from "../utils/labelUtils";
 import {
   serializeToTurtle,
-  turtleExtension,
-  turtleMimeType,
+  TURTLE_EXTENSION,
+  TURTLE_MIME_TYPE,
   type PredObjBinding,
 } from "../utils/turtleSerializer";
 import type { SparqlEndpointConfig } from "../types/sparql";
@@ -73,15 +73,15 @@ const TurtleExportDialog: React.FC<TurtleExportDialogProps> = ({
     if (!stem && entityUri) {
       stem = sanitize(extractUriFragment(entityUri));
     }
-    const filename = `${repositoryFilenamePrefix(config.url)}${stem || "entity"}${turtleExtension(valueOrder)}`;
-    const blob = new Blob([turtle], { type: turtleMimeType(valueOrder) });
+    const filename = `${repositoryFilenamePrefix(config.url)}${stem || "entity"}${TURTLE_EXTENSION}`;
+    const blob = new Blob([turtle], { type: TURTLE_MIME_TYPE });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-  }, [turtle, entityUri, filenameStem, valueOrder, config.url]);
+  }, [turtle, entityUri, filenameStem, config.url]);
 
   return (
     <Dialog
@@ -144,7 +144,7 @@ const TurtleExportDialog: React.FC<TurtleExportDialogProps> = ({
           startIcon={<Download />}
           disabled={!turtle || isLoading}
         >
-          {t("entityEditor:dialogs.turtleExport.downloadButton", { extension: turtleExtension(valueOrder) })}
+          {t("entityEditor:dialogs.turtleExport.downloadButton", { extension: TURTLE_EXTENSION })}
         </Button>
         <Button
           onClick={handleCopy}

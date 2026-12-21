@@ -42,11 +42,33 @@ Nothing to download, nothing to build.
 [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows, macOS,
 Linux) — it includes everything needed.
 
-**2. Start it** with a single command:
+**2. Choose a GraphDB version.** EntEdit works the same with both. If in doubt, take
+version 10:
+
+| | GraphDB 10 | GraphDB 12 |
+|---|---|---|
+| Licence | Not needed | Free, but you must [request it](https://graphdb.ontotext.com/documentation/12.0/set-up-your-license.html) first |
+| Repositories | Unlimited | At most 5 with the free licence |
+| Exploring the graph | Visual graph | Visual graph, and the newer Graph navigator |
+
+**3. Start it** with a single command. With GraphDB 10:
 
 ```bash
 docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d
 ```
+
+With GraphDB 12:
+
+```bash
+docker compose -f oci://docker.io/trondaal/entedit-compose:graphdb12 up -d
+```
+
+GraphDB 12 answers nothing until it has its licence: open its Workbench at
+**http://localhost:7200**, go to *Setup → License* and add the file you were sent.
+EntEdit then loads its data by itself.
+
+The commands further down are for GraphDB 10. With GraphDB 12, write `:graphdb12`
+instead of `:latest` in every one of them.
 
 > **Where do I type this?** In a terminal — Terminal on macOS/Linux, Command
 > Prompt or PowerShell on Windows. If you would rather not leave Docker Desktop,
@@ -56,7 +78,7 @@ docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d
 Compose lists the variables the project uses and asks *"Do you want to proceed
 with these variables? [Y/n]"* — press Enter.
 
-**3. Open** **http://localhost/entedit/** and enter this SPARQL endpoint in the
+**4. Open** **http://localhost/entedit/** and enter this SPARQL endpoint in the
 configuration wizard:
 
 ```
@@ -105,7 +127,7 @@ full-text search indexes — a minute or two, once.
 > To see what GraphDB is using (macOS/Linux):
 >
 > ```bash
-> docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'
+> docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb-server sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'
 > ```
 
 **Stopping, updating, and looking at logs.** The Compose file itself lives on
@@ -118,12 +140,24 @@ docker compose -f oci://docker.io/trondaal/entedit-compose:latest pull     # upd
 docker compose -f oci://docker.io/trondaal/entedit-compose:latest logs -f  # inspect
 ```
 
-Your data lives in a Docker volume and survives stops, restarts and updates.
+Your data lives in a Docker volume and survives stops, restarts and updates. Adding
+`-v` to `down` deletes it.
+
+> **Installed before December 2026?** Until then the data was kept in the GraphDB
+> container itself, and `down` deleted it. Do not run `down` on such an installation
+> before you have
+> [moved your data](ADVANCED.md#moving-data-from-an-installation-made-before-december-2026).
+> The new version does not touch the old container: with it still running, `up` stops
+> with *"port is already allocated"*.
+
+**Changing the GraphDB version.** Run `down` with the address you started with and `up`
+with the other. Each version keeps its own data, and nothing is moved between them:
+[export and import it](ADVANCED.md#graphdb-versions) to take it with you.
 
 **More repositories.** To explore the example collections in `data/`, or to keep
 separate projects apart, add repositories next to `EntEdit` and switch the app
 between them — see
-[*Additional repositories*](http://entedit.org/docs/en/setup.html#additional-repositories)
+[*Additional repositories*](https://app.entedit.org/entedit/docs/en/setup.html#additional-repositories)
 in the Database Setup Guide.
 
 > If your version of Docker Compose does not understand `oci://`, download the
@@ -144,8 +178,11 @@ use. Check what you have with `node --version`.
 [GraphDB](https://www.ontotext.com/products/graphdb/), create a repository, load
 the vocabulary files from `database/types/`, and create the Lucene full-text
 indexes by running the SPARQL queries in `database/lucene_connectors/`. The
-**[Database Setup Guide](http://entedit.org/docs/en/setup.html)** walks through
+**[Database Setup Guide](https://app.entedit.org/entedit/docs/en/setup.html)** walks through
 each step under *Additional repositories* and *Hosting GraphDB yourself*.
+EntEdit is tested with GraphDB 10.8 and 12; version 12 needs a licence file, which
+Ontotext sends on request for the free edition. See
+[GraphDB versions](ADVANCED.md#graphdb-versions) before upgrading an existing server.
 
 **3. Build and run the app:**
 
@@ -191,9 +228,9 @@ which is handy for handing a class a single link.
 
 ## Documentation
 
-- **[Cataloguing Guide](http://entedit.org/docs/en/index.html)** — the WEMI model,
+- **[Cataloguing Guide](https://app.entedit.org/entedit/docs/en/index.html)** — the WEMI model,
   worked examples and exercises
-- **[Database Setup Guide](http://entedit.org/docs/en/setup.html)** — installing
+- **[Database Setup Guide](https://app.entedit.org/entedit/docs/en/setup.html)** — installing
   and running EntEdit, your own data, the vocabulary, additional repositories and
   the example collections, hosting GraphDB yourself, troubleshooting
 

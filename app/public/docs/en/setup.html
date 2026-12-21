@@ -84,7 +84,7 @@
     background: #FDECEA;
     border-left-color: #C0392B;
   }
-  .info-box strong { display: block; margin-bottom: 0.3rem; }
+  .info-box strong:first-child { display: block; margin-bottom: 0.3rem; }
 
   /* Step-by-step instructions */
   .steps {
@@ -248,11 +248,30 @@
   <strong>Tip:</strong> Docker Desktop (available for Windows, macOS, and Linux) includes both Docker and Docker Compose.
 </div>
 
+<h3>Choosing a GraphDB version</h3>
+
+<p>EntEdit works the same with both versions. If in doubt, take version 10.</p>
+
+<table>
+  <tr><th></th><th>GraphDB 10</th><th>GraphDB 12</th></tr>
+  <tr><td>Licence</td><td>Not needed</td><td>Free, but you must <a href="https://graphdb.ontotext.com/documentation/12.0/set-up-your-license.html">request it</a> first</td></tr>
+  <tr><td>Repositories</td><td>Unlimited</td><td>At most 5 with the free licence</td></tr>
+  <tr><td>Exploring the graph</td><td>Visual graph</td><td>Visual graph, and the newer Graph navigator</td></tr>
+</table>
+
 <h3>Starting EntEdit</h3>
 
-<p>Start the whole system with a single command that you run in a terminal:</p>
+<p>Start the whole system with a single command that you run in a terminal. With GraphDB 10:</p>
 
 <pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>With GraphDB 12:</p>
+
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:graphdb12 up -d</code></pre>
+
+<div class="info-box">
+  <strong>GraphDB 12 needs its licence before anything works.</strong> Open the Workbench at <a href="http://localhost:7200">http://localhost:7200</a>, go to <strong>Setup → License</strong> and add the file you were sent. EntEdit then loads its data by itself. The other commands in this guide are for GraphDB 10: with GraphDB 12, write <code>:graphdb12</code> instead of <code>:latest</code> in every one of them. You can change version later, but each keeps its own data; see <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> in ADVANCED.md for moving it.
+</div>
 
 <div class="info-box tip">
   <strong>Where do I type this?</strong> In a terminal — Terminal on macOS and Linux, Command Prompt or PowerShell on Windows. If you would rather not leave Docker Desktop, it has a terminal built in: click the <strong>Terminal</strong> button in the bottom-right corner of the window, next to the version number, and paste the command there.
@@ -314,6 +333,14 @@
   <li>Update to the newest published images: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest pull</code></li>
   <li>See what the services are doing: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest logs -f</code></li>
 </ul>
+
+<div class="info-box">
+  <strong>Where your data is</strong> It lives in a Docker volume and survives stopping and updating; adding <code>-v</code> to <code>down</code> deletes it.
+</div>
+
+<div class="info-box">
+  <strong>Installed before December 2026?</strong> Until then the data was kept in the GraphDB container itself, and <code>down</code> deleted it. Do not run <code>down</code> on such an installation before you have <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#moving-data-from-an-installation-made-before-december-2026">moved your data</a>. The new version does not touch the old container: with it still running, <code>up</code> stops with <em>"port is already allocated"</em>.
+</div>
 
 <p>
   If you would rather have a file on disk — or if your version of Docker Compose does not understand <code>oci://</code> — download the single Compose file into a folder of its own and leave the <code>-f oci://...</code> part out of every command. A checkout of the repository works the same way: run the commands in the project root.
@@ -497,6 +524,10 @@ docker compose up -d</code></pre>
   Instead of the Docker installation, EntEdit can use a GraphDB you run yourself — a standalone installation, or a server shared by a class or an organisation. The repository is set up exactly as in <a href="#additional-repositories">section 6</a>: create it with the RDFS-Plus (Optimized) ruleset, import the vocabulary and your data, and run the search index updates, using the Workbench at your server's address. For many repositories at once, for example one per student group, see <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#provisioning-many-repositories">Provisioning many repositories</a> in ADVANCED.md.
 </p>
 
+<p>
+  EntEdit is tested with GraphDB 10.8, the default in the Docker installation, and GraphDB 12. GraphDB 12 needs a licence file, which Ontotext sends on request for the free edition. Before upgrading a server that already holds data, read <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> in ADVANCED.md: the order of values set in the editor only survives with an export and import.
+</p>
+
 <div class="info-box tip">
   <strong>Tip:</strong> If you skip the search indexes, the Entity Editor still works — you can browse and edit entities normally. Only the Search tab requires the Lucene connectors.
 </div>
@@ -547,7 +578,7 @@ npm run dev</code></pre>
 </p>
 
 <div class="info-box tip">
-  <strong>Tip:</strong> If you are only developing the frontend, you can start just the GraphDB service with <code>docker compose up graphdb graphdb-init -d</code> and run the web app locally with <code>npm run dev</code>.
+  <strong>Tip:</strong> If you are only developing the frontend, you can start just the GraphDB service with <code>docker compose up graphdb-server graphdb-init -d</code> and run the web app locally with <code>npm run dev</code>.
 </div>
 
 <h3>Project structure</h3>
@@ -586,7 +617,7 @@ EntEdit/<br>
 <h3 id="heap">GraphDB is slow, or stops with an <em>OutOfMemoryError</em></h3>
 
 <p>
-  GraphDB runs on Java, and out of the box its heap is limited to a quarter of the memory Docker can use — about 2&nbsp;GB when Docker has 8&nbsp;GB. That is plenty for the example data and tight for a large collection: searches slow down, or <code>docker compose logs graphdb</code> shows an <em>OutOfMemoryError</em> and GraphDB stops. Give it more with the variable <code>GDB_HEAP_SIZE</code>. <code>4g</code> is a good first step when Docker may use 8&nbsp;GB or more; keep the value below half of the memory Docker can use, since GraphDB needs memory outside the heap too. Copy the line for your terminal:
+  GraphDB runs on Java, and out of the box its heap is limited to a quarter of the memory Docker can use — about 2&nbsp;GB when Docker has 8&nbsp;GB. That is plenty for the example data and tight for a large collection: searches slow down, or <code>docker compose logs graphdb-server</code> shows an <em>OutOfMemoryError</em> and GraphDB stops. Give it more with the variable <code>GDB_HEAP_SIZE</code>. <code>4g</code> is a good first step when Docker may use 8&nbsp;GB or more; keep the value below half of the memory Docker can use, since GraphDB needs memory outside the heap too. Copy the line for your terminal:
 </p>
 
 <p>macOS and Linux:</p>
@@ -605,7 +636,7 @@ EntEdit/<br>
 <p>
   If Docker itself has too little memory, raise it in Docker Desktop under <strong>Settings → Resources → Memory</strong> (with the WSL&nbsp;2 backend on Windows, the limit is set in <code>.wslconfig</code>). To see what GraphDB is using (macOS and Linux):
 </p>
-<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'</code></pre>
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb-server sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'</code></pre>
 <p>
   The values are in bytes: <code>MaxHeapSize=4294967296</code> is 4&nbsp;GB. Without the variable, the initial size is 1&nbsp;GB and the maximum is the default described above.
 </p>
