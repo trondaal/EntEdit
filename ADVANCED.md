@@ -11,6 +11,7 @@ administering many repositories. For ordinary installation see
 - [Development](#development)
 - [Self-hosting EntEdit and GraphDB](#self-hosting-entedit-and-graphdb)
 - [Publishing to Docker Hub](#publishing-to-docker-hub)
+- [Moving data from an installation made before December 2026](#moving-data-from-an-installation-made-before-december-2026)
 - [Provisioning many repositories](#provisioning-many-repositories)
 - [Repository structure](#repository-structure)
 - [Tech stack](#tech-stack)
@@ -286,6 +287,55 @@ Publish from `docker-compose.yml` alone, never with the dev override.
 Users who already have an installation keep their existing data: `graphdb-init`
 finds its marker triple and skips the import, so a new vocabulary reaches them
 only if they re-initialise with `FORCE_REINIT=1`, which clears the repository.
+
+The service is called `graphdb-server`, not `graphdb`, on purpose. Installations made
+before December 2026 have their data in the container of a service named `graphdb`,
+and Compose replaces the container of a service whose definition has changed. Under
+another name the old container is reported as an orphan and left alone. Never reuse
+the old name, nor its volume, `graphdb-data`.
+
+## Moving data from an installation made before December 2026
+
+The Compose file used to mount its volume at a folder GraphDB does not use, so the
+repositories were stored in the GraphDB container only. They are lost when that
+container is removed. Run these commands in the folder you started EntEdit from.
+
+1. Find the old container and stop it. It is the one whose name ends in `-graphdb-1`,
+   such as `yourname-graphdb-1`; use that name below:
+
+   ```bash
+   docker ps -a --filter label=com.docker.compose.service=graphdb
+   docker stop yourname-graphdb-1
+   ```
+
+2. Copy its data to a folder, `entedit-backup`, and check that the folder contains
+   `data/repositories`. Do not go on without it:
+
+   ```bash
+   docker cp yourname-graphdb-1:/opt/graphdb/home entedit-backup
+   ```
+
+3. Remove what the new version may have created already. `-v` deletes its data, which
+   is only the examples unless you have worked in it:
+
+   ```bash
+   docker compose -f oci://docker.io/trondaal/entedit-compose:latest down -v
+   ```
+
+4. Create the new containers, copy the data into them, and start:
+
+   ```bash
+   docker compose -f oci://docker.io/trondaal/entedit-compose:latest create
+   docker compose -f oci://docker.io/trondaal/entedit-compose:latest cp entedit-backup/. graphdb-server:/opt/graphdb/home
+   docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d
+   ```
+
+5. Check in EntEdit that everything is there. Then the old container can go; keep
+   `entedit-backup` for as long as you like:
+
+   ```bash
+   docker rm yourname-graphdb-1
+   ```
 
 ## Provisioning many repositories
 
