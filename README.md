@@ -105,7 +105,7 @@ full-text search indexes — a minute or two, once.
 > To see what GraphDB is using (macOS/Linux):
 >
 > ```bash
-> docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'
+> docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb-server sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'
 > ```
 
 **Stopping, updating, and looking at logs.** The Compose file itself lives on
@@ -118,7 +118,15 @@ docker compose -f oci://docker.io/trondaal/entedit-compose:latest pull     # upd
 docker compose -f oci://docker.io/trondaal/entedit-compose:latest logs -f  # inspect
 ```
 
-Your data lives in a Docker volume and survives stops, restarts and updates.
+Your data lives in a Docker volume and survives stops, restarts and updates. Adding
+`-v` to `down` deletes it.
+
+> **Installed before December 2026?** Until then the data was kept in the GraphDB
+> container itself, and `down` deleted it. Do not run `down` on such an installation
+> before you have
+> [moved your data](ADVANCED.md#moving-data-from-an-installation-made-before-december-2026).
+> The new version does not touch the old container: with it still running, `up` stops
+> with *"port is already allocated"*.
 
 **More repositories.** To explore the example collections in `data/`, or to keep
 separate projects apart, add repositories next to `EntEdit` and switch the app

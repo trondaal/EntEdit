@@ -315,6 +315,10 @@
   <li>See what the services are doing: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest logs -f</code></li>
 </ul>
 
+<div class="info-box">
+  <strong>Your data</strong> lives in a Docker volume and survives stopping and updating; adding <code>-v</code> to <code>down</code> deletes it. <strong>Installed before December 2026?</strong> Until then the data was kept in the GraphDB container itself, and <code>down</code> deleted it. Do not run <code>down</code> on such an installation before you have <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#moving-data-from-an-installation-made-before-december-2026">moved your data</a>. The new version does not touch the old container: with it still running, <code>up</code> stops with <em>"port is already allocated"</em>.
+</div>
+
 <p>
   If you would rather have a file on disk — or if your version of Docker Compose does not understand <code>oci://</code> — download the single Compose file into a folder of its own and leave the <code>-f oci://...</code> part out of every command. A checkout of the repository works the same way: run the commands in the project root.
 </p>
@@ -551,7 +555,7 @@ npm run dev</code></pre>
 </p>
 
 <div class="info-box tip">
-  <strong>Tip:</strong> If you are only developing the frontend, you can start just the GraphDB service with <code>docker compose up graphdb graphdb-init -d</code> and run the web app locally with <code>npm run dev</code>.
+  <strong>Tip:</strong> If you are only developing the frontend, you can start just the GraphDB service with <code>docker compose up graphdb-server graphdb-init -d</code> and run the web app locally with <code>npm run dev</code>.
 </div>
 
 <h3>Project structure</h3>
@@ -590,7 +594,7 @@ EntEdit/<br>
 <h3 id="heap">GraphDB is slow, or stops with an <em>OutOfMemoryError</em></h3>
 
 <p>
-  GraphDB runs on Java, and out of the box its heap is limited to a quarter of the memory Docker can use — about 2&nbsp;GB when Docker has 8&nbsp;GB. That is plenty for the example data and tight for a large collection: searches slow down, or <code>docker compose logs graphdb</code> shows an <em>OutOfMemoryError</em> and GraphDB stops. Give it more with the variable <code>GDB_HEAP_SIZE</code>. <code>4g</code> is a good first step when Docker may use 8&nbsp;GB or more; keep the value below half of the memory Docker can use, since GraphDB needs memory outside the heap too. Copy the line for your terminal:
+  GraphDB runs on Java, and out of the box its heap is limited to a quarter of the memory Docker can use — about 2&nbsp;GB when Docker has 8&nbsp;GB. That is plenty for the example data and tight for a large collection: searches slow down, or <code>docker compose logs graphdb-server</code> shows an <em>OutOfMemoryError</em> and GraphDB stops. Give it more with the variable <code>GDB_HEAP_SIZE</code>. <code>4g</code> is a good first step when Docker may use 8&nbsp;GB or more; keep the value below half of the memory Docker can use, since GraphDB needs memory outside the heap too. Copy the line for your terminal:
 </p>
 
 <p>macOS and Linux:</p>
@@ -609,7 +613,7 @@ EntEdit/<br>
 <p>
   If Docker itself has too little memory, raise it in Docker Desktop under <strong>Settings → Resources → Memory</strong> (with the WSL&nbsp;2 backend on Windows, the limit is set in <code>.wslconfig</code>). To see what GraphDB is using (macOS and Linux):
 </p>
-<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'</code></pre>
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb-server sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'</code></pre>
 <p>
   The values are in bytes: <code>MaxHeapSize=4294967296</code> is 4&nbsp;GB. Without the variable, the initial size is 1&nbsp;GB and the maximum is the default described above.
 </p>
