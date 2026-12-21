@@ -220,11 +220,13 @@ EntEdit/
 - `turtleSerializer.ts` - Turtle serialization with configurable namespace prefix registry (`KNOWN_PREFIXES` map);
   predicates, datatypes, and `rdf:type` object (class) URIs are prefix-compacted; subject and other
   object URIs (entity references) stay as full `<uri>`. Values are written in their `entedit:valueOrder`;
-  with `{ valueOrder: true }` (the export dialogs' Turtle-star checkbox, on by default so a
-  migration export keeps the ordering; untick it for plain Turtle) each
-  ordered value gets `{| entedit:valueOrder n |}`, the annotation syntax Turtle-star (GraphDB)
+  with `{ valueOrder: true }` (the export dialogs' checkbox, on by default so a
+  migration export keeps the annotations; untick it for plain Turtle) the value order, `valueTitle`
+  and `valueCredit` (`EXPORTED_ANNOTATIONS`) are written as `{| entedit:valueOrder n ; … |}`, the annotation syntax Turtle-star (GraphDB)
   and Turtle 1.2 share, as `.ttl` (`text/turtle`, which GraphDB 10 to 12 all read; the
   Turtle-star names are gone from 12); the import dialog still accepts older `.ttls` files
+- `turtleExportQueries.ts` - the queries of both Turtle exports (one entity, whole classes) and
+  `collectStatements`, which joins their one-row-per-annotation results; unit-tested
 - `sparqlClient.ts` - SparqlClient class with query/update methods and auth support
 - `configManager.ts` - localStorage persistence for app configuration
 - `labelUtils.ts` - URI label extraction, formatting, SPARQL escaping

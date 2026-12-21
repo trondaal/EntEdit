@@ -66,7 +66,7 @@ entedit:display
 #   << <http://entedit.org/manifestation/221397> rdamo:P30139
 #      <http://entedit.org/expression/37684> >> entedit:valueOrder 1 .
 #
-# EntEdit export with "Include value order" (.ttl): each value
+# EntEdit export with "Include value order, printed titles and credits" (.ttl): each value
 # is followed by its annotation, in the syntax Turtle-star and Turtle 1.2 share:
 #   <http://entedit.org/manifestation/221397>
 #       rdamo:P30139

@@ -126,7 +126,25 @@ describe("value order", () => {
     expect(ttl).toContain('"Alpha" {| entedit:valueOrder 1 |} ,');
     expect(ttl).toContain('"Gamma" .');
     expect(ttl).toContain("@prefix entedit: <http://oslomet.no/abi/vocab#> .");
-    expect(ttl.startsWith("# Value order is written as annotations")).toBe(true);
+    expect(ttl.startsWith("# Value order, and titles and credits")).toBe(true);
+  });
+
+  it("writes a title and credit together with the order, or without one", () => {
+    const entedit = "http://oslomet.no/abi/vocab#";
+    const title = { predicate: uri(`${entedit}valueTitle`), object: lit('A "new" title', { "xml:lang": "en" }) };
+    const credit = { predicate: uri(`${entedit}valueCredit`), object: uri("http://example.org/a1") };
+    const ttl = serializeToTurtle(
+      "http://example.org/m1",
+      [
+        { predicate: uri(TITLE), object: lit("Alpha"), order: 0, annotations: [title, credit] },
+        { predicate: uri(TITLE), object: lit("Beta"), annotations: [title] },
+      ],
+      { valueOrder: true },
+    );
+    expect(ttl).toContain(
+      '"Alpha" {| entedit:valueOrder 0 ; entedit:valueTitle "A \\"new\\" title"@en ; entedit:valueCredit <http://example.org/a1> |} ,',
+    );
+    expect(ttl).toContain('"Beta" {| entedit:valueTitle "A \\"new\\" title"@en |} .');
   });
 
   it("adds no header when nothing is annotated", () => {

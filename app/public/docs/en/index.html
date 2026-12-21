@@ -1371,13 +1371,20 @@
                 Both exports write the values of a property in the order set
                 in the editor. Plain Turtle cannot record that order, so it
                 is lost when the file is loaded elsewhere. The
-                <strong>Include value order</strong> option,
+                <strong>Include value order, printed titles and credits</strong> option,
                 on by default, keeps it:
                 each ordered value is then followed by an annotation such as
                 <code>{| entedit:valueOrder 0 |}</code>. GraphDB, and tools that read
                 Turtle 1.2, understand these annotations, so the order survives
                 an import back into EntEdit; standard Turtle tools reject the
                 file. Untick the option for files meant for other tools.
+            </p>
+            <p>
+                The same option keeps the title and credit a text has in one
+                particular publication, where the data records them: a story
+                printed under another title than its usual one, or credited to
+                a pseudonym. They come with imported data. EntEdit does not
+                show them, but keeps them when you edit the publication.
             </p>
 
             <div class="info-box tip">
