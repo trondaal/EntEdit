@@ -64,6 +64,7 @@ EntEdit/
 ├── tools/                 # Shared admin scripts (create-repos.sh, create-users.sh, install-vocabularies.sh)
 ├── scripts/               # Ad hoc scripts (gitignored, not for sharing)
 ├── docker-compose.yml     # No bind mounts — published to Docker Hub as an OCI artifact
+├── docker-compose.graphdb12.yml # GraphDB 12 variant, published with the above as :graphdb12
 ├── docker-compose.dev.yml # Maintainer override: mounts database/ into graphdb-init
 ├── README.md              # User-facing: the two install paths only
 ├── ADVANCED.md            # Developers/admins: builds, dev setup, self-hosting, tools/
@@ -601,7 +602,14 @@ and `trondaal/entedit-compose` (the Compose file as an OCI artifact, via
 `docker compose publish` pushes the local image of every service that has a
 `build` section, which overwrote the multi-arch `latest` images with
 single-platform builds once. Keep `build` out of `docker-compose.yml` (it lives
-in `docker-compose.dev.yml`) and publish from `docker-compose.yml` alone.
+in `docker-compose.dev.yml`) and never publish with that file.
+
+**GraphDB 12 in Docker:** users choose the version by the address, `entedit-compose:latest`
+(10.8) or `:graphdb12`, published from `docker-compose.yml` plus `docker-compose.graphdb12.yml`.
+Republish both when the base file changes. The variant sets `graphdb.home.conf` inside the
+volume, because a licence added in the Workbench is saved there and the image's own folder is
+read-only to GraphDB, and it has its own volume (12 cannot open the data of 10).
+`import-types.sh` waits until `/rest/graphdb-settings/license` no longer says `"valid":false`.
 
 `app/nginx.conf` must keep two things: the `sub_filter` that rewrites the
 Workbench's `<base href="/">` to `/graphdb/` (its relative assets 404 otherwise,

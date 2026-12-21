@@ -271,8 +271,13 @@ linux/amd64,linux/arm64 --push` unconditionally, exactly as above.
 **Compose file** — published as an OCI artifact, *after* the images above:
 
 ```bash
-docker compose publish trondaal/entedit-compose:latest
+docker compose -f docker-compose.yml publish trondaal/entedit-compose:latest
+docker compose -f docker-compose.yml -f docker-compose.graphdb12.yml publish trondaal/entedit-compose:graphdb12
 ```
+
+Publish both every time `docker-compose.yml` changes. The second is the same
+installation with GraphDB 12: `docker-compose.graphdb12.yml` holds only what differs.
+It needs an init image from December 2026 or later, which waits for the licence.
 
 Publishing requires the Compose file to be free of bind mounts, which is why
 `graphdb-init` takes its data from the init image rather than from mounted
@@ -282,7 +287,7 @@ folders; the mounts live in `docker-compose.dev.yml`, which is not published.
 section, with no option to skip it. That is why `docker-compose.yml` has none
 (they are in `docker-compose.dev.yml` as well): a local build is
 single-platform, and pushing it as `latest` drops the other architecture.
-Publish from `docker-compose.yml` alone, never with the dev override.
+Never publish with the dev override.
 
 Users who already have an installation keep their existing data: `graphdb-init`
 finds its marker triple and skips the import, so a new vocabulary reaches them
@@ -450,9 +455,9 @@ had graphs of their own, that graph holds the vocabulary too).
 
 | GraphDB | Status |
 |---|---|
-| 10.8 | What the Docker installation uses |
+| 10.8 | The default in the Docker installation (`entedit-compose:latest`) |
 | 11 | Expected to work: same RDF-star syntax as 10, but not tested |
-| 12 | Supported with your own installation; needs a licence file, also for the free edition |
+| 12 | Supported, in Docker (`entedit-compose:graphdb12`) or your own installation; needs a licence file, also for the free edition |
 
 GraphDB 12 replaced RDF-star with RDF 1.2, which changes how the order of values
 (`entedit:valueOrder`) is stored and deleted. The app asks the server which syntax it
@@ -549,6 +554,7 @@ EntEdit/
 │   └── init/              # Dockerfile for the trondaal/entedit-init image
 ├── tools/                 # Admin scripts (bulk repository provisioning)
 ├── docker-compose.yml     # Published to Docker Hub as an OCI artifact
+├── docker-compose.graphdb12.yml # What differs with GraphDB 12, published as :graphdb12
 └── docker-compose.dev.yml # Override: mounts database/ into the init service
 ```
 

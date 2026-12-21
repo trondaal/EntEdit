@@ -248,11 +248,30 @@
   <strong>Tips:</strong> Docker Desktop (tilgjengelig for Windows, macOS og Linux) inkluderer både Docker og Docker Compose.
 </div>
 
+<h3>Velge GraphDB-versjon</h3>
+
+<p>EntEdit fungerer likt med begge versjonene. Er du i tvil, velger du versjon 10.</p>
+
+<table>
+  <tr><th></th><th>GraphDB 10</th><th>GraphDB 12</th></tr>
+  <tr><td>Lisens</td><td>Trengs ikke</td><td>Gratis, men du må <a href="https://graphdb.ontotext.com/documentation/12.0/set-up-your-license.html">be om den</a> først</td></tr>
+  <tr><td>Datalagre</td><td>Ubegrenset</td><td>Høyst 5 med gratislisensen</td></tr>
+  <tr><td>Utforske grafen</td><td>Visual graph</td><td>Visual graph og den nyere Graph navigator</td></tr>
+</table>
+
 <h3>Starte EntEdit</h3>
 
-<p>Start hele systemet med én kommando som du kjører i et terminalvindu:</p>
+<p>Start hele systemet med én kommando som du kjører i et terminalvindu. Med GraphDB 10:</p>
 
 <pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>Med GraphDB 12:</p>
+
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:graphdb12 up -d</code></pre>
+
+<div class="info-box">
+  <strong>GraphDB 12 må ha lisensen før noe virker.</strong> Åpne Workbench på <a href="http://localhost:7200">http://localhost:7200</a>, gå til <strong>Setup → License</strong> og legg inn filen du har fått tilsendt. Deretter laster EntEdit inn dataene av seg selv. De andre kommandoene i denne veiledningen gjelder GraphDB 10: Med GraphDB 12 skriver du <code>:graphdb12</code> i stedet for <code>:latest</code> i alle sammen. Du kan bytte versjon senere, men hver av dem har sine egne data; se <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> i ADVANCED.md (på engelsk) om å flytte dem.
+</div>
 
 <div class="info-box tip">
   <strong>Hvor skriver jeg dette?</strong> I et terminalvindu — Terminal på macOS og Linux, Ledetekst (Command Prompt) eller PowerShell på Windows. Vil du helst slippe å forlate Docker Desktop, har programmet en innebygd terminal: klikk <strong>Terminal</strong>-knappen nederst til høyre i vinduet, ved siden av versjonsnummeret, og lim inn kommandoen der.
@@ -502,7 +521,7 @@ docker compose up -d</code></pre>
 </p>
 
 <p>
-  EntEdit er testet med GraphDB 10.8, som er versjonen i Docker-installasjonen, og GraphDB 12. GraphDB 12 krever en lisensfil, som Ontotext sender på forespørsel for gratisutgaven. Før du oppgraderer en server som allerede har data, bør du lese <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> i ADVANCED.md: rekkefølgen på verdier som er satt i redigeringsverktøyet, blir bare med videre gjennom eksport og import.
+  EntEdit er testet med GraphDB 10.8, som er standard i Docker-installasjonen, og GraphDB 12. GraphDB 12 krever en lisensfil, som Ontotext sender på forespørsel for gratisutgaven. Før du oppgraderer en server som allerede har data, bør du lese <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> i ADVANCED.md: rekkefølgen på verdier som er satt i redigeringsverktøyet, blir bare med videre gjennom eksport og import.
 </p>
 
 <div class="info-box tip">
