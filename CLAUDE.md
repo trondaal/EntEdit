@@ -595,6 +595,13 @@ selecting a repository. Behind a proxy the Workbench itself must be proxied unde
 path as the SPARQL endpoint (the link is `<endpoint minus /repositories/<id>>/graphs-…`)
 with its `<base href="/">` rewritten, as nginx.conf does.
 
+The GraphDB service is `graphdb-server` (network alias `graphdb`, which nginx and the init
+script use) with the volume `graphdb-home` on `/opt/graphdb/home`. Until December 2026 it was
+`graphdb` with `graphdb-data` on `/opt/graphdb/data`, a folder GraphDB does not use: the data was
+in the container layer only and lost whenever the container was recreated (`down`, another heap
+size). Never reuse the old service or volume name: Compose would replace the old containers,
+data included, where now they are orphans it leaves alone. Moving the data: ADVANCED.md.
+
 The compose file reads three optional variables: `ENTEDIT_PORT`, `GRAPHDB_PORT` and
 `GDB_HEAP_SIZE` (passed to the GraphDB container; empty keeps GraphDB's defaults: a
 1 GB minimum heap and a maximum of a quarter of the memory Docker can use). They apply
