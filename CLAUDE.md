@@ -605,7 +605,8 @@ in `docker-compose.dev.yml`) and publish from `docker-compose.yml` alone.
 
 `app/nginx.conf` must keep two things: the `sub_filter` that rewrites the
 Workbench's `<base href="/">` to `/graphdb/` (its relative assets 404 otherwise,
-giving an unstyled page), and the separate `/graphdb/repositories/` location that
+giving an unstyled page; with GraphDB 12 the page never loads; `vite.config.ts` does the
+same rewrite for the dev server), and the separate `/graphdb/repositories/` location that
 is proxied untouched — the rewrite requires `Accept-Encoding ""`, and SPARQL
 results should stay compressed. The graph-visualization link names its repository
 (`&repositoryId=<id>` from `getWorkbenchUrl`), which connects a GraphDB 11 Workbench
