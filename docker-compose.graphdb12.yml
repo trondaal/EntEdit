@@ -1,0 +1,22 @@
+# GraphDB 12 instead of 10.8: combined with docker-compose.yml, and published together
+# with it as trondaal/entedit-compose:graphdb12 (see ADVANCED.md).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.graphdb12.yml up -d
+#
+# GraphDB 12 answers no query until a licence has been added in the Workbench;
+# graphdb-init waits for it.
+
+services:
+  graphdb-server:
+    image: ontotext/graphdb:12.0.0
+    environment:
+      # A licence added in the Workbench is saved in the configuration folder. The
+      # image's own is read-only to GraphDB and outside the volume.
+      - graphdb__home__conf=/var/lib/graphdb/conf
+    # A volume of its own: GraphDB 12 cannot open the data of version 10, and this way
+    # both installations keep theirs when a user changes between them.
+    volumes: !override
+      - graphdb12-home:/var/lib/graphdb
+
+volumes:
+  graphdb12-home:

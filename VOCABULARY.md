@@ -548,7 +548,7 @@ explicit graph or an alternative label can win (`useFacetLabels` does this).
 
 RDF has no order among the values of a property. The order a cataloguer gives
 them (contents of a collection, a list of authors) is stored on the statement with
-RDF-star:
+RDF-star (GraphDB 10 and 11) or RDF 1.2 (GraphDB 12), written the same way in both:
 
 ```sparql
 << <manifestation/221397> rdamo:P30139 <expression/709593> >> entedit:valueOrder 0 .
@@ -560,7 +560,7 @@ values or order changed; each annotation goes into the graph of the triple it
 annotates. Imported or never-reordered data has none, so readers need a fallback
 order. It belongs to the subject's own statement: a link asserted only from the other
 side (seen through `owl:inverseOf`) has no order here. Exports write it as
-`{| entedit:valueOrder n |}` (Turtle-star, `.ttls`) or drop it (plain Turtle). The
+`{| entedit:valueOrder n |}` or drop it (plain Turtle). The
 full specification, syntax caveats and RDF 1.2 notes are in the comments of
 `profile.ttl` and `CLAUDE.md` ("Value order").
 

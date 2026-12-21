@@ -9,6 +9,7 @@ import type {
   OrderedValue,
 } from "../types/sparql";
 import { SparqlClient, SparqlError } from "../utils/sparqlClient";
+import { detectAnnotationSyntax } from "../utils/annotationSyntax";
 import {
   escapeSparqlLiteral,
   formatLabel,
@@ -16,6 +17,7 @@ import {
   sanitizeSparqlUri,
 } from "../utils/labelUtils";
 import {
+  buildEntityDeletion,
   buildEntityUpdate,
   normalizeNewLiterals,
   buildInverseCleanup,
@@ -293,6 +295,7 @@ export function useEntityMutations({
       });
       for (const relation of removedRelations) affectedEntityUris.add(relation.value);
 
+      const annotationSyntax = await detectAnnotationSyntax(config);
       const update = [
         buildEntityUpdate({
           entityUri: currentEntityUri,
@@ -300,8 +303,9 @@ export function useEntityMutations({
           desired,
           managedProperties,
           targetGraph: graphForSave(!entityUri, loaded?.targetGraph, dataGraphOf(config)),
+          annotationSyntax,
         }),
-        buildInverseCleanup(currentEntityUri, removedRelations),
+        buildInverseCleanup(currentEntityUri, removedRelations, annotationSyntax),
       ]
         .filter(Boolean)
         .join(" ;\n");
@@ -421,30 +425,10 @@ export function useEntityMutations({
         }
       });
 
-      // One request: RDF-star annotations on both outgoing and incoming
-      // triples, then the triples themselves. Sent together so a failure
-      // cannot leave annotations pointing at statements that are gone.
-      const sanitizedUri = sanitizeSparqlUri(entityUri);
-      const deleteQuery = [
-        `DELETE {
-          << <${sanitizedUri}> ?p ?o >> ?annotationProperty ?annotationValue .
-        } WHERE {
-          << <${sanitizedUri}> ?p ?o >> ?annotationProperty ?annotationValue .
-        }`,
-        `DELETE {
-          << ?s ?p2 <${sanitizedUri}> >> ?annotationProperty ?annotationValue .
-        } WHERE {
-          << ?s ?p2 <${sanitizedUri}> >> ?annotationProperty ?annotationValue .
-        }`,
-        `DELETE {
-          <${sanitizedUri}> ?p ?o .
-          ?s ?p2 <${sanitizedUri}> .
-        } WHERE {
-          { <${sanitizedUri}> ?p ?o . }
-          UNION
-          { ?s ?p2 <${sanitizedUri}> . }
-        }`,
-      ].join(" ;\n");
+      const deleteQuery = buildEntityDeletion(
+        entityUri,
+        await detectAnnotationSyntax(config),
+      );
       await client.update(deleteQuery);
 
       invalidateEntityCaches(

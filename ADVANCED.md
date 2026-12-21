@@ -271,8 +271,13 @@ linux/amd64,linux/arm64 --push` unconditionally, exactly as above.
 **Compose file** — published as an OCI artifact, *after* the images above:
 
 ```bash
-docker compose publish trondaal/entedit-compose:latest
+docker compose -f docker-compose.yml publish trondaal/entedit-compose:latest
+docker compose -f docker-compose.yml -f docker-compose.graphdb12.yml publish trondaal/entedit-compose:graphdb12
 ```
+
+Publish both every time `docker-compose.yml` changes. The second is the same
+installation with GraphDB 12: `docker-compose.graphdb12.yml` holds only what differs.
+It needs an init image from December 2026 or later, which waits for the licence.
 
 Publishing requires the Compose file to be free of bind mounts, which is why
 `graphdb-init` takes its data from the init image rather than from mounted
@@ -282,7 +287,7 @@ folders; the mounts live in `docker-compose.dev.yml`, which is not published.
 section, with no option to skip it. That is why `docker-compose.yml` has none
 (they are in `docker-compose.dev.yml` as well): a local build is
 single-platform, and pushing it as `latest` drops the other architecture.
-Publish from `docker-compose.yml` alone, never with the dev override.
+Never publish with the dev override.
 
 Users who already have an installation keep their existing data: `graphdb-init`
 finds its marker triple and skips the import, so a new vocabulary reaches them
@@ -404,9 +409,9 @@ before. Keep such a file out of version control (`users.csv` is in `.gitignore`)
 ### Backing up repositories
 
 `tools/backup-repos.sh` exports a set of repositories (`<prefix><number>`, like
-`create-repos.sh`) to compressed TriG-star files, one per repository, with the
+`create-repos.sh`) to compressed TriG-star files (TriG from GraphDB 12), one per repository, with the
 repository's configuration and a `manifest.tsv` of counts and sizes. The export is
-complete — all named graphs and the RDF-star value-order annotations, no inferred
+complete — all named graphs and the value-order annotations, no inferred
 statements:
 
 ```bash
@@ -436,15 +441,49 @@ the default graph):
     --graph http://entedit.org/data
 ```
 
-The file is then called `<repo>.partial.trigs.gz` and the manifest has a `graphs`
+The file is then called `<repo>.partial.trigs.gz` (`.trig.gz` from GraphDB 12) and the manifest has a `graphs`
 column, so it is not mistaken for a full backup. A repository with nothing in the
 chosen graph gets no file and is reported as "no data". To restore into a new
 repository, create it, run `tools/install-vocabularies.sh`, and POST the
 decompressed file to `<endpoint>/repositories/<repo>/statements` with
-`Content-Type: application/x-trigstar`; every statement returns to the graph it came
+`Content-Type: application/x-trigstar` (`application/trig` for a `.trig` file); every statement returns to the graph it came
 from. Data created before the data graph existed sits in the default graph; back it
 up with `--graph default` as well (on a repository installed before the vocabularies
 had graphs of their own, that graph holds the vocabulary too).
+
+## GraphDB versions
+
+| GraphDB | Status |
+|---|---|
+| 10.8 | The default in the Docker installation (`entedit-compose:latest`) |
+| 11 | Expected to work: same RDF-star syntax as 10, but not tested |
+| 12 | Supported, in Docker (`entedit-compose:graphdb12`) or your own installation; needs a licence file, also for the free edition |
+
+GraphDB 12 replaced RDF-star with RDF 1.2, which changes how the order of values
+(`entedit:valueOrder`) is stored and deleted. The app asks the server which syntax it
+understands, so there is nothing to set. The scripts in `database/sparql/` cannot ask:
+on GraphDB 12, swap the lines marked in them.
+
+The free edition of GraphDB 12 allows five repositories. A sixth can be created, but the
+server then refuses queries and updates in repositories until there are five again, so
+one repository per student group needs another edition, or GraphDB 10.8.
+
+**Upgrading a server from 10 or 11 to 12.** Ontotext requires 10 to be upgraded to 11
+first, and there is no way back from 12 without a backup. A repository where someone
+has ordered values must be exported before the upgrade and imported into a new
+repository afterwards. To see whether that applies, run this on the old server, with
+inference off; `0` means nothing has to be converted:
+
+```sparql
+SELECT (COUNT(*) AS ?n) WHERE { ?statement <http://oslomet.no/abi/vocab#valueOrder> ?order }
+```
+
+1. On the old server, back up with `tools/backup-repos.sh`.
+2. On GraphDB 12, create the repository and run `tools/install-vocabularies.sh`.
+3. POST the decompressed `.trigs` file to `<endpoint>/repositories/<repo>/statements`
+   with `Content-Type: application/x-trigstar`.
+
+See Ontotext's [RDF-star migration guide](https://graphdb.ontotext.com/documentation/12.0/rdf-star-migration-guide.html).
 
 ## Installing or updating the vocabulary on an existing repository
 
@@ -515,6 +554,7 @@ EntEdit/
 │   └── init/              # Dockerfile for the trondaal/entedit-init image
 ├── tools/                 # Admin scripts (bulk repository provisioning)
 ├── docker-compose.yml     # Published to Docker Hub as an OCI artifact
+├── docker-compose.graphdb12.yml # What differs with GraphDB 12, published as :graphdb12
 └── docker-compose.dev.yml # Override: mounts database/ into the init service
 ```
 
@@ -524,4 +564,4 @@ EntEdit/
 - **UI**: Material-UI v7
 - **State / caching**: TanStack Query
 - **i18n**: i18next
-- **Database**: GraphDB 10 (SPARQL 1.1, Lucene full-text connector)
+- **Database**: GraphDB 10 to 12 (SPARQL, Lucene full-text connector); 10.8 in the Docker installation

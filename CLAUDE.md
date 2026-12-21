@@ -64,6 +64,7 @@ EntEdit/
 ├── tools/                 # Shared admin scripts (create-repos.sh, create-users.sh, install-vocabularies.sh)
 ├── scripts/               # Ad hoc scripts (gitignored, not for sharing)
 ├── docker-compose.yml     # No bind mounts — published to Docker Hub as an OCI artifact
+├── docker-compose.graphdb12.yml # GraphDB 12 variant, published with the above as :graphdb12
 ├── docker-compose.dev.yml # Maintainer override: mounts database/ into graphdb-init
 ├── README.md              # User-facing: the two install paths only
 ├── ADVANCED.md            # Developers/admins: builds, dev setup, self-hosting, tools/
@@ -158,6 +159,12 @@ EntEdit/
 
 - `entityUpdate.ts` - pure SPARQL Update builder for entity save (diff-based), inverse
   cleanup and concurrent-edit detection; unit-tested in `entityUpdate.test.ts`
+- `annotationSyntax.ts` - RDF-star (GraphDB 10–11) or RDF 1.2 (GraphDB 12): `detectAnnotationSyntax`
+  asks each endpoint once per page load with a query only RDF 1.2 accepts (400 = RDF-star, any
+  other failure is thrown), and `annotationDeletion` (everything said about the
+  triples) and `singleAnnotationDeletion` (one property, the rest kept) give the DELETE
+  template and WHERE pattern for it. Every update that deletes annotations goes through
+  them; unit-tested
 - `rdfTerms.ts` - RDF term model shared by load and save (IRI / literal with language
   tag or datatype), SPARQL serialization and term identity for diffing
 - `luceneQuery.ts` - turns free-text search input into a Lucene query: every word
@@ -214,10 +221,13 @@ EntEdit/
 - `turtleSerializer.ts` - Turtle serialization with configurable namespace prefix registry (`KNOWN_PREFIXES` map);
   predicates, datatypes, and `rdf:type` object (class) URIs are prefix-compacted; subject and other
   object URIs (entity references) stay as full `<uri>`. Values are written in their `entedit:valueOrder`;
-  with `{ valueOrder: true }` (the export dialogs' Turtle-star checkbox, on by default so a
-  migration export keeps the ordering; untick it for plain Turtle) each
-  ordered value gets `{| entedit:valueOrder n |}`, the annotation syntax Turtle-star (GraphDB)
-  and Turtle 1.2 share, downloaded as `.ttls`; the import dialog accepts `.ttls`
+  with `{ valueOrder: true }` (the export dialogs' checkbox, on by default so a
+  migration export keeps the annotations; untick it for plain Turtle) the value order, `valueTitle`
+  and `valueCredit` (`EXPORTED_ANNOTATIONS`) are written as `{| entedit:valueOrder n ; … |}`, the annotation syntax Turtle-star (GraphDB)
+  and Turtle 1.2 share, as `.ttl` (`text/turtle`, which GraphDB 10 to 12 all read; the
+  Turtle-star names are gone from 12); the import dialog still accepts older `.ttls` files
+- `turtleExportQueries.ts` - the queries of both Turtle exports (one entity, whole classes) and
+  `collectStatements`, which joins their one-row-per-annotation results; unit-tested
 - `sparqlClient.ts` - SparqlClient class with query/update methods and auth support
 - `configManager.ts` - localStorage persistence for app configuration
 - `labelUtils.ts` - URI label extraction, formatting, SPARQL escaping
@@ -267,7 +277,11 @@ single `;`-joined update:
 3. RDF-star `entedit:valueOrder` annotations rewritten only for properties whose
    values or order actually changed, each in the graph of the triple it
    annotates; data that was never ordered by the editor stays unannotated
-   until a value is moved from its load position (`reorderedProperties`)
+   until a value is moved from its load position (`reorderedProperties`). Other
+   annotations are independent of the order and stay with their value:
+   `entedit:valueTitle` and `valueCredit` (the title and credit an expression has in
+   one manifestation, written by the isfdb2lrm conversion) are not shown in the
+   editor, so losing them would go unnoticed. They go only with a removed value
 4. `buildInverseCleanup` removes inverse triples (`owl:inverseOf` in either
    direction) for relationship values the user removed, plus their annotations
 
@@ -362,9 +376,18 @@ wherever values are listed:
   it (a sort key inside the concatenated entry, or separate rows) and sort in
   the parser.
 - **Syntax:** the `<< >>` notation is SPARQL-star/Turtle-star (RDF-star Community
-  Group), which GraphDB 10–11 supports. Standard Turtle 1.1 cannot express it, and
-  RDF 1.2 writes a triple term as `<<( s p o )>>` and reads `<< s p o >>` as a
-  reifier, so a move to an RDF 1.2 store would need the annotations converted.
+  Group), which GraphDB 10–11 supports. Standard Turtle 1.1 cannot express it.
+- **GraphDB 12 (RDF 1.2)** reads `<< s p o >>` as a *reifier*, a blank node with
+  `rdf:reifies <<( s p o )>>`. Matching it in a `WHERE` and writing it in `INSERT DATA`
+  are unchanged, but in a `DELETE` template it is refused ("may not contain blank
+  nodes") and in `DELETE DATA` it silently deletes nothing: name it, `<< s p o ~ ?r >>`,
+  and delete `?r ?p ?v`, which includes its `rdf:reifies`. GraphDB 10 rejects `~`, so
+  use `annotationDeletion`. Each `<< >>` written makes a new reifier, so delete the old
+  annotation before inserting its replacement. A `<<( )>>` in a `FILTER` crashed
+  12.0.0 with a 500. TriG-star export is gone (406, `backup-repos.sh` falls back to TriG);
+  importing it still works. The Docker stack stays on 10.8. GraphDB 12 Free allows five
+  repositories: a sixth is created without complaint, then requests to repositories fail
+  with a 500 until one is removed, so count them before creating a test repository
 
 ### SPARQL Syntax Gotchas (GraphDB)
 
@@ -579,11 +602,19 @@ and `trondaal/entedit-compose` (the Compose file as an OCI artifact, via
 `docker compose publish` pushes the local image of every service that has a
 `build` section, which overwrote the multi-arch `latest` images with
 single-platform builds once. Keep `build` out of `docker-compose.yml` (it lives
-in `docker-compose.dev.yml`) and publish from `docker-compose.yml` alone.
+in `docker-compose.dev.yml`) and never publish with that file.
+
+**GraphDB 12 in Docker:** users choose the version by the address, `entedit-compose:latest`
+(10.8) or `:graphdb12`, published from `docker-compose.yml` plus `docker-compose.graphdb12.yml`.
+Republish both when the base file changes. The variant sets `graphdb.home.conf` inside the
+volume, because a licence added in the Workbench is saved there and the image's own folder is
+read-only to GraphDB, and it has its own volume (12 cannot open the data of 10).
+`import-types.sh` waits until `/rest/graphdb-settings/license` no longer says `"valid":false`.
 
 `app/nginx.conf` must keep two things: the `sub_filter` that rewrites the
 Workbench's `<base href="/">` to `/graphdb/` (its relative assets 404 otherwise,
-giving an unstyled page), and the separate `/graphdb/repositories/` location that
+giving an unstyled page; with GraphDB 12 the page never loads; `vite.config.ts` does the
+same rewrite for the dev server), and the separate `/graphdb/repositories/` location that
 is proxied untouched — the rewrite requires `Accept-Encoding ""`, and SPARQL
 results should stay compressed. The graph-visualization link names its repository
 (`&repositoryId=<id>` from `getWorkbenchUrl`), which connects a GraphDB 11 Workbench
@@ -670,8 +701,8 @@ skipped, to catch exactly that. Users are created with `POST /rest/security/user
 (`ROLE_USER`, `READ_REPO_<id>`, `WRITE_REPO_<id>`); the admin check uses the
 admin-only `/rest/security/users`, because `/rest/security` answers anonymously.
 
-`tools/backup-repos.sh` backs up the same `<prefix><number>` repositories as TriG-star
-(all graphs, RDF-star annotations kept, nothing inferred); `--graph IRI|default`
+`tools/backup-repos.sh` backs up the same `<prefix><number>` repositories as TriG-star,
+or TriG from GraphDB 12 (all graphs, annotations kept, nothing inferred); `--graph IRI|default`
 (repeatable) limits it to the named graphs (usually `http://entedit.org/data`) and
 writes `<repo>.partial.trigs.gz`.
 

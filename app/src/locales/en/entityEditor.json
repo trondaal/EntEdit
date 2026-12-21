@@ -105,8 +105,8 @@
       "title": "Export as Turtle",
       "copyButton": "Copy to Clipboard",
       "downloadButton": "Download {{extension}}",
-      "valueOrderOption": "Include value order (Turtle-star)",
-      "valueOrderHelp": "Adds the order of values set in the editor as RDF-star annotations. GraphDB and Turtle 1.2 read them; standard Turtle tools do not.",
+      "valueOrderOption": "Include value order, printed titles and credits",
+      "valueOrderHelp": "Adds the order of values set in the editor, and any title or credit recorded for a work in one publication, as annotations on the statements. GraphDB and Turtle 1.2 read them; standard Turtle tools do not.",
       "copied": "Turtle copied to clipboard",
       "copyFailed": "Failed to copy to clipboard",
       "errorMessage": "Failed to fetch entity data: {{message}}"

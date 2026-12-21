@@ -24,15 +24,20 @@ PREFIX rdac: <http://rdaregistry.info/Elements/c/>
 PREFIX rdamd: <http://rdaregistry.info/Elements/m/datatype/>
 
 # 1. Remove existing labels
+#    The two lines marked "GraphDB 10-11" are RDF-star, which GraphDB 12 rejects
+#    ("DELETE clause may not contain blank nodes"). On GraphDB 12, put a # in front
+#    of them and remove it from the two lines marked "GraphDB 12"
 DELETE {
   ?m rdfs:label ?old .
-  << ?m rdfs:label ?old >> ?ap ?ao .
+  << ?m rdfs:label ?old >> ?ap ?ao .  # GraphDB 10-11
+  # ?r ?ap ?ao .  # GraphDB 12
 }
 WHERE {
   ?m a rdac:C10007 ;
      rdamd:P30156 ?anyTitle ;
      rdfs:label ?old .
-  OPTIONAL { << ?m rdfs:label ?old >> ?ap ?ao . }
+  OPTIONAL { << ?m rdfs:label ?old >> ?ap ?ao . }  # GraphDB 10-11
+  # OPTIONAL { << ?m rdfs:label ?old ~ ?r >> ?ap ?ao . }  # GraphDB 12
 };
 
 # 2. Build the new labels in a staging graph. USING onto:explicit reads only

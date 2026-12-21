@@ -8,8 +8,8 @@ interface ValueOrderOptionProps {
 }
 
 /**
- * Checkbox for including `entedit:valueOrder` annotations in a Turtle export.
- * Off by default: the annotation syntax is Turtle-star/Turtle 1.2, which
+ * Checkbox for including the annotations in a Turtle export: the value order, and the
+ * titles and credits that apply to one statement (`EXPORTED_ANNOTATIONS`). The annotation syntax is Turtle-star/Turtle 1.2, which
  * GraphDB reads but standard Turtle 1.1 tools do not.
  */
 const ValueOrderOption: React.FC<ValueOrderOptionProps> = ({ checked, onChange }) => {
