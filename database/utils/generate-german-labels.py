@@ -15,7 +15,7 @@ The German labels come from the source vocabularies themselves, unchanged:
   copied as `rdfs:label`, for the values `labels.rda.values.ttl` offers.
 - Languages: the German `skos:prefLabel` of ISO 639-2 (`iso639-2.rdf`), for the
   languages `labels.languages.ttl` offers (`ISO_SAME_AS`, `LANGUAGE_LABELS`).
-- EntEdit's own properties and classes (`entedit:P01`–`P16`, the value classes):
+- EntEdit's own properties and classes (`entedit:P01`–`P19`, the value classes):
   written by hand (`ENTEDIT` below), following the RDA German style.
 
 Genre/form values (NTSF) and work types have no German source and are not
@@ -107,6 +107,9 @@ ENTEDIT_LABELS = {
     "P14": "ist Fotografin/Fotograf in",
     "P15": "hat andere Identität",
     "P16": "hat wirkliche Identität",
+    "P17": "Sortiertitel",
+    "P18": "Sortiername",
+    "P19": "Sortierdatum",
 }
 
 

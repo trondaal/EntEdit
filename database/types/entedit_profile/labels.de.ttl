@@ -34,6 +34,9 @@ entedit:P13 rdfs:label "hat Fotografin/Fotograf"@de .
 entedit:P14 rdfs:label "ist Fotografin/Fotograf in"@de .
 entedit:P15 rdfs:label "hat andere Identität"@de .
 entedit:P16 rdfs:label "hat wirkliche Identität"@de .
+entedit:P17 rdfs:label "Sortiertitel"@de .
+entedit:P18 rdfs:label "Sortiername"@de .
+entedit:P19 rdfs:label "Sortierdatum"@de .
 
 # RDA properties enabled in the profile (RDA Registry German)
 <http://rdaregistry.info/Elements/a/datatype/P50339> rdfs:label "hat mit Akteur in Beziehung stehenden Zeitraum"@de .

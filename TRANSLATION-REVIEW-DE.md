@@ -108,6 +108,9 @@ These have no source vocabulary and were written to match the RDA German style
 | `entedit:P13` / `P14` | has / is photographer (in) | hat / ist Fotografin/Fotograf (in) |
 | `entedit:P15` | has alternate identity | hat andere Identität (as RDA's *hat andere Identität einer Person*) |
 | `entedit:P16` | has real identity | hat wirkliche Identität (as RDA's *hat wirkliche Identität einer Person*) |
+| `entedit:P17` | sort title | Sortiertitel |
+| `entedit:P18` | sort name | Sortiername |
+| `entedit:P19` | sort date | Sortierdatum |
 | `entedit:Contenttype`, `Mediatype`, `Carriertype` | Content / Media / Carrier type | Inhaltstyp, Medientyp, Datenträgertyp |
 | `entedit:Language` | Language | Sprache |
 | `entedit:Worktype` | Category of work | Werkkategorie |
@@ -147,3 +150,11 @@ These have no source vocabulary and were written to match the RDA German style
   `entedit:valueCredit`: the title and the name a text has in one publication) is
   *gedruckte Titel und Autorenangaben*. *Verfasserangaben* would be closer to
   cataloguing usage; which is clearer?
+- **Sorting the search results.** The *Sort by* menu is *Sortieren nach* with
+  *Beste Treffer*, *Titel*, *Urheber*, *Neueste zuerst*, *Älteste zuerst*.
+  *Urheber* stands for any creator role (author, director, compiler); RDA's
+  *geistige Schöpferin/geistiger Schöpfer* is too long for a menu, and
+  *Verfasser* too narrow. Is *Urheber* right, or would *Verantwortliche* or
+  *Person/Körperschaft* read better? The sort keys are *Sortiertitel*,
+  *Sortiername*, *Sortierdatum* (together *Sortierschlüssel*); a cataloguer may
+  know the idea as *Ordnungsform* or *Sortierform* instead.

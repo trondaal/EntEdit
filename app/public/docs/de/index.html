@@ -852,6 +852,34 @@
                 Verfasser schon in der Datenbank sein.
             </div>
 
+            <h4 id="sort-keys">Sortierschlüssel</h4>
+            <p>
+                Die Suche sortiert nach Titel, Urheber und Datum, wie sie
+                erfasst sind, und eine erfasste Form sortiert nicht immer gut:
+                ein Titel, der mit einem Artikel beginnt (<em>Der Hobbit</em>
+                unter D), eine Namensform, ein Datum wie <code>[2008]</code>.
+                Ein <strong>Sortierschlüssel</strong> gibt stattdessen die Form
+                an, nach der sortiert wird: <em>Sortiertitel</em>
+                (<code>Hobbit, Der</code>), <em>Sortiername</em>
+                (<code>Tolkien, J. R. R.</code>) und <em>Sortierdatum</em>
+                (<code>2008</code>, mit der Jahreszahl am Anfang). Werke,
+                Expressionen und Manifestationen können je einen davon haben.
+                Sie dienen nur dem Sortieren: Sie werden weder durchsucht noch
+                in den Ergebnissen angezeigt. Ohne Schlüssel verwendet die Suche
+                den gewöhnlichen Wert; eine Expression ohne Sortiernamen
+                übernimmt den ihres Werks, eine Manifestation den der
+                Expression oder des Werks, die sie enthält.
+            </p>
+            <p>
+                Die Sortierschlüssel haben einen eigenen Bereich am Ende des
+                Formulars, der verborgen ist, bis Sie in den Einstellungen
+                <em>Bereich für Sortierschlüssel im Editor anzeigen</em>
+                ankreuzen. Das Ausblenden ändert nichts an den Daten: Schon
+                vergebene Schlüssel bleiben erhalten und werden weiter
+                verwendet. Ein geänderter Schlüssel wirkt in der Suche, sobald
+                er gespeichert ist.
+            </p>
+
             <h3 id="more-actions">4.3 Das Menü „Weitere Aktionen“</h3>
 
             <p>
@@ -1051,6 +1079,39 @@
                 deutsche Expression enthält. Die beiden Suchen behalten ihre
                 Filter getrennt.
             </p>
+            <p>
+                <strong>Sortieren nach</strong> über den Ergebnissen legt ihre
+                Reihenfolge fest. <em>Beste Treffer</em> stellt die Ergebnisse,
+                die am besten zu Ihren Suchwörtern passen, an den Anfang; das ist
+                die Reihenfolge, die Sie beim Suchen erhalten. Mit nur Filtern
+                gibt es keine Wörter, zu denen etwas passen könnte, und jedes
+                Ergebnis hätte dieselbe Bewertung; die Liste wird dann nach Titel
+                gezeigt, und <em>Beste Treffer</em> ist ausgegraut, bis Sie ein
+                Wort eingeben. <em>Titel</em> sortiert von A bis Z nach dem
+                Titel, wie er erfasst ist (bei Veröffentlichungen der
+                Haupttitel; eine Expression ohne eigenen Titel nach dem Titel
+                ihres Werks), Zeichen für Zeichen: Titel in Anführungszeichen
+                kommen zuerst, und Titel, die mit einem Kleinbuchstaben, einem
+                Buchstaben mit Akzent oder einem Umlaut beginnen, kommen nach Z.
+                <em>Urheber</em> sortiert nach dem ersten für das Werk erfassten
+                Urheber, in jeder Urheberrolle — Verfasser, Regisseur,
+                Herausgeber —, nach seinem bevorzugten Namen; eine
+                Veröffentlichung übernimmt den Urheber eines Werks, das sie
+                enthält, sodass eine Anthologie unter einem ihrer Verfasser
+                steht. <em>Neueste zuerst</em> und <em>Älteste zuerst</em>
+                sortieren nach dem Datum der Manifestation, Expression oder des
+                Werks, das neben dem Titel steht. Nur ein Datum, das mit der
+                Jahreszahl beginnt, sortiert nach Datum (<code>1985</code>,
+                <code>1985-05-21</code>, <code>1986, c1985</code>); eines in
+                anderer Form, etwa <code>[2008]</code> oder
+                <code>cop. 2010</code>, gilt als kein Datum. Wo ein Titel, ein
+                Name oder ein Datum schlecht sortiert, geben Sie der Entität
+                einen <a href="#sort-keys">Sortierschlüssel</a>: Die Suche
+                verwendet dann ihn. Ergebnisse ohne Wert kommen in jeder
+                Reihenfolge zuletzt, und Ergebnisse mit demselben Urheber oder
+                Datum folgen einander nach Titel. Jede Suche behält ihre eigene
+                Reihenfolge.
+            </p>
 
             <h3 id="refreshing-data">4.5 Daten aktualisieren</h3>
 
@@ -1092,7 +1153,7 @@
                 <li>Welche Eigenschaften Sie bearbeiten (nicht deren Werte) und in welcher Reihenfolge</li>
                 <li>Wie Sie Entitäten durch Beziehungen verbinden</li>
                 <li>Welche Graph-Visualisierungen Sie öffnen</li>
-                <li>Wie Sie die Suche verwenden: eingegebene Suchtexte, gewählte Filter, verfolgte Verknüpfungen</li>
+                <li>Wie Sie die Suche verwenden: eingegebene Suchtexte, gewählte Filter, die gewählte Sortierung, verfolgte Verknüpfungen</li>
                 <li>Wie das Bearbeitungsfenster eingestellt ist, und Änderungen an diesen Einstellungen</li>
             </ul>
             <p>

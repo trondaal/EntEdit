@@ -663,6 +663,18 @@ EntEdit/<br>
   Das Repository hat keine Suchindizes. Führen Sie <code>tools/install-vocabularies.sh --skip-vocabularies</code> darauf aus, oder die Updates in <code>database/lucene_connectors/</code> in der Ansicht <strong>SPARQL</strong> der Workbench mit gewähltem Repository; sie indizieren die schon vorhandenen Daten.
 </p>
 
+<h3>Die Ergebnisse haben kein Menü „Sortieren nach“</h3>
+
+<p>
+  Die Suchindizes wurden angelegt, bevor EntEdit Suchergebnisse sortieren konnte. Die Suche funktioniert wie bisher, nach besten Treffern geordnet, aber den Indizes fehlen die Felder, nach denen sortiert wird. Führen Sie die drei Updates in <code>database/lucene_connectors/</code> für Veröffentlichungen, Inhalte und Werke (<code>manifestations_index.sparql</code>, <code>expressions_index.sparql</code>, <code>works_index.sparql</code>) wie oben noch einmal aus: Sie ersetzen die alten Indizes und behalten die Daten. Mit Docker fügen Sie sie in der Workbench unter <code>http://localhost:7200</code> ein; ein Neustart mit <code>FORCE_REINIT=1</code> würde auch Ihre Daten löschen. Laden Sie EntEdit danach neu.
+</p>
+
+<h3>Die Einstellungen bieten Sortierschlüssel an, aber der Editor zeigt keinen Bereich dafür</h3>
+
+<p>
+  Das Profil des Repositorys ist älter als die Sortierschlüssel (Sortiertitel, Sortiername, Sortierdatum). Führen Sie in der Ansicht <strong>SPARQL</strong> der Workbench <code>DROP GRAPH &lt;http://entedit.org/graph/entedit_profile&gt;</code> aus und danach <code>tools/install-vocabularies.sh --skip-connectors</code> für das Repository (oder importieren Sie die Dateien in <code>database/types/entedit_profile/</code> wieder in diesen Graphen, wie in <a href="#vocabulary">Abschnitt 5</a>). Nur das Profil wird ersetzt; Ihre Daten bleiben.
+</p>
+
 <h3>Die Workbench zeigt die Daten eines anderen Repositorys</h3>
 
 <p>

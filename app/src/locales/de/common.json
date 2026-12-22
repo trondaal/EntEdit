@@ -95,6 +95,20 @@
     "expressions": "Expressionen",
     "expressionsCount": "Expressionen ({{count}})",
     "foundCount": "{{count, number}} gefunden",
+    "sortBy": "Sortieren nach",
+    "sort": {
+      "relevance": "Beste Treffer",
+      "relevanceHelp": "Am besten zu den Suchwörtern passend zuerst",
+      "relevanceNeedsText": "Erfordert Suchwörter",
+      "title": "Titel",
+      "titleHelp": "A–Z nach Sortiertitel oder Titel",
+      "creator": "Urheber",
+      "creatorHelp": "A–Z nach Sortiername oder erstem Urheber",
+      "newest": "Neueste zuerst",
+      "newestHelp": "Nach Sortierdatum oder Datum, neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "oldestHelp": "Nach Sortierdatum oder Datum, älteste zuerst"
+    },
     "enterSearchQuery": "Geben Sie einen Suchbegriff ein oder wählen Sie Filter, um Inhalte zu finden",
     "enterSearchQueryManifestations": "Geben Sie einen Suchbegriff ein oder wählen Sie Filter, um Veröffentlichungen zu finden",
     "enterSearchQueryWorks": "Geben Sie einen Suchbegriff ein oder wählen Sie Filter, um Werke zu finden",
@@ -251,7 +265,7 @@
     "recordedItem4": "Welche Eigenschaften Sie bearbeiten (nicht deren Werte) und in welcher Reihenfolge",
     "recordedItem5": "Wie Sie Entitäten durch Beziehungen verbinden",
     "recordedItem6": "Welche Graph-Visualisierungen Sie öffnen",
-    "recordedItem7": "Wie Sie die Suche verwenden: eingegebene Suchtexte, gewählte Filter, verfolgte Verknüpfungen",
+    "recordedItem7": "Wie Sie die Suche verwenden: eingegebene Suchtexte, gewählte Filter, die gewählte Sortierung, verfolgte Verknüpfungen",
     "recordedItem8": "Wie das Bearbeitungsfenster eingestellt ist, und Änderungen an diesen Einstellungen",
     "whatIsNotRecorded": "Was NICHT aufgezeichnet wird:",
     "notRecordedItem1": "Passwörter, Zugangsdaten oder persönliche Informationen",
@@ -287,7 +301,9 @@
     "relationshipsAllShown": "alle angezeigt",
     "relationshipsHidden": "{{count}} ausgeblendet",
     "relationshipsChoose": "Auswählen…",
-    "relationshipsNote": "Eine ausgeblendete Beziehung fehlt nur in den Suchergebnissen; in der Datenbank ändert sich nichts."
+    "relationshipsNote": "Eine ausgeblendete Beziehung fehlt nur in den Suchergebnissen; in der Datenbank ändert sich nichts.",
+    "showSortKeys": "Bereich für Sortierschlüssel im Editor anzeigen",
+    "showSortKeysNote": "Sortiertitel, Sortiername und Sortierdatum: die Formen, nach denen die Suche sortiert. Ausgeblendete Schlüssel bleiben erhalten."
   },
   "relationshipChoice": {
     "title": "Beziehungen in den Suchergebnissen",

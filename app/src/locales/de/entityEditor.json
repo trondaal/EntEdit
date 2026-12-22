@@ -14,7 +14,8 @@
     "relatedWorks": "Verbundene Werke",
     "relatedExpressions": "Verbundene Expressionen",
     "relatedManifestations": "Verbundene Manifestationen",
-    "identity": "Identität"
+    "identity": "Identität",
+    "sortKeys": "Sortierschlüssel"
   },
   "placeholders": {
     "enterUri": "Eigene URI eingeben oder leer lassen, um sie automatisch zu erzeugen",

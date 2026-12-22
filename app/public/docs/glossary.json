@@ -347,6 +347,21 @@
       "no": "dato",
       "de": "hat Datum eines Werks",
       "ui": true
+    },
+    "sort title": {
+      "no": "sorteringstittel",
+      "de": "Sortiertitel",
+      "ui": true
+    },
+    "sort name": {
+      "no": "sorteringsnavn",
+      "de": "Sortiername",
+      "ui": true
+    },
+    "sort date": {
+      "no": "sorteringsdato",
+      "de": "Sortierdatum",
+      "ui": true
     }
   },
   "controlled_properties": {
@@ -592,6 +607,36 @@
       "no": "Innstillinger",
       "de": "Einstellungen",
       "ui": true
+    },
+    "Sort keys": {
+      "no": "Sorteringsnøkler",
+      "de": "Sortierschlüssel",
+      "ui": true
+    },
+    "Sort by": {
+      "no": "Sorter etter",
+      "de": "Sortieren nach",
+      "ui": true
+    },
+    "Best match": {
+      "no": "Beste treff",
+      "de": "Beste Treffer",
+      "ui": true
+    },
+    "Creator (sort order)": {
+      "no": "Opphav",
+      "de": "Urheber",
+      "ui": true
+    },
+    "Newest first": {
+      "no": "Nyeste først",
+      "de": "Neueste zuerst",
+      "ui": true
+    },
+    "Oldest first": {
+      "no": "Eldste først",
+      "de": "Älteste zuerst",
+      "ui": true
     }
   },
   "general_terms": {
@@ -712,6 +757,10 @@
     "language tag": {
       "no": "språkmerkelapp",
       "de": "Sprachangabe"
+    },
+    "sort key": {
+      "no": "sorteringsnøkkel",
+      "de": "Sortierschlüssel"
     }
   }
 }
