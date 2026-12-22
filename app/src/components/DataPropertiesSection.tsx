@@ -35,8 +35,6 @@ interface DataPropertiesSectionProps {
   getPropertyLabel: (propertyUri: string) => string;
   /** Heading; the text metadata heading by default */
   title?: string;
-  /** Shown under the heading */
-  description?: string;
   /** One value per property: a property with a value is not offered again */
   singleValued?: boolean;
 }
@@ -56,7 +54,6 @@ const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
   onReorderValues,
   getPropertyLabel,
   title,
-  description,
   singleValued = false,
 }) => {
   const { t, i18n } = useTranslation("entityEditor");
@@ -146,16 +143,9 @@ const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
               minHeight: 40,
             }}
           >
-            <Box>
-              <Typography variant="subtitle1" sx={{ color: "text.primary" }}>
-                {title ?? t("sections.textMetadata")}
-              </Typography>
-              {description && (
-                <Typography variant="caption" color="text.secondary">
-                  {description}
-                </Typography>
-              )}
-            </Box>
+            <Typography variant="subtitle1" sx={{ color: "text.primary" }}>
+              {title ?? t("sections.textMetadata")}
+            </Typography>
 
             {isEditing && availableProperties.length > 0 && (
               <FormControl size="small" sx={{ minWidth: 200 }}>

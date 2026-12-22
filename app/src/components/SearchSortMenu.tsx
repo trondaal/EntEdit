@@ -1,5 +1,5 @@
-import React from "react";
-import { ListItemText, MenuItem, TextField } from "@mui/material";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { ListItemText, MenuItem, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { SortOrder } from "../utils/searchSort";
 
@@ -14,7 +14,34 @@ interface SearchSortMenuProps {
 }
 
 /**
- * "Sort by" menu above the results. Each order says in its own line what it
+ * An order's explanation, on one line or not at all: a line that does not fit
+ * the menu (a longer translation, a larger font) is left out rather than
+ * wrapped, so the menu stays a list of names with a short note under each.
+ */
+const HelpLine: React.FC<{ text: string }> = ({ text }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (element) setFits(element.scrollWidth <= element.clientWidth);
+  }, [text]);
+  if (!fits) return null;
+  return (
+    <Typography
+      ref={ref}
+      component="span"
+      variant="body2"
+      color="text.secondary"
+      noWrap
+      sx={{ display: "block", fontSize: "0.75rem" }}
+    >
+      {text}
+    </Typography>
+  );
+};
+
+/**
+ * "Sort by" menu above the results. Each order has a one-line note on what it
  * does, so that best match is explained where it is chosen. Without search
  * words best match is shown but cannot be chosen, with the reason.
  */
@@ -32,18 +59,23 @@ const SearchSortMenu: React.FC<SearchSortMenuProps> = ({ orders, value, hasText,
         select: {
           // The closed field shows the order's name only, not its explanation
           renderValue: (selected) => t(`search.sort.${selected as SortOrder}`),
-          MenuProps: { slotProps: { paper: { sx: { maxWidth: 380 } } } },
+          MenuProps: { slotProps: { paper: { sx: { maxWidth: 340 } } } },
         },
       }}
     >
       {orders.map((order) => {
         const unavailable = order === "relevance" && !hasText;
         return (
-          <MenuItem key={order} value={order} disabled={unavailable} sx={{ whiteSpace: "normal" }}>
+          <MenuItem key={order} value={order} disabled={unavailable}>
             <ListItemText
               primary={t(`search.sort.${order}`)}
-              secondary={t(unavailable ? "search.sort.relevanceNeedsText" : `search.sort.${order}Help`)}
-              slotProps={{ secondary: { sx: { fontSize: "0.75rem" } } }}
+              secondary={
+                <HelpLine
+                  text={t(unavailable ? "search.sort.relevanceNeedsText" : `search.sort.${order}Help`)}
+                />
+              }
+              slotProps={{ secondary: { component: "div" } }}
+              sx={{ minWidth: 0 }}
             />
           </MenuItem>
         );

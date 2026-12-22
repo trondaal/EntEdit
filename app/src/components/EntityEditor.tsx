@@ -797,6 +797,8 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
         {/* Sort keys: the forms the search sorts by, in a section of their own
             that a setting shows (utils/searchSort.ts, profile entedit:P17–P19) */}
         {shownSortKeys.length > 0 && (
+          <>
+          <Divider sx={{ my: 1.5 }} />
           <DataPropertiesSection
             entityData={entityData}
             showInferredMarks={preferences.showInferredMarks}
@@ -812,9 +814,9 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
             onReorderValues={reorderPropertyValues}
             getPropertyLabel={getPropertyLabel}
             title={t("sections.sortKeys")}
-            description={t("messages.sortKeysHelp")}
             singleValued
           />
+          </>
         )}
         </PropertyViewContext.Provider>
             </Box>

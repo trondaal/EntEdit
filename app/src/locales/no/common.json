@@ -98,16 +98,16 @@
     "sortBy": "Sorter etter",
     "sort": {
       "relevance": "Beste treff",
-      "relevanceHelp": "Treffene som passer best med søkeordene dine først",
-      "relevanceNeedsText": "Krever søkeord: med bare filtre passer alle treffene like godt",
+      "relevanceHelp": "Nærmest søkeordene dine først",
+      "relevanceNeedsText": "Krever søkeord",
       "title": "Tittel",
-      "titleHelp": "A–Å etter sorteringstittel, ellers tittelen slik den er registrert: titler i anførselstegn først, bokstaver med aksent og Æ Ø Å etter Z",
+      "titleHelp": "A–Å etter sorteringstittel eller tittel",
       "creator": "Opphav",
-      "creatorHelp": "A–Å etter sorteringsnavn, ellers verkets første opphav; uten noen av dem sist",
+      "creatorHelp": "A–Å etter sorteringsnavn eller første opphav",
       "newest": "Nyeste først",
-      "newestHelp": "Etter sorteringsdato eller dato, nyeste først; uten en dato som begynner med året sist",
+      "newestHelp": "Etter sorteringsdato eller dato, nyeste først",
       "oldest": "Eldste først",
-      "oldestHelp": "Etter sorteringsdato eller dato, eldste først; uten en dato som begynner med året sist"
+      "oldestHelp": "Etter sorteringsdato eller dato, eldste først"
     },
     "enterSearchQuery": "Skriv inn et søk eller velg filtre for å finne innhold",
     "enterSearchQueryManifestations": "Skriv inn et søk eller velg filtre for å finne utgivelser",

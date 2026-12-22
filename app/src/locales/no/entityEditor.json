@@ -64,8 +64,7 @@
     "uriInUse": "Denne identifikatoren er allerede i bruk av «{{label}}» ({{types}}). Velg en annen identifikator, eller åpne den eksisterende entiteten fra listen.",
     "saveConflict": "Noen andre har endret denne entiteten mens du redigerte den ({{properties}}). Bruk Oppdater for å hente deres versjon, og gjør endringene dine på nytt.",
     "invalidUri": "Dette er ikke en gyldig URI",
-    "duplicateValue": "Allerede registrert for denne egenskapen — den fjernes når du lagrer",
-    "sortKeysHelp": "Hvordan søket sorterer denne entiteten, der tittelen, navnet eller datoen sorterer dårlig. Uten nøkkel bruker søket den vanlige verdien."
+    "duplicateValue": "Allerede registrert for denne egenskapen — den fjernes når du lagrer"
   },
   "labelManager": {
     "title": "Administrer labels",

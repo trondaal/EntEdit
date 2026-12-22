@@ -98,16 +98,16 @@
     "sortBy": "Sort by",
     "sort": {
       "relevance": "Best match",
-      "relevanceHelp": "Results that match your search words most closely first",
-      "relevanceNeedsText": "Needs search words: with only filters, every result matches equally",
+      "relevanceHelp": "Closest to your search words first",
+      "relevanceNeedsText": "Needs search words",
       "title": "Title",
-      "titleHelp": "A–Z by sort title, or else the title as recorded: titles in quotation marks first, accented letters and Æ Ø Å after Z",
+      "titleHelp": "A–Z by sort title or title",
       "creator": "Creator",
-      "creatorHelp": "A–Z by sort name, or else the work's first creator; without either last",
+      "creatorHelp": "A–Z by sort name or first creator",
       "newest": "Newest first",
-      "newestHelp": "By sort date or date, newest first; without a date that begins with the year last",
+      "newestHelp": "By sort date or date, newest first",
       "oldest": "Oldest first",
-      "oldestHelp": "By sort date or date, oldest first; without a date that begins with the year last"
+      "oldestHelp": "By sort date or date, oldest first"
     },
     "enterSearchQuery": "Enter a search query or choose filters to find content",
     "enterSearchQueryManifestations": "Enter a search query or choose filters to find publications",

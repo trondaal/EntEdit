@@ -801,7 +801,7 @@ cataloguing from one build:
   session log records only how many are hidden (`diffPreferences`), never which
 - `showSortKeys` (default off) is an eighth preference outside the styles, carried by
   `applyPreset` like the two above: it shows the editor's sort key section, a second
-  `DataPropertiesSection` (`title`, `description`, `singleValued`) at the bottom of the
+  `DataPropertiesSection` (`title`, `singleValued`) at the bottom of the
   form listing `useSortKeyProperties`. Only shown keys are in the save's managed
   properties (`managedDataProperties`), so hidden keys are never written or removed
 - Hidden fields are not lost: `EntityEditor` offers an "Identifier and labels…"
