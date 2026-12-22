@@ -274,6 +274,20 @@ export const CategoryChip: React.FC<{ label: string }> = ({ label }) => (
   />
 );
 
+/**
+ * A work's or expression's date beside its title, as recorded: the "Newest
+ * first" and "Oldest first" orders of the search use it, so it must be seen.
+ */
+export const ResultDate: React.FC<{ date?: string }> = ({ date }) =>
+  date ? (
+    <Typography
+      component="span"
+      sx={{ fontSize: "0.875rem", color: "text.secondary", ml: 1, whiteSpace: "nowrap" }}
+    >
+      {date}
+    </Typography>
+  ) : null;
+
 /** The chip that opens and closes the list under a result. */
 export const ExpandChip: React.FC<{
   label: string;

@@ -192,6 +192,16 @@ export interface SearchResultExpandedEvent extends BaseEvent {
   property?: string;
 }
 
+/** The order of the results chosen in the "Sort by" menu (utils/searchSort.ts). */
+export interface SearchSortChangedEvent extends BaseEvent {
+  type: "search_sort_changed";
+  /** The order shown before: relevance, title, creator, newest or oldest */
+  from: string;
+  to: string;
+  query: string;
+  mode: SearchMode;
+}
+
 export interface SearchFiltersClearedEvent extends BaseEvent {
   type: "search_filters_cleared";
   query: string;
@@ -249,6 +259,7 @@ export type LogEvent =
   | SearchModeChangedEvent
   | SearchFilterChangedEvent
   | SearchFiltersClearedEvent
+  | SearchSortChangedEvent
   | SearchLinkFollowedEvent
   | SearchLinkClearedEvent
   | SearchResultSelectedEvent

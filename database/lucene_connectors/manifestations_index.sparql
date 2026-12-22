@@ -21,6 +21,31 @@ PREFIX inst:<http://www.ontotext.com/connectors/lucene/instance#>
 # of titles), which is not a subproperty of x:P00019. It is left out of the
 # expressions index on purpose: there it would reach every expression the
 # manifestation embodies, so a volume's other titles would match all its parts.
+# Sorting: sortTitle, sortName, sortDate and sortDateDesc are for lucene:orderBy,
+# the "Sort by" menu of the search (app/src/utils/searchSort.ts). Each takes the
+# manifestation's sort key (entedit:P17 sort title, P18 sort name, P19 sort
+# date, edited in the editor's sort key section) when there is one, and
+# otherwise: the title proper; the sort name of an embodied expression, then of
+# its work, then the preferred name of that work's first creator; the date of
+# publication. A publication of several works (an anthology) takes the name of
+# one of them, the first in storage order, unless it has a sort name.
+# A sort field consists of parts (sortTitle$key, sortTitle$title ...), merged
+# into one Lucene field. The field holds one value, and the parts are tried in
+# the order they are defined: the first that has a value gives it, so the key
+# comes first and the ordinary values follow as fallbacks. The defaultValue must
+# be on the last part only: a default on an earlier part fills the field when
+# that part has no value, and the later parts are never reached.
+# Lucene sorts the stored string as it is, byte by byte: a value cannot be
+# transformed here, and an analyzer does not affect sorting; a sort key is the
+# way to fix a value that sorts badly. With several values in one part, the
+# first in storage order is kept. defaultValue puts entities without any value
+# last (U+FFFF for text); without it they would come first, and an index where
+# no entity had the field could not be sorted on it at all. The dates keep only
+# values that begin with a four-digit year ("1985", "1985-05-21", "1986, c1985"),
+# which then sort in date order; an untidy form such as "[2008]" or "cop. 2010"
+# counts as no date, and the next part is tried. sortDate (default "9999") is
+# for oldest first and sortDateDesc (default "0000") for newest first, as
+# "-sortDateDesc", so that undated entities come last both ways.
 INSERT DATA {
 	inst:manifestationsIndex :createConnector '''
 {
@@ -728,6 +753,223 @@ INSERT DATA {
       "multivalued": true,
       "ignoreInvalidValues": false,
       "facet": false
+    },
+    {
+      "fieldName": "sortTitle$key",
+      "propertyChain": [
+        "http://oslomet.no/abi/vocab#P17"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortTitle$title",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/datatype/P30156"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "defaultValue": "\\"￿\\""
+    },
+    {
+      "fieldName": "sortName$key",
+      "propertyChain": [
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$expressionKey",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/object/P30139",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$expressionKeyFromExpression",
+      "propertyChain": [
+        "^http://rdaregistry.info/Elements/e/object/P20059",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$workKey",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/object/P30139",
+        "http://rdaregistry.info/Elements/e/object/P20231",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$workKeyFromWork",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/object/P30139",
+        "^http://rdaregistry.info/Elements/w/object/P10078",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$workKeyFromExpression",
+      "propertyChain": [
+        "^http://rdaregistry.info/Elements/e/object/P20059",
+        "http://rdaregistry.info/Elements/e/object/P20231",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$workKeyFromExpressionFromWork",
+      "propertyChain": [
+        "^http://rdaregistry.info/Elements/e/object/P20059",
+        "^http://rdaregistry.info/Elements/w/object/P10078",
+        "http://oslomet.no/abi/vocab#P18"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$creator",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/object/P30139",
+        "http://rdaregistry.info/Elements/e/object/P20231",
+        "http://rdaregistry.info/Elements/w/object/P10065",
+        "http://rdaregistry.info/Elements/a/datatype/P50413"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$creatorFromWork",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/object/P30139",
+        "^http://rdaregistry.info/Elements/w/object/P10078",
+        "http://rdaregistry.info/Elements/w/object/P10065",
+        "http://rdaregistry.info/Elements/a/datatype/P50413"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$creatorFromExpression",
+      "propertyChain": [
+        "^http://rdaregistry.info/Elements/e/object/P20059",
+        "http://rdaregistry.info/Elements/e/object/P20231",
+        "http://rdaregistry.info/Elements/w/object/P10065",
+        "http://rdaregistry.info/Elements/a/datatype/P50413"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false
+    },
+    {
+      "fieldName": "sortName$creatorFromExpressionFromWork",
+      "propertyChain": [
+        "^http://rdaregistry.info/Elements/e/object/P20059",
+        "^http://rdaregistry.info/Elements/w/object/P10078",
+        "http://rdaregistry.info/Elements/w/object/P10065",
+        "http://rdaregistry.info/Elements/a/datatype/P50413"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "defaultValue": "\\"￿\\""
+    },
+    {
+      "fieldName": "sortDate$key",
+      "propertyChain": [
+        "http://oslomet.no/abi/vocab#P19"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "valueFilter": "regex($this, \\"^[0-9]{4}([^0-9]|$)\\")"
+    },
+    {
+      "fieldName": "sortDate$date",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/datatype/P30011"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "valueFilter": "regex($this, \\"^[0-9]{4}([^0-9]|$)\\")",
+      "defaultValue": "\\"9999\\""
+    },
+    {
+      "fieldName": "sortDateDesc$key",
+      "propertyChain": [
+        "http://oslomet.no/abi/vocab#P19"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "valueFilter": "regex($this, \\"^[0-9]{4}([^0-9]|$)\\")"
+    },
+    {
+      "fieldName": "sortDateDesc$date",
+      "propertyChain": [
+        "http://rdaregistry.info/Elements/m/datatype/P30011"
+      ],
+      "indexed": true,
+      "stored": false,
+      "analyzed": false,
+      "multivalued": false,
+      "facet": false,
+      "valueFilter": "regex($this, \\"^[0-9]{4}([^0-9]|$)\\")",
+      "defaultValue": "\\"0000\\""
     }
   ],
   "languages": [],

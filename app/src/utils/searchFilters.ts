@@ -92,10 +92,15 @@ const phrase = (iri: string): string =>
  * Lucene clauses for the filters, one required group per field. `except`
  * leaves out one field: its own counts must not be narrowed by its own
  * selection, or choosing German would hide the count for French.
+ *
+ * Each group is boosted to 0 (`^0`): a filter decides which hits there are,
+ * never their rank. Scored, a rare value outranked a common one (with Norwegian
+ * and English ticked, every Norwegian hit came first), and the filters shifted
+ * the ranking of the search words.
  */
 export const toFilterClauses = (filters: SearchFilters, except?: FilterField): string =>
   FILTER_FIELDS.filter((field) => field !== except && filters[field]?.length)
-    .map((field) => `+(${filters[field]!.map((iri) => `${field}:${phrase(iri)}`).join(" ")})`)
+    .map((field) => `+(${filters[field]!.map((iri) => `${field}:${phrase(iri)}`).join(" ")})^0`)
     .join(" ");
 
 /** Search text (already a Lucene query) and filters; everything when both are empty. */

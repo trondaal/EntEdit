@@ -95,6 +95,20 @@
     "expressions": "Expressions",
     "expressionsCount": "Expressions ({{count}})",
     "foundCount": "{{count, number}} found",
+    "sortBy": "Sort by",
+    "sort": {
+      "relevance": "Best match",
+      "relevanceHelp": "Closest to your search words first",
+      "relevanceNeedsText": "Needs search words",
+      "title": "Title",
+      "titleHelp": "A–Z by sort title or title",
+      "creator": "Creator",
+      "creatorHelp": "A–Z by sort name or first creator",
+      "newest": "Newest first",
+      "newestHelp": "By sort date or date, newest first",
+      "oldest": "Oldest first",
+      "oldestHelp": "By sort date or date, oldest first"
+    },
     "enterSearchQuery": "Enter a search query or choose filters to find content",
     "enterSearchQueryManifestations": "Enter a search query or choose filters to find publications",
     "enterSearchQueryWorks": "Enter a search query or choose filters to find works",
@@ -251,7 +265,7 @@
     "recordedItem4": "Which properties you edit (not their values) and in what order",
     "recordedItem5": "How you connect entities with relationships",
     "recordedItem6": "The graph visualizations you open",
-    "recordedItem7": "How you use the search interface: search texts you type, filters you choose, the links you follow",
+    "recordedItem7": "How you use the search interface: search texts you type, filters you choose, the order you sort by, the links you follow",
     "recordedItem8": "How the editing window is configured, and changes to its settings",
     "whatIsNotRecorded": "What is NOT recorded:",
     "notRecordedItem1": "Passwords, credentials, or personal information",
@@ -287,7 +301,9 @@
     "relationshipsAllShown": "all shown",
     "relationshipsHidden": "{{count}} hidden",
     "relationshipsChoose": "Choose…",
-    "relationshipsNote": "Hiding a relationship only leaves it out of the search results; nothing changes in the database."
+    "relationshipsNote": "Hiding a relationship only leaves it out of the search results; nothing changes in the database.",
+    "showSortKeys": "Show the sort key section in the editor",
+    "showSortKeysNote": "Sort title, sort name and sort date: the forms the search sorts by. Hidden keys are kept."
   },
   "relationshipChoice": {
     "title": "Relationships in the search results",

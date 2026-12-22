@@ -92,6 +92,27 @@ describe("the hidden-relationships preference, as stored", () => {
   });
 });
 
+describe("the sort key section, as stored", () => {
+  let local: ReturnType<typeof memoryStorage>;
+
+  beforeEach(() => {
+    local = memoryStorage();
+    vi.stubGlobal("localStorage", local);
+    vi.stubGlobal("sessionStorage", memoryStorage());
+    local.setItem("entEdit.config", JSON.stringify({ url: endpoint }));
+  });
+
+  it("is hidden when nothing is stored, as for an installation older than the preference", () => {
+    local.setItem("entEdit.preferences", JSON.stringify({ showIdentifier: false }));
+    expect(loadConfiguration()?.preferences.showSortKeys).toBe(false);
+  });
+
+  it("is read back as chosen", () => {
+    local.setItem("entEdit.preferences", JSON.stringify({ showSortKeys: true }));
+    expect(loadConfiguration()?.preferences.showSortKeys).toBe(true);
+  });
+});
+
 describe("getRepositoryEndpointUrl", () => {
   it("builds the endpoint of a repository on the given host", () => {
     expect(getRepositoryEndpointUrl("Examples", "https://app.entedit.org")).toBe(

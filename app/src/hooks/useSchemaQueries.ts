@@ -114,6 +114,53 @@ export const useRdfProperties = (
   });
 };
 
+/**
+ * The sort keys offered for a class: properties with status "sort key" whose
+ * `entedit:sortKeyFor` names the class or one of its superclasses (entedit:P17
+ * sort title, P18 sort name, P19 sort date in the profile). The search indexes
+ * sort by a key when an entity has one. An annotation rather than rdfs:domain,
+ * so that one key can serve works, expressions and manifestations without RDFS
+ * inferring that its subject is all three.
+ */
+export const useSortKeyProperties = (
+  config: SparqlEndpointConfig,
+  classUri?: string,
+  language: string = "en",
+) => {
+  return useQuery({
+    queryKey: ["sort-key-properties", config.url, classUri, language],
+    queryFn: async ({ signal }): Promise<RdfProperty[]> => {
+      const client = new SparqlClient(config);
+      const query = `
+        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+        PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+        PREFIX entedit: <http://oslomet.no/abi/vocab#>
+
+        SELECT DISTINCT ?property ?label ?order
+        WHERE {
+          ?property entedit:status "sort key" ;
+            entedit:sortKeyFor ?class .
+          OPTIONAL { ?property entedit:order ?order }
+          ${createSchemaLabelFragment("?property", language)}
+          <${sanitizeSparqlUri(classUri ?? "")}> rdfs:subClassOf* ?class .
+        }
+        ORDER BY ?order ?label ?property
+      `;
+      const response = await client.query(query, { signal });
+      return dedupeByUri(
+        response.results.bindings.map((binding) => ({
+          uri: binding.property.value,
+          label: binding.label?.value,
+          order: binding.order?.value ? parseInt(binding.order.value, 10) : undefined,
+          // A sort key is a filing form, not text in a language
+          linguistic: false,
+        })),
+      );
+    },
+    enabled: !!config.url && !!classUri,
+  });
+};
+
 export const useRdfObjectProperties = (
   config: SparqlEndpointConfig,
   classUri?: string,

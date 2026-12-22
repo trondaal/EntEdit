@@ -659,6 +659,18 @@ EntEdit/<br>
   Datalageret har ingen søkeindekser. Kjør <code>tools/install-vocabularies.sh --skip-vocabularies</code> mot det, eller de tre oppdateringene i <code>database/lucene_connectors/</code> under <strong>SPARQL</strong> i Workbench med datalageret valgt; de indekserer dataene som allerede ligger der.
 </p>
 
+<h3>Treffene har ingen «Sorter etter»-meny</h3>
+
+<p>
+  Søkeindeksene ble laget før EntEdit kunne sortere søkeresultater. Søket virker som før, rangert etter beste treff, men indeksene mangler feltene sorteringen bruker. Kjør de tre oppdateringene i <code>database/lucene_connectors/</code> for utgivelser, innhold og verk (<code>manifestations_index.sparql</code>, <code>expressions_index.sparql</code>, <code>works_index.sparql</code>) på nytt, som over: de erstatter de gamle indeksene og beholder dataene. Med Docker limer du dem inn i Workbench på <code>http://localhost:7200</code>; å starte på nytt med <code>FORCE_REINIT=1</code> ville også slette dataene dine. Last inn EntEdit på nytt etterpå.
+</p>
+
+<h3>Innstillingene tilbyr sorteringsnøkler, men redigeringsvinduet viser ingen seksjon for dem</h3>
+
+<p>
+  Profilen i datalageret er eldre enn sorteringsnøklene (sorteringstittel, sorteringsnavn, sorteringsdato). Kjør <code>DROP GRAPH &lt;http://entedit.org/graph/entedit_profile&gt;</code> under <strong>SPARQL</strong> i Workbench, og deretter <code>tools/install-vocabularies.sh --skip-connectors</code> mot datalageret (eller importer filene i <code>database/types/entedit_profile/</code> til den grafen på nytt, som i <a href="#vocabulary">del 5</a>). Bare profilen byttes ut; dataene dine blir værende.
+</p>
+
 <h3>Workbench viser data fra et annet datalager</h3>
 
 <p>

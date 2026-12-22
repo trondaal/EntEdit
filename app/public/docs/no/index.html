@@ -820,6 +820,32 @@
                 databasen.
             </div>
 
+            <h4 id="sort-keys">Sorteringsnøkler</h4>
+            <p>
+                Søket sorterer etter tittel, opphav og dato slik de er
+                registrert, og en registrert form sorterer ikke alltid godt: en
+                tittel som begynner med en artikkel (<em>The Hobbit</em> under
+                T), en navneform, en dato som <code>[2008]</code>. En
+                <strong>sorteringsnøkkel</strong> gir formen det skal sorteres
+                etter i stedet: <em>sorteringstittel</em>
+                (<code>Hobbit, The</code>), <em>sorteringsnavn</em>
+                (<code>Tolkien, J. R. R.</code>) og <em>sorteringsdato</em>
+                (<code>2008</code>, som begynner med året). Verk, uttrykk og
+                manifestasjoner kan ha én av hver. De brukes bare til
+                sortering: de søkes ikke i og vises ikke i treffene. Uten
+                nøkkel bruker søket den vanlige verdien; et uttrykk uten
+                sorteringsnavn får verkets, og en manifestasjon det til
+                uttrykket eller verket den inneholder.
+            </p>
+            <p>
+                Sorteringsnøklene har en egen seksjon nederst i skjemaet, som er
+                skjult til du krysser av for <em>Vis seksjonen for
+                sorteringsnøkler i redigeringsvinduet</em> i innstillingene. Å
+                skjule den endrer ingenting i dataene: nøkler som er gitt,
+                beholdes og brukes fortsatt. En endret nøkkel når søket så snart
+                den er lagret.
+            </p>
+
             <h3 id="more-actions">4.3 Flere handlinger-menyen</h3>
 
             <p>
@@ -1004,6 +1030,36 @@
                 finner du alle manifestasjoner som inneholder minst ett tysk
                 uttrykk. De to søkene har hver sine filtre.
             </p>
+            <p>
+                <strong>Sorter etter</strong>, over treffene, bestemmer
+                rekkefølgen. <em>Beste treff</em> setter treffene som passer
+                best med søkeordene først; det er rekkefølgen du får når du
+                søker. Med bare filtre er det ingen ord å sammenligne med, så
+                alle treffene ville passet like godt; da vises listen etter
+                tittel, og <em>Beste treff</em> er grået ut til du skriver et
+                ord. <em>Tittel</em> sorterer A–Å etter tittelen slik den er
+                registrert (hovedtittel for utgivelser; et uttrykk uten egen
+                tittel etter verkets tittel), tegn for tegn: titler i
+                anførselstegn kommer først, og titler som begynner med liten
+                bokstav, bokstav med aksent eller Æ, Ø eller Å, kommer etter Z.
+                <em>Opphav</em> sorterer etter verkets første registrerte
+                opphav, i en hvilken som helst opphavsrolle — forfatter,
+                regissør, redaktør — etter den foretrukne navneformen; en
+                utgivelse får opphavet til et verk den inneholder, så en
+                antologi plasseres under en av forfatterne.
+                <em>Nyeste først</em> og <em>Eldste først</em> sorterer etter
+                datoen til manifestasjonen, uttrykket eller verket, som vises
+                ved tittelen. Bare en dato som begynner med året, sorteres som
+                dato (<code>1985</code>, <code>1985-05-21</code>,
+                <code>1986, c1985</code>); en dato skrevet på annen måte, som
+                <code>[2008]</code> eller <code>cop. 2010</code>, regnes som
+                ingen dato. Der en tittel, et navn eller en dato sorterer
+                dårlig, gir du entiteten en
+                <a href="#sort-keys">sorteringsnøkkel</a>: da bruker søket den i
+                stedet. Treff uten verdi kommer sist i alle rekkefølger, og
+                treff med samme opphav eller dato følger hverandre etter
+                tittel. Hvert søk har sin egen rekkefølge.
+            </p>
 
             <h3 id="refreshing-data">4.5 Oppdatere data</h3>
 
@@ -1044,7 +1100,7 @@
                 <li>Hvilke egenskaper du redigerer (ikke verdiene) og i hvilken rekkefølge</li>
                 <li>Hvordan du kobler entiteter med relasjoner</li>
                 <li>Grafvisualiseringene du åpner</li>
-                <li>Hvordan du bruker søkegrensesnittet: søketekstene du skriver, filtrene du velger, lenkene du følger</li>
+                <li>Hvordan du bruker søkegrensesnittet: søketekstene du skriver, filtrene du velger, rekkefølgen du sorterer etter, lenkene du følger</li>
                 <li>Hvordan redigeringsvinduet er konfigurert, og endringer i innstillingene</li>
             </ul>
             <p>

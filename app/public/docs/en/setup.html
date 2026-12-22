@@ -659,6 +659,18 @@ EntEdit/<br>
   The repository has no search indexes. Run <code>tools/install-vocabularies.sh --skip-vocabularies</code> against it, or the three updates in <code>database/lucene_connectors/</code> in the Workbench's <strong>SPARQL</strong> view with the repository selected; they index the data that is already there.
 </p>
 
+<h3>The results have no "Sort by" menu</h3>
+
+<p>
+  The search indexes were created before EntEdit could sort search results. Searching works as before, ranked by best match, but the indexes lack the fields the sorting uses. Run the three updates in <code>database/lucene_connectors/</code> for publications, content and works (<code>manifestations_index.sparql</code>, <code>expressions_index.sparql</code>, <code>works_index.sparql</code>) again, as above: they replace the old indexes and keep the data. With Docker, paste them into the Workbench at <code>http://localhost:7200</code>; restarting with <code>FORCE_REINIT=1</code> would also delete your data. Reload EntEdit afterwards.
+</p>
+
+<h3>Settings offer sort keys, but the editor shows no sort key section</h3>
+
+<p>
+  The repository's profile is older than the sort keys (sort title, sort name, sort date). In the Workbench's <strong>SPARQL</strong> view, run <code>DROP GRAPH &lt;http://entedit.org/graph/entedit_profile&gt;</code> and then <code>tools/install-vocabularies.sh --skip-connectors</code> against the repository (or import the files of <code>database/types/entedit_profile/</code> into that graph again, as in <a href="#vocabulary">section 5</a>). Only the profile is replaced; your data stays.
+</p>
+
 <h3>The Workbench shows another repository's data</h3>
 
 <p>

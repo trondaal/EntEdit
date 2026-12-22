@@ -24,6 +24,8 @@ interface ResultSetProps<T extends { uri: string }> {
   /** Shown before anything is searched for */
   emptyPrompt: string;
   renderResult: (result: T) => ReactNode;
+  /** Shown at the right of the header once there are results, e.g. the sort menu */
+  headerAction?: ReactNode;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   onFetchNextPage: () => void;
@@ -39,6 +41,7 @@ const ResultSet = <T extends { uri: string }>({
   searchError,
   emptyPrompt,
   renderResult,
+  headerAction,
   hasNextPage,
   isFetchingNextPage,
   onFetchNextPage,
@@ -67,8 +70,20 @@ const ResultSet = <T extends { uri: string }>({
         overflow: { xs: "visible", md: "hidden" },
       }}
     >
-      <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
-        <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+      <Box
+        sx={{
+          px: 2,
+          py: 1.5,
+          borderBottom: 1,
+          borderColor: "divider",
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          // the same height with or without the menu, so the list does not jump
+          minHeight: 64,
+        }}
+      >
+        <Typography variant="h6" sx={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0 }}>
           {t("search.searchResults")}
           {searchResults.length > 0 && (searchQuery || filtered) && (
             <Typography variant="body2" color="text.secondary" sx={{ ml: 2 }}>
@@ -76,6 +91,8 @@ const ResultSet = <T extends { uri: string }>({
             </Typography>
           )}
         </Typography>
+        {/* also while a new order loads, so the menu does not vanish when used */}
+        {(searchQuery || filtered) && headerAction}
       </Box>
 
       <Box sx={{ height: 8, flexShrink: 0, bgcolor: "background.default" }} />

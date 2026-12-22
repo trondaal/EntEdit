@@ -77,6 +77,47 @@ Details that follow from the index:
   the editor's profile needs adding there, and the connector recreating, to get
   an indexed list; other classes keep using SPARQL.
 
+**Sorting the search results.** The "Sort by" menu (best match, title, creator,
+newest, oldest) is done by the Lucene index with `lucene:orderBy`, on the fields
+`sortTitle`, `sortName`, `sortDate` and `sortDateDesc` of `manifestationsIndex`,
+`expressionsIndex` and `worksIndex`; a sorted page costs what a ranked one does
+(3–15 ms for the first page over 1.36 million works). Indexes created before these
+fields existed refuse a sorted query, so the app tries one sorted query per index
+and offers the menu only where it succeeds: such a repository searches as before,
+ranked. To add sorting, run the three files again (Workbench SPARQL editor, or
+`tools/install-vocabularies.sh -e <endpoint> --skip-vocabularies`, which also
+rebuilds `entitiesIndex`); they replace the indexes and keep the data. In a
+Docker installation, run them in the Workbench: the init container only runs them
+on a new repository, and `FORCE_REINIT=1` would delete the data.
+
+Each sort field takes the entity's **sort key** when it has one: `entedit:P17` sort
+title, `P18` sort name, `P19` sort date, edited in the editor's sort key section
+(hidden until *Show the sort key section* is ticked in the settings; it needs a
+profile loaded after the keys were added). The keys are subproperties of
+`rdau:P61166` "has access point for resource", which nothing in EntEdit displays
+or indexes, so they are never searched or shown in the results. Without a key the
+ordinary value is used: the title (an expression without one takes its work's),
+the preferred name of the work's first creator (an expression takes its work's
+sort name first, a publication that of an embodied expression or its work), the
+date. In the connector each field is a group of parts (`sortTitle$key`,
+`sortTitle$title`, …): the first part in definition order that has a value gives
+it, so the default must be on the last part only — on an earlier part it fills the
+field and the later parts are never reached. A changed key, also one on a work
+that its expressions and publications fall back on, is reindexed on save. What the
+index can sort follows from Lucene: it compares the stored value byte by byte and
+cannot transform it, so
+
+- titles are compared as recorded, upper case before lower case: titles in
+  quotation marks first, a title beginning with a small or accented letter (or
+  Æ, Ø, Å) after Z — a sort key is the way to fix one;
+- a date sorts only when it begins with a four-digit year; `[2008]` or
+  `cop. 2010` counts as no date, and so does a work or expression without one,
+  which is common outside the ISFDB data;
+- each part holds one value: of several creators or dates, the first in storage
+  order (usually the order they were entered) is used; an anthology is placed
+  under one of its authors unless it has a sort name;
+- entities without any value come last, by a `defaultValue` in the connector.
+
 GraphDB Workbench on port 7200 is for database administration; it is not the
 address EntEdit uses. The endpoint stays
 `http://localhost/graphdb/repositories/EntEdit`, because a browser treats port

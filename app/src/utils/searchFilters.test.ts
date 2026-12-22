@@ -24,13 +24,13 @@ describe("toFilterClauses", () => {
 
   it("makes values within a field alternatives and fields required", () => {
     expect(toFilterClauses({ language: [GER, FRE], genre: [NOVEL] })).toBe(
-      `+(genre:"${NOVEL}") +(language:"${GER}" language:"${FRE}")`,
+      `+(genre:"${NOVEL}")^0 +(language:"${GER}" language:"${FRE}")^0`,
     );
   });
 
   it("leaves out the excepted field", () => {
     expect(toFilterClauses({ language: [GER], genre: [NOVEL] }, "language")).toBe(
-      `+(genre:"${NOVEL}")`,
+      `+(genre:"${NOVEL}")^0`,
     );
   });
 
