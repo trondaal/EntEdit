@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <title>EntEdit — Leitfaden zur Katalogisierung</title>
+        <style>
+            :root {
+                --primary: #8B5C2A;
+                --primary-light: #F5EDE4;
+                --accent: #C2713A;
+                --bg: #FAF8F5;
+                --surface: #ffffff;
+                --text: #2D1E0F;
+                --text-secondary: #6B5B4D;
+                --border: #E8E0D8;
+                --code-bg: #F5F0EB;
+                --work-color: #8B5C2A;
+                --expression-color: #5A8A5C;
+                --manifestation-color: #C2713A;
+                --item-color: #7B5B8D;
+                --agent-color: #A85044;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                font-family:
+                    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+                color: var(--text);
+                background: var(--bg);
+                line-height: 1.7;
+                font-size: 16px;
+            }
+            .page-header {
+                background: linear-gradient(135deg, #3D2E1F 0%, #5C3D2E 100%);
+                color: white;
+                padding: 2.5rem 2rem;
+                text-align: center;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+                font-weight: 600;
+                margin-bottom: 0.3rem;
+            }
+            .page-header p {
+                font-size: 1.05rem;
+                opacity: 0.9;
+            }
+
+            .container {
+                max-width: 52rem;
+                margin: 0 auto;
+                padding: 2rem 1.5rem 4rem;
+            }
+
+            /* Table of contents */
+            .toc {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 1.5rem 2rem;
+                margin-bottom: 2.5rem;
+            }
+            .toc h2 {
+                font-size: 1.1rem;
+                margin-bottom: 0.75rem;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .toc ol {
+                padding-left: 1.25rem;
+            }
+            .toc li {
+                margin-bottom: 0.35rem;
+            }
+            .toc a {
+                color: var(--primary);
+                text-decoration: none;
+            }
+            .toc a:hover {
+                text-decoration: underline;
+            }
+            .toc ol ol {
+                margin-top: 0.3rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+                font-weight: 600;
+                color: var(--primary);
+                margin-top: 3rem;
+                margin-bottom: 1rem;
+                padding-bottom: 0.4rem;
+                border-bottom: 2px solid var(--primary-light);
+            }
+            h3 {
+                font-size: 1.2rem;
+                font-weight: 600;
+                margin-top: 2rem;
+                margin-bottom: 0.75rem;
+            }
+            h4 {
+                font-size: 1.05rem;
+                font-weight: 600;
+                margin-top: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+            p {
+                margin-bottom: 1rem;
+            }
+            ul,
+            ol {
+                margin-bottom: 1rem;
+                padding-left: 1.5rem;
+            }
+            li {
+                margin-bottom: 0.4rem;
+            }
+
+            /* Entity type badges */
+            .entity-badge {
+                display: inline-block;
+                padding: 0.15em 0.55em;
+                border-radius: 4px;
+                font-size: 0.85em;
+                font-weight: 600;
+                color: white;
+                vertical-align: middle;
+            }
+            .badge-work {
+                background: var(--work-color);
+            }
+            .badge-expression {
+                background: var(--expression-color);
+            }
+            .badge-manifestation {
+                background: var(--manifestation-color);
+            }
+            .badge-item {
+                background: var(--item-color);
+            }
+            .badge-agent {
+                background: var(--agent-color);
+            }
+
+            /* WEMI diagram */
+            .wemi-diagram {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                margin: 1.5rem 0 2rem;
+                flex-wrap: wrap;
+            }
+            .wemi-box {
+                padding: 0.75rem 1.25rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                font-size: 0.95rem;
+                text-align: center;
+                min-width: 7rem;
+            }
+            .wemi-box small {
+                display: block;
+                font-weight: 400;
+                font-size: 0.75rem;
+                opacity: 0.9;
+                margin-top: 0.2rem;
+            }
+            .wemi-arrow {
+                font-size: 1.4rem;
+                color: var(--text-secondary);
+            }
+
+            /* Info/tip boxes */
+            .info-box {
+                background: var(--primary-light);
+                border-left: 4px solid var(--primary);
+                padding: 1rem 1.25rem;
+                margin: 1.25rem 0;
+                border-radius: 0 6px 6px 0;
+            }
+            .info-box.tip {
+                background: #FFF3E0;
+                border-left-color: var(--accent);
+            }
+            .info-box.warning {
+                background: #FDECEA;
+                border-left-color: #C0392B;
+            }
+            .info-box strong {
+                display: block;
+                margin-bottom: 0.3rem;
+            }
+
+            /* Step-by-step instructions */
+            .steps {
+                counter-reset: step-counter;
+                list-style: none;
+                padding-left: 0;
+            }
+            .steps li {
+                counter-increment: step-counter;
+                position: relative;
+                padding-left: 2.75rem;
+                margin-bottom: 1.25rem;
+            }
+            .steps li::before {
+                content: counter(step-counter);
+                position: absolute;
+                left: 0;
+                top: 0.05rem;
+                width: 2rem;
+                height: 2rem;
+                background: var(--primary);
+                color: white;
+                font-weight: 600;
+                font-size: 0.9rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Example card */
+            .example-card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+            .example-card h4 {
+                margin-top: 0;
+                color: var(--primary);
+            }
+
+            /* Property table */
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 1rem 0 1.5rem;
+                font-size: 0.93rem;
+            }
+            th,
+            td {
+                text-align: left;
+                padding: 0.6rem 0.75rem;
+                border-bottom: 1px solid var(--border);
+            }
+            th {
+                background: var(--code-bg);
+                font-weight: 600;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                color: var(--text-secondary);
+            }
+            td code {
+                background: var(--code-bg);
+                padding: 0.15em 0.4em;
+                border-radius: 3px;
+                font-size: 0.88em;
+            }
+
+            /* Keyboard shortcuts */
+            kbd {
+                display: inline-block;
+                background: var(--code-bg);
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                padding: 0.1em 0.45em;
+                font-family: inherit;
+                font-size: 0.88em;
+                box-shadow: 0 1px 0 var(--border);
+            }
+
+            /* WEMI entity tree visual */
+            .entity-tree {
+                font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+                font-size: 0.88rem;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 1.25rem 1.5rem;
+                margin: 1.25rem 0;
+                line-height: 1.9;
+                overflow-x: auto;
+            }
+            .entity-tree .work {
+                color: var(--work-color);
+                font-weight: 600;
+            }
+            .entity-tree .expression {
+                color: var(--expression-color);
+                font-weight: 600;
+            }
+            .entity-tree .manifestation {
+                color: var(--manifestation-color);
+                font-weight: 600;
+            }
+            .entity-tree .agent {
+                color: var(--agent-color);
+                font-weight: 600;
+            }
+            .entity-tree .dim {
+                color: var(--text-secondary);
+            }
+
+            /* Responsive */
+            @media (max-width: 600px) {
+                .page-header {
+                    padding: 1.5rem 1rem;
+                }
+                .page-header h1 {
+                    font-size: 1.5rem;
+                }
+                .container {
+                    padding: 1.25rem 1rem 3rem;
+                }
+                h2 {
+                    font-size: 1.35rem;
+                }
+                .wemi-diagram {
+                    flex-direction: column;
+                }
+                .wemi-arrow {
+                    transform: rotate(90deg);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="page-header">
+            <h1>EntEdit — Leitfaden zur Katalogisierung</h1>
+            <p>
+                Eine praktische Einführung in die entitätsorientierte
+                Katalogisierung mit IFLA-LRM und RDA
+            </p>
+        </div>
+
+        <div class="container">
+            <!-- TABLE OF CONTENTS -->
+            <nav class="toc">
+                <h2>Inhalt</h2>
+                <ol>
+                    <li>
+                        <a href="#getting-started">Erste Schritte</a>
+                        <ol>
+                            <li><a href="#config-wizard">Einrichtungsassistent</a></li>
+                            <li><a href="#connecting-database">Verbindung zu einer Datenbank</a></li>
+                            <li><a href="#language-selection">Sprachauswahl</a></li>
+                        </ol>
+                    </li>
+                    <li><a href="#what-is-entity-cataloguing">Was ist entitätsorientierte Katalogisierung?</a></li>
+                    <li><a href="#wemi-model">Das WEMI-Modell</a></li>
+                    <li>
+                        <a href="#navigating-entedit">Arbeiten mit EntEdit</a>
+                        <ol>
+                            <li><a href="#entity-browser">Der Entitätseditor</a></li>
+                            <li><a href="#editing-entities">Entitäten anlegen und bearbeiten</a></li>
+                            <li><a href="#more-actions">Das Menü „Weitere Aktionen“</a></li>
+                            <li><a href="#search-interface">Die Suche</a></li>
+                            <li><a href="#refreshing-data">Daten aktualisieren</a></li>
+                            <li><a href="#interaction-logging">Protokollierung der Interaktionen</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a href="#rdf-export">RDF, URIs und Bezeichnungen</a>
+                        <ol>
+                            <li><a href="#what-is-rdf">Was ist RDF?</a></li>
+                            <li><a href="#uris-and-labels">URIs und Bezeichnungen</a></li>
+                            <li><a href="#auto-generation">Automatisch erzeugte URIs und Bezeichnungen</a></li>
+                            <li><a href="#what-is-turtle">Das Turtle-Format</a></li>
+                            <li><a href="#exporting-turtle">Daten als Turtle exportieren</a></li>
+                            <li><a href="#importing-rdf">RDF-Daten importieren</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a href="#example-the-road">Beispiel 1 — <em>The Road</em> von Cormac McCarthy</a>
+                        <ol>
+                            <li><a href="#road-agent">Den Akteur anlegen</a></li>
+                            <li><a href="#road-work">Das Werk anlegen</a></li>
+                            <li><a href="#road-expression">Die Expression anlegen</a></li>
+                            <li><a href="#road-manifestation">Die Manifestation anlegen</a></li>
+                            <li><a href="#road-item">Ein Exemplar anlegen</a></li>
+                            <li><a href="#road-film">Die Verfilmung hinzufügen</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a href="#example-sult">Beispiel 2 — <em>Sult</em> von Knut Hamsun</a>
+                        <ol>
+                            <li><a href="#sult-translation">Übersetzungen als eigene Expressionen</a></li>
+                            <li><a href="#sult-editions">Mehrere Ausgaben als Manifestationen</a></li>
+                        </ol>
+                    </li>
+                    <li>
+                        <a href="#example-omnibus">Beispiel 3 — <em>Agatha Christie 1960s Omnibus</em></a>
+                        <ol>
+                            <li><a href="#omnibus-structure">Eine Manifestation, mehrere Expressionen</a></li>
+                            <li><a href="#omnibus-steps">Den Sammelband Schritt für Schritt anlegen</a></li>
+                        </ol>
+                    </li>
+                    <li><a href="#exercises">Übungen</a></li>
+                    <li><a href="#key-concepts">Die wichtigsten Begriffe</a></li>
+                    <li><a href="#databases">Datenbanken anlegen und einrichten</a></li>
+                </ol>
+            </nav>
+
+            <!-- 1. GETTING STARTED -->
+            <h2 id="getting-started">1. Erste Schritte</h2>
+
+            <p>
+                EntEdit braucht die Verbindung zu einer SPARQL-fähigen
+                Graphdatenbank, die für bibliografische Beschreibungen mit dem
+                RDA-Vokabular eingerichtet ist. Beim ersten Start führt ein
+                Einrichtungsassistent durch die Einrichtung.
+            </p>
+
+            <h3 id="config-wizard">1.1 Einrichtungsassistent</h3>
+
+            <p>
+                Wenn Sie EntEdit zum ersten Mal öffnen, erscheint ein
+                Assistent mit vier Schritten:
+            </p>
+            <ol class="steps">
+                <li>
+                    <strong>Datenbankverbindung</strong> — Geben Sie die URL
+                    Ihres SPARQL-Endpunkts ein und, falls der Endpunkt eine
+                    Anmeldung verlangt, Benutzername und Passwort.
+                </li>
+                <li>
+                    <strong>Verbindung testen</strong> — EntEdit prüft, ob die
+                    Datenbank erreichbar ist und abgefragt werden kann.
+                </li>
+                <li>
+                    <strong>Sprache</strong> — Wählen Sie Ihre bevorzugte Sprache (derzeit Englisch, Norwegisch oder Deutsch).
+                </li>
+                <li>
+                    <strong>Einstellungen</strong> — Wählen Sie den <a href="#cataloguing-style">Katalogisierungsstil</a>: ob Identifikator und Bezeichnungen im Formular erscheinen und ob sie ausgefüllt sein müssen, bevor eine neue Entität gespeichert werden kann.
+                </li>
+            </ol>
+            <p>
+                Sie können diese Einstellungen jederzeit ändern, indem Sie in
+                der Kopfzeile auf den Endpunkt-Chip oder das
+                Einstellungssymbol klicken. Im Dialog, der sich öffnet, lassen
+                sich Server und Anmeldung direkt bearbeiten; die Schaltfläche
+                <strong>Testen</strong> neben der Adresse wird verfügbar, sobald
+                Sie etwas geändert haben, sodass Sie die neuen Angaben vor dem
+                Speichern prüfen können. <strong>Graph für neue Daten</strong>
+                legt fest, wo das gespeichert wird, was Sie anlegen (siehe
+                <a href="#data-graph">Wo neue Daten gespeichert werden</a>).
+                <strong>Einrichtung wiederholen</strong> löscht die gespeicherte
+                Einrichtung und startet den Assistenten von vorn.
+            </p>
+
+            <h3 id="connecting-database">1.2 Verbindung zu einer Datenbank</h3>
+
+            <p>Es gibt mehrere Wege, eine Datenbank zum Laufen zu bringen:</p>
+
+            <table>
+                <tr>
+                    <th>Möglichkeit</th>
+                    <th>URL des Endpunkts</th>
+                    <th>Beschreibung</th>
+                </tr>
+                <tr>
+                    <td><strong>Online-Demo</strong></td>
+                    <td>
+                        <a href="https://app.entedit.org/entedit/"
+                            >app.entedit.org/entedit</a
+                        >
+                    </td>
+                    <td>
+                        Eine gehostete, schreibgeschützte Demo mit
+                        Beispieldaten — öffnen Sie einfach die URL im Browser,
+                        eine Installation ist nicht nötig. Der
+                        Einrichtungsassistent schlägt die Demo-Datenbank als
+                        Standard vor; hängen Sie <code>?demo</code> an die
+                        Adresse, um den Assistenten zu überspringen. Um ein
+                        anderes Repository auf demselben Server zu öffnen,
+                        hängen Sie <code>?repo=</code> und seinen Namen an, zum
+                        Beispiel <code>?repo=examples</code>: ein Link, für den
+                        keine Einstellung geändert werden muss. Bearbeiten ist
+                        nicht möglich.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Docker (empfohlen)</strong></td>
+                    <td>
+                        <code
+                            >http://localhost/graphdb/repositories/EntEdit</code
+                        >
+                    </td>
+                    <td>
+                        Starten Sie das ganze System lokal mit
+                        <code>docker compose up -d</code>. Damit laufen die
+                        Webanwendung und eine GraphDB-Instanz mit
+                        Beispieldaten. Die Anwendung ist dann unter
+                        <code>http://localhost/entedit/</code> erreichbar.
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Eigene Datenbank</strong></td>
+                    <td><em>(unterschiedlich)</em></td>
+                    <td>
+                        Richten Sie GraphDB oder eine andere SPARQL-fähige
+                        Datenbank mit eigenen Daten und eigener Ontologie ein.
+                        Eine ausführliche Anleitung steht im
+                        <a href="setup.html">Leitfaden zur Einrichtung der Datenbank</a>.
+                    </td>
+                </tr>
+            </table>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Wenn Sie an einem Kurs teilnehmen, sagt Ihnen die Lehrperson, welche Endpunkt-URL Sie verwenden. Meist führen Sie die Anwendung und die Datenbank mit Docker aus.  </div>
+
+            <h3 id="language-selection">1.3 Sprachauswahl</h3>
+
+            <p>
+                Die Spracheinstellung (in der Kopfzeile und im
+                Einrichtungsassistenten) wirkt sich auf zweierlei aus:
+            </p>
+            <ul>
+                <li>
+                    <strong>Benutzeroberfläche</strong> — Alle Schaltflächen,
+                    Beschriftungen und Meldungen der Anwendung erscheinen in
+                    der gewählten Sprache.
+                </li>
+                <li>
+                    <strong>Inhalte der Datenbank</strong> — Enthält die Datenbank Bezeichnungen in mehreren Sprachen (für Klassen, Eigenschaften und kontrollierte Werte), verwendet EntEdit die Bezeichnungen in der gewählten Sprache. Fehlt eine Bezeichnung in dieser Sprache, wird auf Werte ohne Sprachangabe und dann auf Englisch zurückgegriffen.</li>
+            </ul>
+            <p>
+                EntEdit unterstützt derzeit Englisch, Norwegisch und Deutsch.
+                Sie können die Sprache jederzeit wechseln, ohne Ihre Arbeit zu
+                verlieren.
+            </p>
+            <div class="info-box">
+                <strong>Deutsch in den Daten:</strong> Klassen, Eigenschaften,
+                Inhalts-, Medien- und Datenträgertypen und Sprachen tragen die
+                deutschen Bezeichnungen der RDA Registry bzw. von ISO 639-2.
+                Diese RDA-Bezeichnungen sind länger als die gewohnten Kurzformen
+                („hat Verfasserin/Verfasser (Akteur)“). Gattungen und Formen
+                sowie Werkkategorien sind noch nicht übersetzt und erscheinen
+                auf Englisch.
+            </div>
+
+            <!-- 2. WHAT IS ENTITY-ORIENTED CATALOGUING -->
+            <h2 id="what-is-entity-cataloguing">
+                2. Was ist entitätsorientierte Katalogisierung?
+            </h2>
+
+            <p> Die herkömmliche Katalogisierung in Bibliotheken beschreibt <em>Veröffentlichungen</em> — die physischen oder digitalen Dinge, die man im Regal oder online findet. Die entitätsorientierte Katalogisierung geht anders vor: Sie beschreibt die Welt des geistigen und künstlerischen Schaffens als Netz eigenständiger <strong>Entitäten</strong> und der <strong>Beziehungen</strong> zwischen ihnen. </p>
+            <p> Statt eines einzigen Datensatzes, der Angaben über einen Roman, seinen Verfasser, eine bestimmte Übersetzung und eine bestimmte gedruckte Ausgabe vermischt, trennt die entitätsorientierte Katalogisierung diese in eigene Entitäten — jede für sich beschrieben und mit den anderen verknüpft. So lassen sich Sachverhalte wie diese klar darstellen: </p>
+            <ul>
+                <li>
+                    Ein Roman liegt in mehreren Übersetzungen vor, jede mit
+                    eigener Übersetzerin oder eigenem Übersetzer.
+                </li>
+                <li> Ausgaben haben denselben Text, unterscheiden sich aber in Verlag, Jahr oder Format. </li>
+                <li> Ein Film beruht auf einem Roman — beide hängen zusammen, gelten aber als verschiedene Werke. </li>
+            </ul>
+            <p> EntEdit setzt das <strong>IFLA Library Reference Model</strong> (IFLA-LRM) mit dem Vokabular von <strong>RDA</strong> (Resource Description and Access) um. Beide sind etablierte internationale Standards für bibliothekarische Metadaten. </p>
+
+            <!-- 3. THE WEMI MODEL -->
+            <h2 id="wemi-model">3. Das WEMI-Modell</h2>
+
+            <p>
+                Im Kern von IFLA-LRM steht das <strong>WEMI-Modell</strong>,
+                das bibliografische Informationen auf vier
+                Abstraktionsebenen ordnet:
+            </p>
+
+            <div class="wemi-diagram">
+                <div class="wemi-box" style="background: var(--work-color)">
+                    Werk <small>Geistige Schöpfung</small>
+                </div>
+                <div class="wemi-arrow">→</div>
+                <div
+                    class="wemi-box"
+                    style="background: var(--expression-color)"
+                >
+                    Expression <small>Realisierung</small>
+                </div>
+                <div class="wemi-arrow">→</div>
+                <div
+                    class="wemi-box"
+                    style="background: var(--manifestation-color)"
+                >
+                    Manifestation <small>Verkörperung</small>
+                </div>
+                <div class="wemi-arrow">→</div>
+                <div class="wemi-box" style="background: var(--item-color)"
+                        > Exemplar <small>Einzelnes Stück</small>
+                </div>
+            </div>
+
+            <p>
+                Jede Ebene erfasst einen eigenen Aspekt einer bibliografischen
+                Ressource:
+            </p>
+
+            <table>
+                <tr>
+                    <th>Entität</th>
+                    <th>Was sie darstellt</th>
+                    <th>Beispiel</th>
+                </tr>
+                <tr>
+                    <td><span class="entity-badge badge-work">Werk</span></td>
+                    <td>
+                        Die abstrakte geistige oder künstlerische Schöpfung —
+                        die Vorstellung von „diesem Roman“ oder „dieser
+                        Sinfonie“, unabhängig von einer bestimmten Fassung oder
+                        Ausgabe.
+                    </td>
+                    <td>Cormac McCarthys Roman <em>The Road</em></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>
+                        Eine bestimmte geistige Realisierung eines Werks. Jede
+                        Übersetzung, Aufführung oder Bearbeitung ist eine eigene
+                        Expression.
+                    </td>
+                    <td>
+                        Der englische Originaltext von <em>The Road</em>; eine
+                        norwegische Übersetzung; eine Hörbuchlesung
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                    <td>
+                        Eine physische oder digitale Verkörperung einer
+                        Expression — eine bestimmte Veröffentlichung, Pressung
+                        oder Datei.
+                    </td>
+                    <td>Das Taschenbuch von Picador aus dem Jahr 2009 (ISBN 978-0-330-46846-6)</td>
+                </tr>
+                <tr>
+                    <td><span class="entity-badge badge-item">Exemplar</span></td>
+                    <td>
+                        Ein einzelnes Stück einer Manifestation — ein
+                        bestimmtes Buch in einem bestimmten Regal.
+                    </td>
+                    <td>
+                        Das Exemplar der Stadtbibliothek Oslo mit dem Barcode 03010712345
+                    </td>
+                </tr>
+            </table>
+
+            <div class="info-box">
+                <strong>Warum diese Ebenen trennen?</strong>
+                Man kann es so sehen: Ein Werk kann viele Expressionen haben
+                (Übersetzungen, Kürzungen, Aufführungen). Jede Expression kann
+                in vielen Manifestationen erscheinen (gebunden, Taschenbuch,
+                E-Book, verschiedene Verlage). Mit dieser Struktur lassen sich
+                Fragen stellen wie „alle norwegischen Übersetzungen von Hamsuns
+                Hunger“ oder „jede Ausgabe des englischen Texts“ — Abfragen, die
+                mit flachen Katalogdatensätzen sehr schwierig sind.
+            </div>
+
+            <p>Zusätzlich zu den WEMI-Entitäten gibt es:</p>
+
+            <table>
+                <tr>
+                    <th>Entität</th>
+                    <th>Was sie darstellt</th>
+                    <th>Beispiel</th>
+                </tr>
+                <tr>
+                    <td><span class="entity-badge badge-agent">Akteur</span></td>
+                    <td>
+                        Eine Person, Körperschaft oder Familie, die in
+                        Beziehung zu einem Werk, einer Expression oder einer
+                        Manifestation steht — Verfasser, Übersetzerinnen,
+                        Verlage, Ausführende usw.
+                    </td>
+                    <td>Cormac McCarthy (Verfasser), Picador (Verlag)</td>
+                </tr>
+            </table>
+
+            <div class="info-box">
+                <strong>Hinweis zum Akteur:</strong> Im vollständigen RDA-Modell ist der Akteur ein Obertyp mit spezielleren Untertypen wie Person, Körperschaft und Familie. EntEdit verwendet zur Vereinfachung nur die allgemeine Klasse Akteur — da nur Eigenschaften verwendet werden, die allen Akteuren gemeinsam sind (etwa Name und Lebensdaten), müssen Personen und Körperschaften nicht unterschieden werden.
+            </div>
+
+            <!-- 4. NAVIGATING ENTEDIT -->
+            <h2 id="navigating-entedit">4. Arbeiten mit EntEdit</h2>
+
+            <h3 id="entity-browser">4.1 Der Entitätseditor</h3>
+
+            <p>
+                Der Entitätseditor ist die Hauptansicht und in drei Bereiche
+                gegliedert:
+            </p>
+
+            <table>
+                <tr>
+                    <th>Position</th>
+                    <th>Bereich</th>
+                    <th>Zweck</th>
+                </tr>
+                <tr>
+                    <td>Links</td>
+                    <td><strong>Klassen</strong></td>
+                    <td>
+                        Listet die Entitätstypen auf (Werk, Expression,
+                        Manifestation, Exemplar, Akteur usw.). Klicken Sie auf
+                        eine Klasse, um ihre Instanzen zu sehen.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Mitte</td>
+                    <td><strong>Entitäten</strong></td>
+                    <td>
+                        Zeigt alle Entitäten der gewählten Klasse. Mit dem
+                        Filterfeld grenzen Sie die Liste ein: Jedes eingegebene
+                        Wort muss am Anfang eines Worts der Bezeichnung stehen.
+                        Scrollen Sie nach unten, um mehr zu laden.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Rechts</td>
+                    <td><strong>Editor</strong></td>
+                    <td>
+                        Zeigt und bearbeitet die Eigenschaften der gewählten
+                        Entität. Solange Sie nur lesen, blendet ein Klick auf
+                        den Namen einer Eigenschaft ihre Werte aus oder ein;
+                        die Schaltfläche neben <em>Bearbeiten</em> (<em>Die
+                        Werte aller Eigenschaften ausblenden</em>) zeigt nur
+                        die Namen der Eigenschaften und wie viele Werte jede
+                        hat. Bei vielen Werten werden die ersten angezeigt, mit
+                        einer Schaltfläche für mehr. Beim Bearbeiten wird immer
+                        alles angezeigt.
+                    </td>
+                </tr>
+            </table>
+
+            <h3 id="editing-entities">4.2 Entitäten anlegen und bearbeiten</h3>
+
+            <h4>Eine neue Entität anlegen</h4>
+            <ol class="steps">
+                <li>
+                    Wählen Sie im linken Bereich eine Klasse (z. B.
+                    <span class="entity-badge badge-work">Werk</span>).
+                </li>
+                <li> Ist keine vorhandene Entität ausgewählt, können Sie direkt eine neue Entität bearbeiten.</li>
+                <li>Ist eine vorhandene Entität ausgewählt, öffnen Sie im Editor das Menü <strong>⋮</strong> (Weitere Aktionen) und wählen <strong>Neu</strong>, um eine neue Entität der gewählten Klasse anzulegen. </li>
+                <li> Füllen Sie die Textangaben über die Auswahl <strong>Hinzufügen</strong> unter „Textangaben“ aus — hier stehen die beschreibenden Katalogdaten. </li>
+                <li> Fügen Sie kontrollierte Werte, Beziehungen und Verknüpfungen zu Akteuren in den jeweiligen Abschnitten hinzu. In diesen Feldern wählen Sie die Werte aus der angezeigten Liste.</li>
+                <li> Klicken Sie zum Schluss auf <strong>Speichern</strong> (oder drücken Sie <kbd>Strg</kbd>+<kbd>S</kbd>). </li>
+            </ol>
+            <p>
+                Sie müssen weder eine URI noch eine Bezeichnung angeben — beide werden automatisch erzeugt, wenn Sie sie leer lassen (siehe <a href="#auto-generation">Automatisch erzeugte URIs und Bezeichnungen</a>). Wenn Sie sie selbst festlegen möchten, verwenden Sie das Feld für den Identifikator für die URI und den Bezeichnungseditor für die Bezeichnung.
+            </p>
+
+            <h4>Eine vorhandene Entität bearbeiten</h4>
+            <ol class="steps">
+                <li>Wählen Sie die Entität im mittleren Bereich.</li>
+                <li>
+                    Klicken Sie im Editor auf <strong>Bearbeiten</strong>.
+                </li>
+                <li>Ändern Sie Eigenschaften, Bezeichnungen oder Beziehungen.</li>
+                <li>
+                    Klicken Sie auf <strong>Speichern</strong>, um die
+                    Änderungen zu sichern, oder auf
+                    <strong>Abbrechen</strong>, um sie zu verwerfen.
+                </li>
+            </ol>
+
+            <h4>Leere und doppelte Werte</h4>
+            <p>
+                Eine leer gelassene Wertzeile wird nicht gespeichert — sie ist
+                beim nächsten Öffnen der Entität verschwunden, und eine leere
+                Zeile allein aktiviert <em>Speichern</em> nicht. Geben Sie für
+                eine Eigenschaft denselben Text in derselben Sprache zweimal
+                ein, kennzeichnet EntEdit die Wiederholung und erklärt, dass sie
+                beim Speichern entfernt wird: Die Datenbank speichert jede
+                Tatsache nur einmal, es geht also nichts verloren, wenn Sie
+                beide Zeilen stehen lassen.
+            </p>
+
+            <h4>Entitäten verknüpfen</h4>
+            <p>
+                Beziehungen werden in eigenen Abschnitten des Editors
+                hinzugefügt:
+            </p>
+            <ul>
+                <li>
+                    <strong>WEMI-Beziehungen</strong> — Verknüpfen ein Werk mit
+                    seinen Expressionen, eine Expression mit ihren
+                    Manifestationen usw.
+                </li>
+                <li>
+                    <strong>Verbundene Akteure</strong> — Verknüpfen eine
+                    Entität mit Verfassern, Übersetzerinnen, Verlagen usw. Eine
+                    Person oder Körperschaft lässt sich auch mit ihrer anderen
+                    Identität (einem Pseudonym) und, von der anderen Seite, mit
+                    ihrer wirklichen Identität verknüpfen.
+                </li>
+                <li>
+                    <strong
+                        >Verbundene Werke / Expressionen / Manifestationen</strong
+                    >
+                    — Verknüpfen Entitäten desselben Typs (z. B. das Werk
+                    einer Verfilmung mit dem Roman, auf dem es beruht).
+                </li>
+            </ul>
+
+            <p>So fügen Sie eine Beziehung hinzu:</p>
+            <ol class="steps">
+                <li>Die Entität muss im Bearbeitungsmodus sein.</li>
+                <li>
+                    Öffnen Sie den passenden Abschnitt für Beziehungen (z. B.
+                    „Verbundene Akteure“).
+                </li>
+                <li>
+                    Wählen Sie mit <strong>Hinzufügen</strong> die Art der
+                    Beziehung.
+                </li>
+                <li>
+                    Eine Auswahl von Entitäten erscheint — filtern Sie und
+                    wählen Sie die Zielentität.
+                </li>
+                <li>
+                    Die Beziehung ist hinzugefügt. Klicken Sie auf
+                    <strong>Speichern</strong>, um sie zu sichern.
+                </li>
+            </ol>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Unter Umständen müssen Sie die
+                Zielentität zuerst anlegen. Bevor Sie zum Beispiel ein Werk mit
+                seinem Verfasser verknüpfen, muss die Akteur-Entität für diesen
+                Verfasser schon in der Datenbank sein.
+            </div>
+
+            <h4 id="sort-keys">Sortierschlüssel</h4>
+            <p>
+                Die Suche sortiert nach Titel, Schöpferin/Schöpfer und Datum, wie sie
+                erfasst sind, und eine erfasste Form sortiert nicht immer gut:
+                ein Titel, der mit einem Artikel beginnt (<em>Der Hobbit</em>
+                unter D), eine Namensform, ein Datum wie <code>[2008]</code>.
+                Ein <strong>Sortierschlüssel</strong> gibt stattdessen die Form
+                an, nach der sortiert wird: <em>Sortiertitel</em>
+                (<code>Hobbit, Der</code>), <em>Sortiername</em>
+                (<code>Tolkien, J. R. R.</code>) und <em>Sortierdatum</em>
+                (<code>2008</code>, mit der Jahreszahl am Anfang). Werke,
+                Expressionen und Manifestationen können je einen davon haben.
+                Sie dienen nur dem Sortieren: Sie werden weder durchsucht noch
+                in den Ergebnissen angezeigt. Ohne Schlüssel verwendet die Suche
+                den gewöhnlichen Wert; eine Expression ohne Sortiernamen
+                übernimmt den ihres Werks, eine Manifestation den der
+                Expression oder des Werks, die sie enthält.
+            </p>
+            <p>
+                Die Sortierschlüssel haben einen eigenen Bereich am Ende des
+                Formulars, der verborgen ist, bis Sie in den Einstellungen
+                <em>Bereich für Sortierschlüssel im Editor anzeigen</em>
+                ankreuzen. Das Ausblenden ändert nichts an den Daten: Schon
+                vergebene Schlüssel bleiben erhalten und werden weiter
+                verwendet. Ein geänderter Schlüssel wirkt in der Suche, sobald
+                er gespeichert ist.
+            </p>
+
+            <h3 id="more-actions">4.3 Das Menü „Weitere Aktionen“</h3>
+
+            <p>
+                Die Schaltfläche <strong>&#x22EE;</strong> (Weitere Aktionen) oben rechts im Entitätseditor öffnet mehrere zusätzliche Funktionen:
+            </p>
+
+            <table>
+                <tr>
+                    <th>Aktion</th>
+                    <th>Beschreibung</th>
+                </tr>
+                <tr>
+                    <td><strong>Neu</strong></td>
+                    <td>Leert den Editor und beginnt eine neue Entität der gewählten Klasse.</td>
+                </tr>
+                <tr>
+                    <td><strong>Graph</strong></td>
+                    <td>Öffnet die Entität in der Graph-Visualisierung der GraphDB Workbench — siehe unten.</td>
+                </tr>
+                <tr>
+                    <td><strong>Turtle RDF</strong></td>
+                    <td>Exportiert die RDF-Daten der Entität im Turtle-Format — siehe <a href="#rdf-export">RDF und Turtle-Export</a>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Löschen</strong></td>
+                    <td>Löscht die Entität mit allen ihren Aussagen endgültig aus der Datenbank — siehe unten.</td>
+                </tr>
+            </table>
+
+            <h4>Graph-Visualisierung</h4>
+            <p>
+                Der Menüpunkt <strong>Graph</strong> öffnet die aktuelle Entität
+                in einem neuen Browser-Tab in der Graph-Visualisierung der
+                GraphDB Workbench. Sie bietet einen interaktiven, grafischen
+                Überblick über die Entität und ihre Beziehungen — Sie sehen,
+                wie sie mit anderen Entitäten verbunden ist (z. B. eine
+                Expression mit ihrem Werk und ihrer Manifestation), und können
+                den Graphen durch Aufklappen der Knoten erkunden.
+            </p>
+            <p>
+                Die Visualisierung ist schreibgeschützt und verändert die Daten
+                nicht. So können Sie gut prüfen, ob die angelegten Beziehungen
+                stimmen, und den Zusammenhang der Entität in der Datenbank aus
+                der Vogelperspektive sehen.
+            </p>
+            <div class="info-box">
+                <strong>Fehlerbehebung:</strong> Zeigt die Graph-Visualisierung
+                einen Fehler oder nicht die erwarteten Daten, prüfen Sie, ob in
+                der GraphDB Workbench das richtige Repository als
+                <strong>aktives Repository</strong> eingestellt ist. Sie
+                können das in der Repository-Auswahl oben rechts in der
+                Workbench prüfen und ändern.
+            </div>
+
+            <h4>Eine Entität als Turtle RDF exportieren</h4>
+            <p>
+                Der Menüpunkt <strong>Turtle RDF</strong> exportiert die Daten der aktuellen Entität als Turtle — eine vollständige Beschreibung von Turtle und den Exportfunktionen steht unter <a href="#rdf-export">RDF und Turtle-Export</a>.
+            </p>
+
+            <div class="info-box">
+                <strong>Hinweis:</strong> Ungespeicherte Änderungen müssen vor dem Export gespeichert werden. Solange die Entität geändert ist, ist der Export deaktiviert — erst speichern, dann exportieren.
+            </div>
+
+            <h4>Eine Entität löschen</h4>
+            <p>
+                Mit <strong>Löschen</strong> wird die Entität mit allen ihren Aussagen (ausgehenden und eingehenden) endgültig aus der Datenbank entfernt. Vor dem Löschen erscheint ein Bestätigungsdialog. Die Aktion lässt sich nicht rückgängig machen.
+            </p>
+
+            <div class="info-box warning">
+                <strong>Wichtig:</strong> Beim Löschen einer Entität verschwinden auch alle Verweise anderer Entitäten auf sie. Wird zum Beispiel ein Akteur gelöscht, verlieren alle Werke, die auf ihn verwiesen haben, die Verknüpfung zum Verfasser.
+            </div>
+
+            <h4>Mehrere Werte einer Eigenschaft umordnen</h4>
+            <p>
+                Hat eine Eigenschaft mehr als einen Wert (z. B. mehrere Anmerkungen zu einer Manifestation), können Sie die Werte im Bearbeitungsmodus umordnen. Neben jedem Wert erscheinen ein Griff zum Ziehen und Pfeile nach oben und unten, mit denen Sie die gewünschte Reihenfolge festlegen.
+            </p>
+
+            <h3 id="search-interface">4.4 Die Suche</h3>
+
+            <p>
+                Der Reiter <em>Suche</em> bietet eine Volltextsuche in der
+                Datenbank in drei Formen:
+            </p>
+            <ul>
+                <li>
+                    <strong>Suche nach Veröffentlichungen</strong> — Findet
+                    Manifestationen direkt über Titel, Verlag, Identifikatoren
+                    oder andere Angaben. Klappen Sie <strong>Inhalt</strong>
+                    auf, um die Expressionen zu sehen, die eine Manifestation
+                    verkörpert, in der im Editor festgelegten Reihenfolge (die
+                    übrigen alphabetisch). Eine Manifestation mit einer
+                    einzigen Expression wird zusammen mit dieser Expression und
+                    ihrem Werk angezeigt. Ebenso eine Sammlung, etwa eine
+                    Sammlung von Kurzgeschichten oder eine Anthologie: Ihre
+                    eigene Expression und ihr Werk (mit einer als Sammlung
+                    gekennzeichneten Gattung oder Form) erscheinen im Eintrag
+                    der Manifestation, und <strong>Inhalt</strong> listet nur
+                    auf, was sie sammelt.
+                </li>
+                <li>
+                    <strong>Suche nach Inhalten</strong> — Findet Expressionen
+                    (und zeigt das zugehörige Werk, die Akteure und die
+                    Manifestationen). Klappen Sie ein Ergebnis auf, um alle
+                    Manifestationen dieser Expression zu sehen. Die
+                    Manifestationen werden wie in der Suche nach
+                    Veröffentlichungen dargestellt: Eine Sammlung erscheint
+                    zusammen mit ihrer Manifestation, und
+                    <strong>Inhalt</strong> listet den Rest auf.
+                </li>
+                <li>
+                    <strong>Suche nach Werken</strong> — Findet Werke über ihre
+                    Titel und Akteure sowie über Titel, Akteure, Sprache und
+                    Inhaltstyp ihrer Expressionen. Jedes Ergebnis zeigt das
+                    Werk mit seinen Schöpfern, verbundenen Werken, Kategorie
+                    und Gattung. Klappen Sie <strong>Expressionen</strong> auf,
+                    um die Expressionen des Werks aufzulisten, und dann unter
+                    einer Expression <strong>Veröffentlichungen</strong>, um
+                    ihre Manifestationen aufzulisten; die Listen werden beim
+                    Öffnen geladen.
+                </li>
+            </ul>
+            <p>
+                Die Suchergebnisse zeigen Akteure, Angaben und Beziehungen in
+                kompakter Form, sodass Sie schnell überblicken, was schon
+                katalogisiert ist.
+            </p>
+            <p>
+                <em>Ist Teil von</em> und <em>hat Teil</em> werden sowohl für
+                das Werk als auch für die Expression erfasst, und beide sagen
+                meist dasselbe. In den <strong>Einstellungen</strong> legen Sie
+                fest, welche Beziehungen die Suchergebnisse zeigen; das ändert
+                nur die Anzeige, nicht die Daten.
+            </p>
+            <p>
+                Eine Beziehung, die sehr viele Ziele haben kann, etwa
+                <em>hat Teil</em>, erscheint mit ihrem Namen und der Zahl der
+                Ziele, zum Beispiel <em>Hat Teilwerk (463)</em>. Ein Klick
+                darauf listet die Ziele auf, jeweils fünfzig und nach Titel
+                geordnet; ein weiterer Klick blendet sie wieder aus.
+            </p>
+            <p>
+                Ein Ergebnis enthält alle eingegebenen Wörter, ein
+                zusätzliches Wort grenzt die Suche also ein. Beenden Sie ein
+                Wort mit <code>*</code>, um auch längere Wörter zu finden
+                (<code>Land*</code> findet <em>Land</em> und
+                <em>Landschaft</em>). Gibt es keine genauen Treffer, zeigt
+                EntEdit stattdessen Ergebnisse mit ähnlicher Schreibweise und
+                sagt das über der Liste — eine Suche nach
+                <em>Bradbary</em> findet <em>Bradbury</em>. Die Zahl neben der
+                Überschrift ist die Zahl der Treffer der ganzen Suche; weitere
+                Ergebnisse werden beim Scrollen geladen.
+            </p>
+            <p>
+                Namen und Titel in den Ergebnissen sind Links. Ein Klick auf
+                eine verbundene Expression oder ein verbundenes Werk grenzt die
+                Suche darauf ein — in der Suche nach Inhalten auf diese
+                Expression oder die Expressionen des Werks, in der Suche nach
+                Veröffentlichungen auf die Manifestationen, die sie verkörpern,
+                in der Suche nach Werken auf das Werk —, angezeigt als Chip mit
+                dem Namen neben den Filtern. Die Wörter der Bezeichnung
+                bestimmen dann nur noch die Reihenfolge, sodass die
+                Original-Expression eines Werks vor seinen Übersetzungen steht.
+                Ein Klick auf eine Person oder Körperschaft findet, was sie
+                geschaffen hat. Wer einem Link folgt, setzt die Filter zurück;
+                das Entfernen des Chips oder eine Eingabe im Suchfeld führt
+                zurück zu einer gewöhnlichen Textsuche.
+            </p>
+            <p>
+                In der Suche nach Inhalten und nach Werken grenzt
+                <strong>Ergebnisse filtern</strong> unter dem Suchfeld die
+                Ergebnisse nach Werkkategorie, Gattung oder Form, Sprache und
+                Inhaltstyp ein (und bei Veröffentlichungen nach Medien- und
+                Datenträgertyp). Vor einer Suche listen die Filter die in der
+                Sammlung verwendeten Kategorien auf, jede mit der Zahl ihrer
+                Expressionen; nach einer Suche zählen sie stattdessen die
+                Ergebnisse. Mehrere Werte in einer Gruppe finden jeden von
+                ihnen (Deutsch <em>oder</em> Französisch); Werte in
+                verschiedenen Gruppen finden nur, was zu allen passt. Die
+                übrigen Werte einer Gruppe behalten ihre Zahlen, sodass Sie
+                sehen, was ein weiterer Wert bringen würde. Sie können auch
+                ohne Suchwörter filtern, z. B. um alle Expressionen auf
+                Norwegisch aufzulisten. Jeder gewählte Wert erscheint
+                außerdem als Chip neben den Filtern, in der Reihenfolge Ihrer
+                Auswahl; das Entfernen eines Chips hebt die Auswahl auf, und
+                <strong>Alle entfernen</strong> entfernt alle Filter und einen
+                verfolgten Link.
+            </p>
+            <p>
+                Die Suche nach Veröffentlichungen hat dieselben Filter und
+                zusätzlich Medientyp und Datenträgertyp. Eine Manifestation hat
+                die Sprache, den Inhaltstyp, die Werkkategorie und die Gattung
+                oder Form der Expressionen, die sie verkörpert, und ihrer
+                Werke, und zählt einmal für jeden Wert, den mindestens eine von
+                ihnen hat: Eine Anthologie mit Erzählungen auf Englisch und
+                Deutsch zählt unter beiden Sprachen, und ein Filter auf
+                Deutsch findet jede Manifestation, die mindestens eine
+                deutsche Expression enthält. Die beiden Suchen behalten ihre
+                Filter getrennt.
+            </p>
+            <p>
+                <strong>Sortieren nach</strong> über den Ergebnissen legt ihre
+                Reihenfolge fest. <em>Beste Treffer</em> stellt die Ergebnisse,
+                die am besten zu Ihren Suchwörtern passen, an den Anfang; das ist
+                die Reihenfolge, die Sie beim Suchen erhalten. Mit nur Filtern
+                gibt es keine Wörter, zu denen etwas passen könnte, und jedes
+                Ergebnis hätte dieselbe Bewertung; die Liste wird dann nach Titel
+                gezeigt, und <em>Beste Treffer</em> ist ausgegraut, bis Sie ein
+                Wort eingeben. <em>Titel</em> sortiert von A bis Z nach dem
+                Titel, wie er erfasst ist (bei Veröffentlichungen der
+                Haupttitel; eine Expression ohne eigenen Titel nach dem Titel
+                ihres Werks), Zeichen für Zeichen: Titel in Anführungszeichen
+                kommen zuerst, und Titel, die mit einem Kleinbuchstaben, einem
+                Buchstaben mit Akzent oder einem Umlaut beginnen, kommen nach Z.
+                <em>Schöpferin/Schöpfer</em> sortiert nach der ersten für das
+                Werk erfassten geistigen Schöpferin oder dem ersten geistigen
+                Schöpfer, in jeder Rolle — Verfasserin/Verfasser,
+                Regisseurin/Regisseur, Herausgeberin/Herausgeber —, nach dem
+                bevorzugten Namen; eine Veröffentlichung übernimmt die
+                Schöpferin/den Schöpfer eines Werks, das sie enthält, sodass
+                eine Anthologie unter einer ihrer Verfasserinnen/einem ihrer
+                Verfasser steht. <em>Neueste zuerst</em> und <em>Älteste zuerst</em>
+                sortieren nach dem Datum der Manifestation, Expression oder des
+                Werks, das neben dem Titel steht. Nur ein Datum, das mit der
+                Jahreszahl beginnt, sortiert nach Datum (<code>1985</code>,
+                <code>1985-05-21</code>, <code>1986, c1985</code>); eines in
+                anderer Form, etwa <code>[2008]</code> oder
+                <code>cop. 2010</code>, gilt als kein Datum. Wo ein Titel, ein
+                Name oder ein Datum schlecht sortiert, geben Sie der Entität
+                einen <a href="#sort-keys">Sortierschlüssel</a>: Die Suche
+                verwendet dann ihn. Ergebnisse ohne Wert kommen in jeder
+                Reihenfolge zuletzt, und Ergebnisse mit derselben Schöpferin/demselben Schöpfer oder
+                Datum folgen einander nach Titel. Jede Suche behält ihre eigene
+                Reihenfolge.
+            </p>
+
+            <h3 id="refreshing-data">4.5 Daten aktualisieren</h3>
+
+            <p>
+                EntEdit hält Daten aus der Datenbank zwischengespeichert, damit
+                das Blättern schnell bleibt. Katalogisieren mehrere Personen in
+                derselben Datenbank oder werden Daten außerhalb der Anwendung
+                geändert (z. B. in der GraphDB Workbench), kann Ihre Ansicht
+                veraltet sein. Die Schaltfläche <strong>Aktualisieren</strong>
+                (Kreispfeil) in der Kopfzeile lädt alle Daten neu aus der
+                Datenbank.
+            </p>
+            <p>
+                Haben Sie ungespeicherte Änderungen im Entitätseditor, fragt
+                ein Dialog, ob Sie <strong>Speichern und aktualisieren</strong>
+                (erst speichern, dann neu laden) oder <strong>Verwerfen und
+                aktualisieren</strong> (die ungespeicherten Änderungen
+                verwerfen und neu laden) möchten.
+            </p>
+
+            <h3 id="interaction-logging">4.6 Protokollierung der Interaktionen</h3>
+
+            <p>
+                Die Schaltfläche <strong>Protokollierung starten</strong> in
+                der Kopfzeile zeichnet auf, wie Sie beim Katalogisieren mit
+                EntEdit arbeiten. Sie ist für die Lehre gedacht: Eine
+                Lehrperson kann Sie bitten, eine Katalogisierungssitzung
+                aufzuzeichnen und die Protokolldatei als Teil einer Übung
+                abzugeben.
+            </p>
+            <p>
+                Beim Start einer Aufzeichnung öffnet sich ein Dialog zur
+                Einwilligung, der erklärt, was aufgezeichnet wird:
+            </p>
+            <ul>
+                <li>Welche Klassen und Entitäten Sie ansehen</li>
+                <li>Welche Entitäten Sie anlegen und in welcher Reihenfolge</li>
+                <li>Die Verwendung von URIs und Bezeichnungen</li>
+                <li>Welche Eigenschaften Sie bearbeiten (nicht deren Werte) und in welcher Reihenfolge</li>
+                <li>Wie Sie Entitäten durch Beziehungen verbinden</li>
+                <li>Welche Graph-Visualisierungen Sie öffnen</li>
+                <li>Wie Sie die Suche verwenden: eingegebene Suchtexte, gewählte Filter, die gewählte Sortierung, verfolgte Verknüpfungen</li>
+                <li>Wie das Bearbeitungsfenster eingestellt ist, und Änderungen an diesen Einstellungen</li>
+            </ul>
+            <p>
+                Passwörter, Zugangsdaten, persönliche Informationen,
+                Serveradressen und der Text, den Sie in Beschreibungsfelder
+                eingeben, werden <em>nicht</em> aufgezeichnet. Das Protokoll
+                nennt außerdem die Version von EntEdit und die verwendeten
+                Einstellungen für Katalogisierung und Anzeige. Es wird nirgends
+                automatisch hingeschickt — es bleibt in Ihrem Browser, bis Sie
+                es herunterladen.
+            </p>
+            <p>
+                Während der Aufzeichnung zeigt die Schaltfläche eine
+                pulsierende Anzeige <strong>Protokollierung</strong>. Ein Klick
+                darauf beendet die Aufzeichnung. Ein Dialog zeigt dann die Zahl
+                der aufgezeichneten Interaktionen und die Dauer der Sitzung,
+                lässt Sie auf Wunsch einen Namen oder eine Matrikelnummer
+                eingeben und bietet <strong>Protokoll herunterladen</strong>,
+                um die Sitzung als JSON-Datei zu speichern, die Sie bei Ihrer
+                Lehrperson einreichen können.
+            </p>
+            <div class="info-box">
+                <strong>Hinweis:</strong> Wird der Browser während einer
+                laufenden Aufzeichnung geschlossen, bietet EntEdit beim
+                nächsten Öffnen an, die ungespeicherte Aufzeichnung
+                wiederherzustellen — Sie können sie dann herunterladen oder
+                verwerfen.
+            </div>
+
+            <!-- 5. RDF, URIs, AND LABELS -->
+            <h2 id="rdf-export">5. RDF, URIs und Bezeichnungen</h2>
+
+            <h3 id="what-is-rdf">5.1 Was ist RDF?</h3>
+
+            <p>
+                Alle Daten in EntEdit werden als <strong>RDF</strong> (Resource Description Framework) gespeichert — dem Standard-Datenmodell des Semantic Web. In RDF wird jede Information als <strong>Tripel</strong> ausgedrückt: Subjekt, Prädikat und Objekt.
+            </p>
+
+            <div class="example-card">
+                <h4>Ein RDF-Tripel</h4>
+                <p style="font-family: monospace; font-size: 0.95em; padding: 0.5rem 0;">
+                    &lt;The&nbsp;Road&gt; &nbsp; &lt;hat&nbsp;Verfasser&gt; &nbsp; &lt;McCarthy,&nbsp;Cormac&gt; .
+                </p>
+                <p style="color: var(--text-secondary); font-size: 0.9em;">
+                    Subjekt → Prädikat → Objekt
+                </p>
+            </div>
+
+            <p>
+                Subjekt und Prädikat werden immer durch <strong>URIs</strong> (Uniform Resource Identifiers) bezeichnet — weltweit eindeutige Webadressen, die Dinge unverwechselbar benennen. Das Objekt kann entweder eine weitere URI sein (eine Verknüpfung zu einer anderen Entität) oder ein <strong>Literal</strong>, etwa eine Zeichenkette, eine Zahl oder ein Datum.
+            </p>
+
+            <p>
+                Wenn Sie in EntEdit eine Entität anlegen und ihre Eigenschaften ausfüllen, bauen Sie eine Sammlung von RDF-Tripeln auf. Ein Werk mit einem Titel, einer Sprache und einer Verknüpfung zu seinem Verfasser ergibt zum Beispiel drei Tripel — jedes verbindet die URI der Entität über die URI einer Eigenschaft mit einem Wert.
+            </p>
+
+            <h3 id="uris-and-labels">5.2 URIs und Bezeichnungen</h3>
+
+            <p>
+                Jede Entität in RDF wird durch eine <strong>URI</strong> identifiziert. Das ist ihr eindeutiger Identifikator — keine zwei Entitäten teilen sich dieselbe URI. Im Produktivbetrieb würde man meist etablierte Identifikatoren aus Normdatendiensten wie VIAF verwenden (z. B. <code>http://viaf.org/viaf/29558386</code> für Cormac McCarthy) oder aus dem eigenen Namensraum der Einrichtung; zum Lernen und Ausprobieren kann EntEdit URIs aber automatisch erzeugen.
+            </p>
+
+            <p>
+                Neben der URI hat jede Entität in EntEdit eine
+                <strong>Bezeichnung</strong> (<code>rdfs:label</code>). Das ist
+                keine RDA-Eigenschaft der Katalogisierung, sondern eine
+                allgemeine Konvention des Semantic Web, um Entitäten einen
+                kurzen, lesbaren Namen zu geben. In EntEdit sind Bezeichnungen
+                das, was Sie in den Listen der Entitäten und in den
+                Suchergebnissen sehen. Ohne Bezeichnung würde eine Entität nur
+                mit ihrer URI angezeigt, was wenig hilfreich ist.
+            </p>
+
+            <p>
+                Bezeichnungen können in mehreren Sprachen angegeben werden. Sie
+                sind getrennt von den formalen RDA-Eigenschaften (etwa
+                <em>hat bevorzugten Titel eines Werks</em> oder <em>hat
+                bevorzugten Namen eines Akteurs</em>), die die eigentlichen
+                Katalogdaten tragen.
+            </p>
+
+            <h4 id="value-languages">Die Sprache eines Textwerts</h4>
+
+            <p>
+                Ein Textwert kann festhalten, in welcher Sprache er ist — der
+                Titel <em>Ingen land for gamle menn</em> ist Norwegisch, <em>No
+                country for old men</em> Englisch —, und RDF speichert das
+                zusammen mit dem Text. Im Stil der Semantic-Web-Katalogisierung
+                hat jedes Textfeld eine Sprachauswahl, die auf <em>Keine
+                Sprache</em> steht, bis Sie eine wählen, und die Sprache wird
+                neben dem Wert angezeigt. Im klassischen Stil sind Auswahl und
+                Sprachangaben ausgeblendet, und Werte werden ohne Sprache
+                gespeichert, sofern sie nicht schon eine hatten.
+            </p>
+
+            <p>
+                Ein Fall wird in beiden Stilen angezeigt: Hat eine Eigenschaft
+                Werte in verschiedenen Sprachen, erscheinen deren
+                Sprachangaben immer. Zwei Titel, die gleich aussehen, aber
+                unsichtbar verschiedene Sprachen tragen, würden sonst dazu
+                verleiten, einen davon als Dublette zu löschen.
+            </p>
+
+            <p>
+                Eine Sprache gehört zu Werten in natürlicher Sprache — Titeln,
+                Namen, Anmerkungen, Verantwortlichkeitsangaben. Daten,
+                Zählungen, Maße und Identifikatoren sind keine Sprache, daher
+                bieten diese Felder gar keine Sprachauswahl: Die Ontologie
+                kennzeichnet sie mit <code>entedit:linguistic false</code>, und
+                eine Eigenschaft ohne diese Kennzeichnung gilt als sprachlich.
+            </p>
+
+            <h4 id="inferred-values">Abgeleitete Werte</h4>
+
+            <p>
+                Manches, was Sie im Editor sehen, hat nie jemand eingegeben:
+                Die Datenbank erschließt es. Beziehungen im WEMI-Modell treten
+                paarweise auf — ein Werk <em>hat Expression eines Werks</em>,
+                und diese Expression <em>hat durch eine Expression realisiertes
+                Werk</em> —, und die Datenbank leitet die zweite Aussage aus der
+                ersten ab. Es ist daher gleich, von welcher Seite Sie eine
+                Verknüpfung erfassen: Ob vom Werk oder von der Expression aus,
+                beide Entitäten zeigen sie.
+            </p>
+
+            <p>
+                Abgeleitete Werte werden nur einmal gespeichert. Fügen Sie die
+                Verknüpfung bei der Expression hinzu, hat das Werk keine eigene
+                Aussage — die Beziehung wird ihm angezeigt, weil die Datenbank
+                sie erschlossen hat. Wird sie beim Werk entfernt, wird deshalb
+                die Aussage bei der Expression gelöscht, und das ist auch
+                gewollt: Die Verknüpfung verschwindet bei beiden, genau als
+                hätten Sie sie auf der anderen Seite entfernt.
+            </p>
+
+            <p>
+                Möchten Sie sehen, welche Werte gespeichert und welche
+                erschlossen sind, schalten Sie in den Einstellungen <em>Von der
+                Datenbank abgeleitete Werte kennzeichnen</em> ein: Abgeleitete
+                Werte tragen dann eine kleine Kennzeichnung <em>abgeleitet</em>
+                und einen gestrichelten Rahmen. Standardmäßig ist das in beiden
+                Katalogisierungsstilen ausgeschaltet, weil die Unterscheidung
+                ein zusätzliches Detail ist, solange man nicht gerade daran
+                arbeitet — und die Werte verhalten sich in beiden Fällen
+                gleich.
+            </p>
+
+            <h3 id="auto-generation">5.3 Automatisch erzeugte URIs und Bezeichnungen</h3>
+
+            <p>
+                Wie viel davon Sie selbst übernehmen, hängt vom
+                <a href="#cataloguing-style">Katalogisierungsstil</a> Ihrer Installation ab.
+                Wenn Sie die URI oder die Bezeichnung leer lassen, füllt EntEdit sie beim Speichern für Sie aus:
+            </p>
+
+            <table>
+                <tr>
+                    <th>Feld</th>
+                    <th>Was geschieht, wenn es leer bleibt</th>
+                </tr>
+                <tr>
+                    <td><strong>URI</strong></td>
+                    <td>Eine eindeutige URI wird aus der Klasse und einem zufälligen Identifikator erzeugt (z. B. <code>http://example.org/entedit/C10001/9f1c8b7e-…</code>). Das eignet sich zum Lernen und Ausprobieren. Im Produktivbetrieb würde man meist eine sprechende URI aus dem Namensraum der eigenen Einrichtung angeben.</td>
+                </tr>
+                <tr>
+                    <td><strong>Bezeichnung</strong></td>
+                    <td>Der Wert der wichtigsten Eigenschaft der Entität (das erste Feld der Textangaben, z. B. <em>hat bevorzugten Titel eines Werks</em> oder <em>hat bevorzugten Namen eines Akteurs</em>) wird als <code>rdfs:label</code> ohne Sprachangabe verwendet.</td>
+                </tr>
+            </table>
+
+            <p>
+                Sie können also eine vollständige Entität anlegen, indem Sie nur die Katalogisierungseigenschaften ausfüllen und auf <em>Speichern</em> klicken — um URI und Bezeichnung kümmert sich EntEdit.
+            </p>
+
+            <p>
+                Sie können beide auch selbst eingeben. Der Block
+                <strong>Identität</strong> oben im Entitätseditor enthält
+                Identifikator und Bezeichnungen: Verwenden Sie das Feld für den
+                Identifikator für eine vorhandene URI (z. B. eine VIAF-URI für
+                einen Akteur) und <strong>Bezeichnungen bearbeiten</strong> für
+                eigene Bezeichnungen mit Sprachangabe. Nicht jede Entität hat
+                eine URI, die sich zu zitieren lohnt — für diese füllt
+                <strong>Erzeugen</strong> neben dem Feld einen der automatischen
+                Identifikatoren ein, was nützlich ist, wenn der
+                Katalogisierungsstil einen Identifikator verlangt. Blendet Ihre
+                Installation diesen Block aus, finden Sie dieselben Felder im
+                Menü <strong>⋮</strong> (Weitere Aktionen) unter
+                <em>Identifikator und Bezeichnungen…</em>.
+            </p>
+
+            <h4 id="cataloguing-style">Katalogisierungsstil</h4>
+
+            <p>
+                EntEdit unterstützt zwei Arbeitsweisen, die im
+                Einrichtungsassistenten gewählt und jederzeit über das
+                Zahnradsymbol in der Kopfzeile geändert werden können:
+            </p>
+
+            <table>
+                <tr>
+                    <th>Stil</th>
+                    <th>Wie sich der Editor verhält</th>
+                    <th>Geeignet für</th>
+                </tr>
+                <tr>
+                    <td><strong>Klassische Katalogisierung</strong></td>
+                    <td>Der Block <em>Identität</em> ist ausgeblendet, und das Formular beginnt mit den
+                        Eigenschaften der Katalogisierung. URIs und Bezeichnungen werden still erzeugt und
+                        bleiben über das Menü <strong>⋮</strong> erreichbar.</td>
+                    <td>Katalogisierungspraxis, bei der es nicht um die RDF-Identifikatoren geht.</td>
+                </tr>
+                <tr>
+                    <td><strong>Semantic-Web-Katalogisierung</strong></td>
+                    <td>Identifikator und Bezeichnungen stehen im Formular, und <em>Speichern</em> bleibt bei
+                        einer neuen Entität deaktiviert, bis beide eingegeben sind.</td>
+                    <td>Lehre, in der das Benennen mit URIs und Bezeichnungen Teil der Übung ist.</td>
+                </tr>
+            </table>
+
+            <p>
+                Die beiden Einstellungen sind unabhängig voneinander: Sie können
+                Identifikatoren anzeigen, Bezeichnungen aber nicht, oder eine
+                Bezeichnung verlangen, ohne eine URI zu verlangen. Jede Zeile in
+                den Einstellungen hat ein Kästchen <em>Im Formular
+                anzeigen</em> und eines <em>Vor dem Speichern verlangen</em>;
+                Anforderungen gelten nur für neue Entitäten.
+            </p>
+
+            <p>
+                Ein Link kann den Stil auch für eine Sitzung festlegen, was
+                nützlich ist, wenn eine ganze Gruppe gleich arbeiten soll:
+                <code>…/entedit/?style=classic</code> oder <code>…/entedit/?style=semantic</code>.
+                Die gespeicherte Einstellung ändert sich dadurch nicht.
+            </p>
+
+            <p>
+                Eigene Bezeichnungen können aussagekräftiger sein als
+                automatisch erzeugte. Beispiele:
+            </p>
+            <ul>
+                <li>
+                    <strong>Werke:</strong> Titel und Verfasser in Klammern, z. B. „The Road (McCarthy, Cormac)“</li>
+                <li><strong>Expressionen:</strong> Titel und in Klammern Sprache und Inhaltstyp, z. B. „The road (englischer Text)“</li>
+                <li>
+                    <strong>Manifestationen:</strong> Eine kurze Angabe im Stil eines Zitats, z. B. nach ISBD „The road / Cormac McCarthy. — Picador, 2009“</li>
+                <li>
+                    <strong>Akteure:</strong> Der Name, z. B. „McCarthy, Cormac“
+                </li>
+            </ul>
+
+            <h4>Der Bezeichnungseditor</h4>
+            <p>
+                Öffnen Sie das Menü <strong>⋮</strong> (Weitere Aktionen) und wählen Sie den Punkt für die Bezeichnungen, um den Bezeichnungseditor zu öffnen.
+                Er öffnet sich als verschiebbarer Dialog, den Sie umplatzieren können, während Sie weiter mit dem Entitätseditor dahinter arbeiten.
+            </p>
+            <p>
+                Jede Bezeichnung erscheint als bearbeitbare Zeile mit einem Textfeld und einer Sprachauswahl. Sie können:
+            </p>
+            <ul>
+                <li>Direkt in jede Zeile schreiben — alle Zeilen sind immer bearbeitbar.</li>
+                <li>Eine Sprachangabe (z. B. EN, NO, DE) aus der Auswahl wählen oder sie leer lassen, für keine Sprachangabe.</li>
+                <li>Auf <strong>Hinzufügen</strong> klicken (oder in der letzten Zeile <kbd>Enter</kbd> drücken), um eine neue Zeile anzulegen.</li>
+                <li>Auf das Papierkorbsymbol klicken, um eine Bezeichnung zu entfernen.</li>
+                <li>Auf <strong>Übernehmen</strong> klicken, um die Änderungen zu sichern, oder auf <strong>Abbrechen</strong>, um sie zu verwerfen.</li>
+            </ul>
+            <p>Leere Zeilen werden beim Übernehmen automatisch entfernt.</p>
+
+            <h4>URIs und Bezeichnungen verlangen</h4>
+            <p>
+                Wenn Sie URIs und Bezeichnungen lieber selbst eingeben, als sie
+                erzeugen zu lassen, schalten Sie für eines oder beide <em>Vor
+                dem Speichern verlangen</em> im Einrichtungsassistenten
+                (Schritt 4) oder in den Einstellungen ein. <em>Speichern</em>
+                bleibt dann bei einer neuen Entität deaktiviert, bis das Feld
+                einen Wert hat, und die Schaltfläche erklärt, was fehlt.
+            </p>
+            <p>
+                Das ist nützlich, wenn Sie etablierte URIs und beschreibende
+                Bezeichnungen mit Sprachangabe statt erzeugter wünschen. Es gilt
+                für neue Entitäten, sodass eine vorhandene Entität ohne
+                Bezeichnung weiterhin bearbeitet werden kann.
+            </p>
+
+            <h3 id="what-is-turtle">5.4 Das Turtle-Format</h3>
+
+            <p>
+                <strong>Turtle</strong> (<code>.ttl</code>) ist eine kompakte, gut lesbare Schreibweise für RDF-Tripel. Mit <strong>Präfixen</strong> werden lange URIs abgekürzt, sodass die Daten leichter zu lesen sind. So könnte ein Werk in Turtle aussehen:
+            </p>
+
+            <pre><code>@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix rda:  &lt;http://rdaregistry.info/Elements/w/&gt; .
+
+&lt;http://example.org/entity-123&gt;
+    a &lt;http://rdaregistry.info/Elements/c/C10001&gt; ;
+    rdfs:label "The Road" ;
+    rda:P10088 "The Road" ;
+    rda:P10436 &lt;http://example.org/entity-456&gt; .</code></pre>
+
+            <p>
+                In dieser Schreibweise bedeutet <code>a</code> „ist vom Typ“, Semikolons trennen Eigenschaften derselben Entität, und spitze Klammern umschließen vollständige URIs. Namen mit Präfix wie <code>rdfs:label</code> werden über die Präfixdeklarationen am Anfang zu vollständigen URIs erweitert.
+            </p>
+
+            <h3 id="exporting-turtle">5.5 Daten als Turtle exportieren</h3>
+
+            <p>
+                EntEdit bietet zwei Wege, Daten als Turtle RDF zu exportieren:
+            </p>
+
+            <h4>Export einer einzelnen Entität</h4>
+            <p>
+                Öffnen Sie im Entitätseditor das Menü <strong>⋮</strong> (Weitere Aktionen) und wählen Sie <strong>Turtle RDF</strong>. Damit wird die gewählte Entität mit allen Eigenschaften und Beziehungen exportiert. Ein Dialog zeigt den formatierten Turtle-Text mit zwei Möglichkeiten:
+            </p>
+            <ul>
+                <li><strong>.ttl herunterladen</strong> — speichert die Entität als Turtle-Datei.</li>
+                <li><strong>In die Zwischenablage kopieren</strong> — kopiert den Turtle-Text, damit Sie ihn anderswo einfügen können.</li>
+            </ul>
+            <p>
+                Die Entität muss vor dem Export gespeichert sein — bei ungespeicherten Änderungen ist der Menüpunkt deaktiviert.
+            </p>
+
+            <h4>Export mehrerer Entitäten</h4>
+            <p>
+                Mit der Schaltfläche <strong>Herunterladen</strong> in der Kopfzeile exportieren Sie mehrere Entitätstypen auf einmal. Ein Dialog zeigt alle verfügbaren Klassen mit der Zahl ihrer Entitäten. Wählen Sie die gewünschten Klassen (oder „Alle auswählen“) und klicken Sie auf <em>Exportieren</em>. Das Ergebnis ist eine einzige Turtle-Datei mit allen Entitäten der gewählten Typen.
+            </p>
+            <p>
+                Der Export wird von der Datenbank in einer einzigen Abfrage
+                zusammengestellt, sodass sehr große Auswahlen (Zehntausende
+                Entitäten mit allen Beziehungen) ihre Speicher- oder Zeitgrenze
+                überschreiten können. EntEdit sagt das dann und bietet
+                <strong>GraphDB-Export öffnen</strong> an, das die Seite
+                <em>Explore → Graphs overview</em> der GraphDB Workbench öffnet.
+                Deren Schaltfläche <strong>Export repository</strong>
+                exportiert das ganze Repository; wählen Sie Turtle* oder TriG*
+                (das auch benannte Graphen erhält), damit die Reihenfolge der
+                Werte erhalten bleibt.
+            </p>
+
+            <h4>Reihenfolge der Werte</h4>
+            <p>
+                Beide Exporte schreiben die Werte einer Eigenschaft in der im
+                Editor festgelegten Reihenfolge. Gewöhnliches Turtle kann diese
+                Reihenfolge nicht festhalten, sodass sie verloren geht, wenn die
+                Datei anderswo geladen wird. Die standardmäßig eingeschaltete
+                Option <strong>Reihenfolge der Werte, gedruckte Titel und
+                Autorenangaben einschließen</strong> bewahrt sie: Auf jeden geordneten Wert
+                folgt dann eine Annotation wie
+                <code>{| entedit:valueOrder 0 |}</code>. GraphDB und Werkzeuge, die
+                Turtle 1.2 lesen, verstehen diese Annotationen, sodass die
+                Reihenfolge einen erneuten Import in EntEdit übersteht;
+                gewöhnliche Turtle-Werkzeuge lehnen die Datei ab. Schalten Sie
+                die Option für Dateien ab, die für andere Werkzeuge gedacht
+                sind.
+            </p>
+            <p>
+                Dieselbe Option bewahrt den Titel und die Autorenangabe, die
+                ein Text in einer bestimmten Veröffentlichung hat, sofern die
+                Daten sie enthalten: etwa bei einer Erzählung, die unter einem
+                anderen als dem üblichen Titel oder unter einem Pseudonym
+                abgedruckt wurde. Solche Angaben kommen mit importierten Daten.
+                EntEdit zeigt sie nicht an, behält sie aber, wenn Sie die
+                Veröffentlichung bearbeiten.
+            </p>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Turtle-Dateien lassen sich in jedem Texteditor öffnen oder in andere RDF-Werkzeuge und Triplestores laden. Das macht den Export nützlich für Sicherungen, zum Teilen von Daten und für die Interoperabilität mit anderen Systemen.
+            </div>
+
+            <h3 id="importing-rdf">5.6 RDF-Daten importieren</h3>
+
+            <p>
+                Die Schaltfläche <strong>Importieren</strong> (Pfeil nach oben)
+                in der Kopfzeile lädt eine RDF-Datei direkt in die Datenbank.
+                Unterstützt werden Turtle (<code>.ttl</code>), Turtle-star
+                (<code>.ttls</code>, z. B. ein Export mit Reihenfolge der
+                Werte aus einer früheren Version), N-Triples (<code>.nt</code>) und RDF/XML
+                (<code>.rdf</code>).
+            </p>
+            <p>
+                Wählen Sie eine Datei und klicken Sie auf
+                <strong>Importieren</strong>. Importierte Tripel werden der
+                Datenbank hinzugefügt — vorhandene Daten werden nicht ersetzt.
+                Im Dialog können Sie auch angeben, in welchen benannten Graphen
+                importiert werden soll; das Feld ist mit dem Graphen
+                vorausgefüllt, in dem neue Entitäten gespeichert werden (siehe
+                unten), und Sie können es ändern oder leer lassen, um in den
+                Standardgraphen zu importieren.
+            </p>
+            <h4 id="data-graph">Wo neue Daten gespeichert werden</h4>
+            <p>
+                Was Sie in EntEdit anlegen, wird in einem eigenen benannten
+                Graphen gespeichert, <code>http://entedit.org/data</code>,
+                getrennt von den Vokabularen und den Beispieldaten. So lässt
+                sich die eigene Arbeit leicht sichern, verschieben oder neu
+                laden, ohne den Rest anzufassen. Eine bereits vorhandene
+                Entität wird in den Graphen zurückgespeichert, aus dem sie
+                stammt. Die Einstellungen zeigen den verwendeten Graphen unter
+                <strong>Graph für neue Daten</strong>. Das Feld ist gesperrt,
+                weil alle, die in dieselbe Datenbank schreiben, denselben
+                Graphen verwenden sollten; um einen anderen zu wählen, drücken
+                Sie <strong>Ändern…</strong>, geben den Graphen ein und
+                bestätigen. <strong>Standard verwenden</strong> kehrt ohne
+                Nachfrage zurück. Die Wahl wird in Ihrem Browser gespeichert.
+            </p>
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Der Import ist ein bequemer Weg, eine
+                früher exportierte Turtle-Datei wieder in die Datenbank zu
+                laden oder Beispieldaten ohne die GraphDB Workbench zu laden.
+                Die Daten sollten dasselbe RDA-Vokabular verwenden wie der Rest
+                der Datenbank — siehe den <a href="setup.html">Leitfaden zur
+                Einrichtung der Datenbank</a>.
+            </div>
+
+            <!-- 6. EXAMPLE 1: THE ROAD -->
+            <h2 id="example-the-road">
+                6. Beispiel 1 — <em>The Road</em> von Cormac McCarthy
+            </h2>
+
+            <p>
+                Gehen wir die Katalogisierung von Cormac McCarthys
+                <em>The Road</em> durch — ein postapokalyptischer Roman von
+                2006, der 2009 verfilmt wurde. Das Beispiel zeigt die zentrale
+                WEMI-Kette und wie eine Bearbeitungsbeziehung zwischen zwei
+                Werken ausgedrückt wird.
+            </p>
+
+            <p>
+                So wird die Struktur der Entitäten am Ende aussehen:
+            </p>
+
+            <div class="entity-tree">
+                <span class="agent">Akteur: McCarthy, Cormac</span>
+                <span class="dim">(1933–2023)</span><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── Verfasser von ──▸ </span
+                ><span class="work">Werk: The Road</span><br />
+                <span class="dim"> │ │</span><br />
+                <span class="dim"> │ ├── hat Expression ──▸ </span
+                ><span class="expression"
+                    >Expression: The Road (englischer Text)</span
+                ><br />
+                <span class="dim"> │ │ │</span><br />
+                <span class="dim"> │ │ └── hat Manifestation ──▸ </span
+                ><span class="manifestation">Manifestation: Picador, 2009</span
+                ><br />
+                <span class="dim"> │ │   │</span><br />
+                <span class="dim"> │ │   └── hat Exemplar ──▸ </span
+                ><span class="item">Exemplar: Exemplar der Stadtbibliothek Oslo</span
+                ><br />
+                <span class="dim"> │ │</span><br />
+                <span class="dim"> │ └── verfilmt als ──▸ </span
+                ><span class="work">Werk: The Road (Film, 2009)</span><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> └── Verfasser von ──▸ </span
+                ><span class="work">Werk: No Country for Old Men</span><br />
+                <span class="dim"> ⋮</span>
+            </div>
+
+            <h3 id="road-agent">6.1 Den Akteur anlegen</h3>
+
+            <p>
+                Wir beginnen mit dem Verfasser, weil das Werk auf diesen Akteur
+                verweisen wird.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-agent">Akteur</span>
+                    McCarthy, Cormac
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>URI</td>
+                        <td><code>http://viaf.org/viaf/29558386</code></td>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>McCarthy, Cormac</td>
+                    </tr>
+                    <tr>
+                        <td>Bevorzugter Name</td>
+                        <td>McCarthy, Cormac</td>
+                    </tr>
+                    <tr>
+                        <td>Zeitraum</td>
+                        <td>1933–2023</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Wählen Sie im Entitätseditor im Bereich der Klassen
+                    <span class="entity-badge badge-agent">Akteur</span>.
+                </li>
+                <li>Klicken Sie im Editor auf <strong>⋮ → Neu</strong>.</li>
+                <li>
+                    Fügen Sie unter <em>Textangaben</em> mit
+                    <strong>Hinzufügen</strong> die RDA-Eigenschaften hinzu:
+                    <em>hat bevorzugten Namen eines Akteurs</em> und <em>hat
+                    mit Akteur in Beziehung stehenden Zeitraum</em>.
+                </li>
+                <li>
+                    Öffnen Sie auf Wunsch das Menü <strong>⋮</strong> (Weitere
+                    Aktionen) und wählen Sie den Punkt für die Bezeichnungen, um
+                    eine Bezeichnung hinzuzufügen, z. B. „McCarthy, Cormac“
+                    (damit der Akteur in Listen erkennbar ist). Ohne Angabe wird
+                    eine Bezeichnung aus der wichtigsten Eigenschaft erzeugt.
+                </li>
+                <li>
+                    Öffnen Sie auf Wunsch das Menü <strong>⋮</strong> (Weitere
+                    Aktionen) und wählen Sie den Punkt für die URI, um einen
+                    etablierten Identifikator einzugeben. Für Cormac McCarthy
+                    nehmen Sie die VIAF-URI
+                    <code>http://viaf.org/viaf/29558386</code>.
+                    Ohne Angabe wird eine URI erzeugt.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <h3 id="road-work">6.2 Das Werk anlegen</h3>
+
+            <p>
+                Das Werk steht für den Roman als abstrakte geistige Schöpfung —
+                unabhängig von einer bestimmten Ausgabe oder einem Format.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-work">Werk</span> The Road
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>URI</td>
+                        <td><code>http://viaf.org/viaf/220031159</code></td>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>The Road (McCarthy, Cormac)</td>
+                    </tr>
+                    <tr>
+                        <td>Bevorzugter Titel des Werks</td>
+                        <td>The Road</td>
+                    </tr>
+                    <tr>
+                        <td>Verfasser</td>
+                        <td>→ Akteur: McCarthy, Cormac</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Wählen Sie <span class="entity-badge badge-work">Werk</span>
+                    im Bereich der Klassen, dann <strong>⋮ → Neu</strong>.
+                </li>
+                <li>
+                    Fügen Sie die RDA-Texteigenschaft <em>hat bevorzugten Titel
+                    eines Werks</em> mit dem Wert „The Road“ hinzu.
+                </li>
+                <li>
+                    Fügen Sie im Abschnitt <strong>Verbundene Akteure</strong>
+                    die Beziehung „hat Verfasserin/Verfasser (Akteur)“ hinzu und
+                    wählen Sie den Akteur „McCarthy, Cormac“ aus der Auswahl.
+                </li>
+                <li>
+                    Fügen Sie auf Wunsch eine Bezeichnung hinzu, z. B. „The Road
+                    (McCarthy, Cormac)“. Den Verfasser in Klammern anzugeben ist
+                    eine verbreitete Konvention, um Werke mit gleichem Titel in
+                    Listen zu unterscheiden. Ohne Angabe wird eine Bezeichnung
+                    aus der wichtigsten Eigenschaft erzeugt.
+                </li>
+                <li>
+                    Öffnen Sie auf Wunsch das Menü <strong>⋮</strong> (Weitere
+                    Aktionen) und geben Sie die VIAF-URI für The Road ein:
+                    <code>http://viaf.org/viaf/220031159</code>.
+                    Ohne Angabe wird eine URI erzeugt.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <div class="info-box">
+                <strong>Bezeichnung und Titel des Werks:</strong> Die
+                Bezeichnung ist nur ein Anzeigename für Listen — sie gehört
+                nicht zur RDA-Beschreibung. Der <em>bevorzugte Titel des
+                Werks</em> ist die formale RDA-Eigenschaft, die den eigentlichen
+                Titel festhält. Deshalb erfassen wir „The Road“ als Textangabe,
+                obwohl die Bezeichnung ihn schon enthält.
+            </div>
+
+            <h3 id="road-expression">6.3 Die Expression anlegen</h3>
+
+            <p>
+                Eine Expression steht für eine bestimmte geistige Realisierung
+                des Werks. Bei einem Roman ist der englische Originaltext eine
+                Expression. Eine norwegische Übersetzung wäre eine andere
+                Expression desselben Werks.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-expression"
+                        >Expression</span
+                    >
+                    The Road — englischer Text
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>The Road (McCarthy, Cormac)</td>
+                    </tr>
+                    <tr>
+                        <td>Bevorzugter Titel der Expression</td>
+                        <td>The Road</td>
+                    </tr>
+                    <tr>
+                        <td>Sprache</td>
+                        <td>Englisch</td>
+                    </tr>
+                    <tr>
+                        <td>Inhaltstyp</td>
+                        <td>Text</td>
+                    </tr>
+                    <tr>
+                        <td>Realisiertes Werk</td>
+                        <td>→ Werk: The Road</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Wählen Sie
+                    <span class="entity-badge badge-expression">Expression</span
+                    >, dann <strong>⋮ → Neu</strong>.
+                </li>
+                <li>
+                    Fügen Sie die RDA-Eigenschaft <em>hat bevorzugten Titel einer
+                    Expression</em> hinzu.
+                </li>
+                <li>
+                    Fügen Sie unter <strong>Kontrollierte Werte</strong>
+                    <em>Sprache</em> → Englisch und <em>Inhaltstyp</em> → Text
+                    hinzu.
+                </li>
+                <li>
+                    Fügen Sie unter <strong>WEMI-Beziehungen</strong> „hat durch
+                    eine Expression realisiertes Werk“ hinzu und wählen Sie das
+                    Werk „The Road“.
+                </li>
+                <li>
+                    Fügen Sie auf Wunsch eine Bezeichnung hinzu (z. B. „The Road
+                    (McCarthy, Cormac)“). Ohne Angabe wird eine Bezeichnung aus
+                    der wichtigsten Eigenschaft erzeugt.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <div class="info-box">
+                <strong>URIs für Expressionen und Manifestationen:</strong>
+                Anders als bei Akteuren und Werken, für die es oft etablierte
+                Identifikatoren aus Normdatendiensten wie VIAF gibt, gibt es
+                für Expressionen und Manifestationen selten gute etablierte
+                Identifikatoren. In diesen Fällen empfiehlt es sich, die von
+                EntEdit erzeugten URIs zu verwenden.
+            </div>
+
+            <h3 id="road-manifestation">6.4 Die Manifestation anlegen</h3>
+
+            <p>
+                Eine Manifestation ist eine bestimmte veröffentlichte Ausgabe.
+                Hier erfassen wir die aus der herkömmlichen Katalogisierung
+                vertrauten physischen Angaben: Verlag, Datum, Umfang, ISBN.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-manifestation"
+                        >Manifestation</span
+                    >
+                    The Road — Picador, 2009
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>The road / Cormac McCarthy. — Picador, 2009</td>
+                    </tr>
+                    <tr>
+                        <td>Haupttitel</td>
+                        <td>The road</td>
+                    </tr>
+                    <tr>
+                        <td>Verantwortlichkeitsangabe</td>
+                        <td>Cormac McCarthy</td>
+                    </tr>
+                    <tr>
+                        <td>Erscheinungsort</td>
+                        <td>London</td>
+                    </tr>
+                    <tr>
+                        <td>Verlagsname</td>
+                        <td>Picador</td>
+                    </tr>
+                    <tr>
+                        <td>Erscheinungsdatum</td>
+                        <td>2009</td>
+                    </tr>
+                    <tr>
+                        <td>Umfang</td>
+                        <td>307 p., 20 cm.</td>
+                    </tr>
+                    <tr>
+                        <td>Identifikator</td>
+                        <td>ISBN 978-0-330-46846-6 (pbk.)</td>
+                    </tr>
+                    <tr>
+                        <td>Anmerkung</td>
+                        <td>Film tie-in.</td>
+                    </tr>
+                    <tr>
+                        <td>Anmerkung</td>
+                        <td>Originally published: 2006.</td>
+                    </tr>
+                    <tr>
+                        <td>Medientyp</td>
+                        <td>ohne Hilfsmittel zu benutzen</td>
+                    </tr>
+                    <tr>
+                        <td>Datenträgertyp</td>
+                        <td>Band</td>
+                    </tr>
+                    <tr>
+                        <td>Verkörperte Expression</td>
+                        <td>→ Expression: The Road (englischer Text)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Wählen Sie
+                    <span class="entity-badge badge-manifestation"
+                        >Manifestation</span
+                    >, dann <strong>⋮ → Neu</strong>.
+                </li>
+                <li>
+                    Fügen Sie die RDA-Textangaben hinzu: Haupttitel,
+                    Verantwortlichkeitsangabe, Angaben zur Veröffentlichung,
+                    Umfang, Identifikatoren und Anmerkungen. Die Angaben werden
+                    wie in der Vorlage übernommen, daher bleiben „p.“ und
+                    „pbk.“ englisch.
+                </li>
+                <li>
+                    Legen Sie unter <strong>Kontrollierte Werte</strong>
+                    Medientyp und Datenträgertyp fest.
+                </li>
+                <li>
+                    Fügen Sie unter <strong>WEMI-Beziehungen</strong> „hat in
+                    der Manifestation verkörperte Expression“ hinzu und wählen
+                    Sie die angelegte Expression.
+                </li>
+                <li>
+                    Fügen Sie auf Wunsch eine Bezeichnung hinzu. Eine
+                    verbreitete Konvention für Bezeichnungen von
+                    Manifestationen ist: <em>Titel / Verantwortlichkeit. —
+                    Verlag, Datum</em>. Ohne Angabe wird eine Bezeichnung aus
+                    der wichtigsten Eigenschaft erzeugt.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Eine Manifestation kann mehrere
+                Anmerkungen und mehrere Identifikatoren haben. Verwenden Sie
+                <strong>Hinzufügen</strong> mehrmals, um für dieselbe
+                Eigenschaft mehr als einen Wert anzugeben.
+            </div>
+
+            <h3 id="road-item">6.5 Ein Exemplar anlegen</h3>
+
+            <p>
+                Ein Exemplar steht für ein bestimmtes Stück einer Manifestation — ein bestimmtes Buch in einem bestimmten Regal. Exemplare sind nützlich, wenn einzelne Stücke nachverfolgt werden sollen, etwa im Bestand einer Bibliothek.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-item">Exemplar</span>
+                    Exemplar der Stadtbibliothek Oslo
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>Identifikator</td>
+                        <td>03010712345</td>
+                    </tr>
+                    <tr>
+                        <td>Anmerkung</td>
+                        <td>Exemplar in gutem Zustand.</td>
+                    </tr>
+                    <tr>
+                        <td>Vorliegende Manifestation</td>
+                        <td>→ Manifestation: The road / Cormac McCarthy. — Picador, 2009</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Wählen Sie <span class="entity-badge badge-item">Exemplar</span> im Bereich der Klassen, dann <strong>⋮ → Neu</strong>.
+                </li>
+                <li>
+                    Fügen Sie unter <em>Textangaben</em> den <em>Identifikator</em> hinzu (z. B. einen Barcode oder eine Zugangsnummer) und auf Wunsch eine <em>Anmerkung</em>.
+                </li>
+                <li>
+                    Fügen Sie unter <strong>WEMI-Beziehungen</strong> „hat im Exemplar vorliegende Manifestation“ hinzu und wählen Sie die Manifestation „The road / Cormac McCarthy. — Picador, 2009“.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <div class="info-box">
+                <strong>Wann Exemplare sinnvoll sind:</strong> Nicht jede Katalogisierung braucht Exemplar-Entitäten. Exemplare sind vor allem nützlich, wenn einzelne Stücke für Ausleihe, Inventar oder Provenienz nachverfolgt werden. Für viele Zwecke genügt die Ebene der Manifestation.
+            </div>
+
+            <h3 id="road-film">6.6 Die Verfilmung hinzufügen</h3>
+
+            <p>
+                <em>The Road</em> wurde 2009 unter der Regie von John Hillcoat
+                verfilmt. Im WEMI-Modell ist das ein <em>neues Werk</em> — eine
+                eigene geistige Schöpfung, die über eine
+                Bearbeitungsbeziehung mit dem ursprünglichen Roman verbunden
+                ist.
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-work">Werk</span> The Road
+                    (Film, 2009)
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>Road (Motion picture : 2009)</td>
+                    </tr>
+                    <tr>
+                        <td>Bevorzugter Titel des Werks</td>
+                        <td>The Road</td>
+                    </tr>
+                    <tr>
+                        <td>Ist Filmbearbeitung von</td>
+                        <td>→ Werk: The Road (McCarthy, Cormac)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <ol class="steps">
+                <li>
+                    Legen Sie ein neues
+                    <span class="entity-badge badge-work">Werk</span> für den
+                    Film an.
+                </li>
+                <li>
+                    Fügen Sie unter <strong>Verbundene Werke</strong> die
+                    Beziehung „ist Filmbearbeitung von (Werk)“ hinzu und wählen
+                    Sie das Werk des Romans.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <p>
+                So entsteht eine ausdrückliche Verknüpfung, die zeigt, dass der
+                Film auf dem Roman beruht, während beide als getrennte Werke
+                mit eigenen Expressionen und Manifestationen bestehen bleiben
+                (eine DVD-Ausgabe wäre zum Beispiel eine Manifestation der
+                Expression des Films).
+            </p>
+
+            <div class="info-box">
+                <strong>Bearbeitung oder Expression?</strong> Eine Übersetzung
+                ist eine neue <em>Expression</em> desselben Werks — der geistige
+                Inhalt ist im Wesentlichen derselbe, nur in einer anderen
+                Sprache. Eine Verfilmung ist ein neues <em>Werk</em> — eine
+                andere geistige Schöpfung, angeregt durch das Original. Diese
+                Unterscheidung ist grundlegend für das WEMI-Modell.
+            </div>
+
+            <!-- 7. EXAMPLE 2: SULT -->
+            <h2 id="example-sult">
+                7. Beispiel 2 — <em>Sult</em> von Knut Hamsun
+            </h2>
+
+            <p>
+                Knut Hamsuns <em>Sult</em> (1890, deutsch <em>Hunger</em>) ist
+                ein sehr gutes Beispiel, um zu verstehen, wie Übersetzungen und
+                mehrere Ausgaben modelliert werden. Der Roman wurde von
+                mehreren Übersetzern unter dem Titel <em>Hunger</em> ins
+                Englische übertragen und ist in zahlreichen Ausgaben auf
+                Norwegisch und Englisch erschienen.
+            </p>
+
+            <div class="entity-tree">
+                <span class="agent">Akteur: Hamsun, Knut</span>
+                <span class="dim">(1859–1952)</span><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> └── Verfasser von ──▸ </span
+                ><span class="work">Werk: Sult</span><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── hat Expression ──▸ </span
+                ><span class="expression"
+                    >Expression: Sult (norwegischer Text)</span
+                ><br />
+                <span class="dim"> │ ├── </span
+                ><span class="manifestation"
+                    >Manifestation: Gyldendal, 2001</span
+                ><br />
+                <span class="dim"> │ ├── </span
+                ><span class="manifestation"
+                    >Manifestation: Gyldendal, 2009</span
+                ><br />
+                <span class="dim"> │ └── </span
+                ><span class="manifestation"
+                    >Manifestation: ⋮ (weitere Ausgaben)</span
+                ><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── hat Expression ──▸ </span
+                ><span class="expression"
+                    >Expression: Hunger (Englisch, übers. Lyngstad)</span
+                ><br />
+                <span class="dim"> │ ├── </span
+                ><span class="manifestation">Manifestation: Penguin, 1998</span
+                ><br />
+                <span class="dim"> │ └── </span
+                ><span class="manifestation"
+                    >Manifestation: Canongate, 2006</span
+                ><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> └── hat Expression ──▸ </span
+                ><span class="expression"
+                    >Expression: Hunger (Englisch, übers. Bly)</span
+                ><br />
+                <span class="dim"> └── </span
+                ><span class="manifestation"
+                    >Manifestation: Farrar, Straus &amp; Giroux, 1967</span
+                >
+            </div>
+
+            <h3 id="sult-translation">
+                7.1 Übersetzungen als eigene Expressionen
+            </h3>
+
+            <p>
+                Jede Übersetzung von <em>Sult</em> ist eine eigene Expression,
+                weil die Übersetzerin oder der Übersetzer eine neue geistige
+                Realisierung des Werks schafft. Selbst zwei englische
+                Übersetzungen sind verschiedene Expressionen, wenn sie von
+                verschiedenen Personen stammen:
+            </p>
+
+            <div class="example-card">
+                <h4>Ein Werk, mehrere Expressionen</h4>
+                <table>
+                    <tr>
+                        <th>Entität</th>
+                        <th>Beschreibung</th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="entity-badge badge-work">Werk</span>
+                        </td>
+                        <td><em>Sult</em> — der abstrakte Roman von Hamsun</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="entity-badge badge-expression"
+                                >Expression 1</span
+                            >
+                        </td>
+                        <td>
+                            Der norwegische Originaltext (Sprache: Norwegisch)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="entity-badge badge-expression"
+                                >Expression 2</span
+                            >
+                        </td>
+                        <td>
+                            Englische Übersetzung von Sverre Lyngstad (Sprache:
+                            Englisch, Übersetzer: Lyngstad)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="entity-badge badge-expression"
+                                >Expression 3</span
+                            >
+                        </td>
+                        <td>
+                            Englische Übersetzung von Robert Bly (Sprache:
+                            Englisch, Übersetzer: Bly)
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <p>So legen Sie eine übersetzte Expression an:</p>
+            <ol class="steps">
+                <li>
+                    Legen Sie eine neue
+                    <span class="entity-badge badge-expression">Expression</span
+                    > an.
+                </li>
+                <li>Setzen Sie die Sprache auf die Zielsprache (z. B. Englisch).</li>
+                <li>
+                    Setzen Sie den bevorzugten Titel der Expression auf den
+                    übersetzten Titel (z. B. „Hunger“).
+                </li>
+                <li>Verknüpfen Sie sie über „hat durch eine Expression realisiertes Werk“ mit dem Werk Sult.</li>
+                <li>
+                    Fügen Sie unter <strong>Verbundene Akteure</strong> den
+                    Übersetzer mit der Beziehung „hat Übersetzerin/Übersetzer
+                    (Akteur)“ hinzu.
+                </li>
+                <li>Klicken Sie auf <strong>Speichern</strong>.</li>
+            </ol>
+
+            <div class="info-box">
+                <strong>Wichtige Erkenntnis:</strong> Der <em>Verfasser</em>
+                (Hamsun) wird auf der Ebene des Werks verknüpft — er hat den
+                geistigen Inhalt geschaffen. Die <em>Übersetzerin</em> oder der
+                <em>Übersetzer</em> wird auf der Ebene der Expression verknüpft
+                — sie haben diese bestimmte Realisierung geschaffen. Dank dieser
+                Trennung erfassen wir Hamsuns Verfasserschaft nur einmal und
+                nicht bei jeder Ausgabe.
+            </div>
+
+            <h3 id="sult-editions">7.2 Mehrere Ausgaben als Manifestationen</h3>
+
+            <p>
+                Verschiedene veröffentlichte Ausgaben desselben Texts sind
+                getrennte Manifestationen derselben Expression. Der norwegische
+                Text von <em>Sult</em> ist zum Beispiel seit 1890 in Dutzenden
+                Ausgaben erschienen, jede mit anderem Verlag, Datum, Format oder
+                ISBN — aber alle haben dieselbe Expression.
+            </p>
+
+            <div class="example-card">
+                <h4>Eine Expression, mehrere Manifestationen</h4>
+                <table>
+                    <tr>
+                        <th>Manifestation</th>
+                        <th>Verlag</th>
+                        <th>Datum</th>
+                        <th>Format</th>
+                    </tr>
+                    <tr>
+                        <td>Sult (gebunden)</td>
+                        <td>Gyldendal</td>
+                        <td>2001</td>
+                        <td>277 S., Band</td>
+                    </tr>
+                    <tr>
+                        <td>Sult (Hörbuch)</td>
+                        <td>Lydbokforlaget</td>
+                        <td>2009</td>
+                        <td>Audiodisk</td>
+                    </tr>
+                    <tr>
+                        <td>Sult (E-Book)</td>
+                        <td>Gyldendal</td>
+                        <td>2015</td>
+                        <td>Online-Ressource</td>
+                    </tr>
+                </table>
+                <p
+                    style="
+                        margin-top: 0.75rem;
+                        margin-bottom: 0;
+                        color: var(--text-secondary);
+                        font-size: 0.9rem;
+                    "
+                >
+                    Alle haben dieselbe Expression (Hamsuns norwegischer Text),
+                    unterscheiden sich aber darin, wie dieser Text verkörpert
+                    ist.
+                </p>
+            </div>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Eine Hörbuchlesung gilt oft als neue
+                Expression (weil die Sprecherin oder der Sprecher eine
+                schöpferische Darbietung beiträgt) und nicht nur als neue
+                Manifestation. Urteilen Sie selbst: Wurde der geistige Inhalt
+                deutlich verändert, kann eine eigene Expression angebracht
+                sein.
+            </div>
+
+            <!-- 8. EXAMPLE 3: AGATHA CHRISTIE OMNIBUS -->
+            <h2 id="example-omnibus">
+                8. Beispiel 3 — <em>Agatha Christie 1960s Omnibus</em>
+            </h2>
+
+            <p>
+                Die bisherigen Beispiele zeigten eine Expression je
+                Manifestation. Das WEMI-Modell erlaubt aber auch das
+                Umgekehrte: eine einzige Manifestation, die <em>mehrere</em>
+                Expressionen verkörpert. Das ist bei Anthologien,
+                Sammelbänden und Werkausgaben üblich.
+            </p>
+
+            <p>
+                Der <em>Agatha Christie 1960s Omnibus</em> (HarperCollins, 2006)
+                vereint vier Romane Christies aus den späten 1960er- und frühen
+                1970er-Jahren in einem Band. Jeder Roman ist ein eigenes Werk
+                mit eigener Expression, und die Manifestation des Sammelbands
+                ist mit allen vier Expressionen verknüpft.
+            </p>
+
+            <h3 id="omnibus-structure">
+                8.1 Eine Manifestation, mehrere Expressionen
+            </h3>
+
+            <p>So sieht die Struktur der Entitäten für den Sammelband aus:</p>
+
+            <div class="entity-tree">
+                <span class="agent">Akteur: Christie, Agatha</span>
+                <span class="dim">(1890–1976)</span><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── Verfasserin von ──▸ </span
+                ><span class="work">Werk: Endless Night</span><br />
+                <span class="dim"> │ └── hat Expression ──▸ </span
+                ><span class="expression">Expression: Endless Night (englischer Text)</span
+                ><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── Verfasserin von ──▸ </span
+                ><span class="work">Werk: By the Pricking of My Thumbs</span><br />
+                <span class="dim"> │ └── hat Expression ──▸ </span
+                ><span class="expression">Expression: By the Pricking… (englischer Text)</span
+                ><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> ├── Verfasserin von ──▸ </span
+                ><span class="work">Werk: Passenger to Frankfurt</span><br />
+                <span class="dim"> │ └── hat Expression ──▸ </span
+                ><span class="expression">Expression: Passenger to Frankfurt (engl. Text)</span
+                ><br />
+                <span class="dim"> │</span><br />
+                <span class="dim"> └── Verfasserin von ──▸ </span
+                ><span class="work">Werk: Postern of Fate</span><br />
+                <span class="dim">   └── hat Expression ──▸ </span
+                ><span class="expression">Expression: Postern of Fate (englischer Text)</span
+                ><br /><br />
+                <span class="dim">   Alle vier Expressionen ──▸ hat Manifestation ──▸ </span
+                ><span class="manifestation">Manifestation: Agatha Christie 1960s Omnibus</span>
+            </div>
+
+            <div class="info-box">
+                <strong>Wichtige Erkenntnis:</strong> In den bisherigen
+                Beispielen war jede Manifestation mit einer einzigen Expression
+                verknüpft. Hier ist eine Manifestation mit <em>vier</em>
+                Expressionen verknüpft — einer für jeden Roman im Sammelband.
+                Die Beziehung „hat in der Manifestation verkörperte Expression“
+                kann bei derselben Manifestation mehrmals verwendet werden. Das
+                ist die n:m-Natur der Beziehung zwischen Expression und
+                Manifestation im WEMI-Modell.
+            </div>
+
+            <h3 id="omnibus-steps">
+                8.2 Den Sammelband Schritt für Schritt anlegen
+            </h3>
+
+            <p>
+                Für dieses Beispiel nehmen wir an, dass der Akteur für Agatha
+                Christie schon angelegt ist. Falls nicht, legen Sie ihn zuerst
+                an (wie in <a href="#road-agent">Beispiel 1</a>).
+            </p>
+
+            <h4>Schritt 1 — Die vier Werke anlegen</h4>
+            <p>
+                Jeder Roman ist ein eigenes Werk. Legen Sie vier
+                <span class="entity-badge badge-work">Werk</span>-Entitäten an:
+            </p>
+
+            <div class="example-card">
+                <h4>Vier Werke von Agatha Christie</h4>
+                <table>
+                    <tr>
+                        <th>Bezeichnung des Werks</th>
+                        <th>Bevorzugter Titel des Werks</th>
+                    </tr>
+                    <tr>
+                        <td>Endless Night (Christie, Agatha)</td>
+                        <td>Endless Night</td>
+                    </tr>
+                    <tr>
+                        <td>By the Pricking of My Thumbs (Christie, Agatha)</td>
+                        <td>By the Pricking of My Thumbs</td>
+                    </tr>
+                    <tr>
+                        <td>Passenger to Frankfurt (Christie, Agatha)</td>
+                        <td>Passenger to Frankfurt</td>
+                    </tr>
+                    <tr>
+                        <td>Postern of Fate (Christie, Agatha)</td>
+                        <td>Postern of Fate</td>
+                    </tr>
+                </table>
+            </div>
+
+            <p>
+                Verknüpfen Sie jedes Werk über <strong>Verbundene
+                Akteure</strong> → „hat Verfasserin/Verfasser (Akteur)“ mit dem
+                Akteur „Christie, Agatha“.
+            </p>
+
+            <h4>Schritt 2 — Die vier Expressionen anlegen</h4>
+            <p>
+                Jedes Werk hat eine Expression für den englischen Originaltext.
+                Legen Sie vier
+                <span class="entity-badge badge-expression">Expression</span>-Entitäten
+                an, jede mit:
+            </p>
+            <ul>
+                <li>Einer Bezeichnung, z. B. „Endless Night (englischer Text)“</li>
+                <li>Dem bevorzugten Titel der Expression, gleich dem Titel des Romans</li>
+                <li>Sprache: Englisch</li>
+                <li>Inhaltstyp: Text</li>
+                <li>
+                    Einer WEMI-Verknüpfung „hat durch eine Expression
+                    realisiertes Werk“ zum zugehörigen Werk
+                </li>
+            </ul>
+
+            <h4>Schritt 3 — Die Manifestation des Sammelbands anlegen</h4>
+            <p>
+                Legen Sie nun die
+                <span class="entity-badge badge-manifestation"
+                    >Manifestation</span
+                >
+                für die Sammelausgabe selbst an:
+            </p>
+
+            <div class="example-card">
+                <h4>
+                    <span class="entity-badge badge-manifestation"
+                        >Manifestation</span
+                    >
+                    Agatha Christie 1960s Omnibus
+                </h4>
+                <table>
+                    <tr>
+                        <th>Eigenschaft</th>
+                        <th>Wert</th>
+                    </tr>
+                    <tr>
+                        <td>Bezeichnung</td>
+                        <td>Agatha Christie 1960s omnibus. — HarperCollins, 2006</td>
+                    </tr>
+                    <tr>
+                        <td>Haupttitel</td>
+                        <td>Agatha Christie 1960s omnibus</td>
+                    </tr>
+                    <tr>
+                        <td>Verantwortlichkeitsangabe</td>
+                        <td>Agatha Christie</td>
+                    </tr>
+                    <tr>
+                        <td>Verlagsname</td>
+                        <td>HarperCollins</td>
+                    </tr>
+                    <tr>
+                        <td>Erscheinungsdatum</td>
+                        <td>2006</td>
+                    </tr>
+                    <tr>
+                        <td>Umfang</td>
+                        <td>784 pages, 12.9 x 4.9 x 19.8 cm</td>
+                    </tr>
+                    <tr>
+                        <td>Medientyp</td>
+                        <td>ohne Hilfsmittel zu benutzen</td>
+                    </tr>
+                    <tr>
+                        <td>Datenträgertyp</td>
+                        <td>Band</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h4>Schritt 4 — Alle vier Expressionen verknüpfen</h4>
+            <p>
+                Das ist der entscheidende Schritt, der den Sammelband von einer
+                gewöhnlichen Manifestation eines einzelnen Werks unterscheidet.
+                Fügen Sie unter <strong>WEMI-Beziehungen</strong> „hat in der
+                Manifestation verkörperte Expression“ <em>viermal</em> hinzu —
+                einmal für jede Expression:
+            </p>
+            <ol class="steps">
+                <li>„hat in der Manifestation verkörperte Expression“ → Endless Night (englischer Text)</li>
+                <li>„hat in der Manifestation verkörperte Expression“ → By the Pricking of My Thumbs (englischer Text)</li>
+                <li>„hat in der Manifestation verkörperte Expression“ → Passenger to Frankfurt (englischer Text)</li>
+                <li>„hat in der Manifestation verkörperte Expression“ → Postern of Fate (englischer Text)</li>
+            </ol>
+            <p>Klicken Sie auf <strong>Speichern</strong>, um die Manifestation zu sichern.</p>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Die Reihenfolge der Verknüpfungen „hat
+                in der Manifestation verkörperte Expression“ gibt die
+                Reihenfolge der Romane im Sammelband wieder. Sie können sie im
+                Bearbeitungsmodus durch Ziehen oder mit den Pfeilen nach oben
+                und unten umordnen.
+            </div>
+
+            <div class="info-box">
+                <strong>Hinweis zu gemeinsamen Expressionen:</strong> Wäre
+                einer dieser Romane schon als Einzelausgabe katalogisiert (z. B.
+                ein eigenes Taschenbuch von <em>Endless Night</em>), würden Sie
+                <em>dieselbe</em> Expression wiederverwenden. Sowohl die
+                Manifestation der Einzelausgabe als auch die des Sammelbands
+                wären mit ihr verknüpft. Das ist die Stärke des WEMI-Modells —
+                eine Expression kann in vielen Manifestationen verkörpert sein,
+                und eine Manifestation kann viele Expressionen verkörpern.
+            </div>
+
+            <!-- 9. PRACTICE EXERCISES -->
+            <h2 id="exercises">9. Übungen</h2>
+
+            <p>
+                Mit diesen Übungen können Sie das Gelernte anwenden. Beginnen
+                Sie mit den einfacheren Aufgaben und arbeiten Sie sich nach
+                oben.
+            </p>
+
+            <h3>Übung A — Ein einfaches Buch</h3>
+            <p>
+                Katalogisieren Sie ein Buch, das auf Ihrem Schreibtisch liegt
+                oder das Sie in einem Bibliothekskatalog finden. Legen Sie an:
+            </p>
+            <ol>
+                <li>
+                    Einen <span class="entity-badge badge-agent">Akteur</span>
+                    für den Verfasser.
+                </li>
+                <li>
+                    Ein <span class="entity-badge badge-work">Werk</span> mit
+                    dem Titel und einer Verknüpfung zum Verfasser.
+                </li>
+                <li>
+                    Eine
+                    <span class="entity-badge badge-expression"
+                        >Expression</span
+                    >
+                    mit Sprache und Inhaltstyp, verknüpft mit dem Werk.
+                </li>
+                <li>
+                    Eine
+                    <span class="entity-badge badge-manifestation"
+                        >Manifestation</span
+                    >
+                    mit den Angaben zur Veröffentlichung, verknüpft mit der
+                    Expression.
+                </li>
+                <li>
+                    (Optional) Ein
+                    <span class="entity-badge badge-item">Exemplar</span>
+                    für ein bestimmtes Stück — fügen Sie einen Identifikator hinzu und verknüpfen Sie es mit der Manifestation.
+                </li>
+            </ol>
+
+            <h3>Übung B — Ein übersetzter Roman</h3>
+            <p>
+                Wählen Sie einen Roman, der übersetzt wurde. Katalogisieren Sie
+                ihn nach dem Muster von <em>Sult</em>:
+            </p>
+            <ol>
+                <li>Legen Sie das Werk und den Akteur für den ursprünglichen Verfasser an.</li>
+                <li>
+                    Legen Sie zwei Expressionen an — die Originalsprache und
+                    eine Übersetzung.
+                </li>
+                <li>
+                    Legen Sie einen Akteur für die Übersetzerin oder den
+                    Übersetzer an und verknüpfen Sie ihn mit der übersetzten
+                    Expression.
+                </li>
+                <li>Legen Sie für jede Expression mindestens eine Manifestation an.</li>
+            </ol>
+
+            <h3>Übung C — Eine Verfilmung</h3>
+            <p>
+                Wählen Sie einen Roman, der verfilmt wurde. Nach dem Muster von
+                <em>The Road</em>:
+            </p>
+            <ol>
+                <li>
+                    Katalogisieren Sie den Roman als Werk → Expression →
+                    Manifestation.
+                </li>
+                <li>Legen Sie ein zweites Werk für die Verfilmung an.</li>
+                <li>
+                    Verknüpfen Sie das Werk des Films mit dem Werk des Romans
+                    über „ist Filmbearbeitung von (Werk)“.
+                </li>
+                <li>
+                    Legen Sie eine Expression und eine Manifestation für den
+                    Film an (z. B. eine DVD oder eine Streaming-Veröffentlichung).
+                </li>
+            </ol>
+
+            <h3>Übung D — Gesammelte Werke</h3>
+            <p>
+                Für Fortgeschrittene: Katalogisieren Sie einen Band mit
+                gesammelten Werken (z. B. „Sämtliche Erzählungen von …“).
+                Überlegen Sie:
+            </p>
+            <ul>
+                <li>
+                    Ist das ein neues Werk oder eine Expression eines
+                    vorhandenen Werks?
+                </li>
+                <li>
+                    Wie stellen Sie die einzelnen Erzählungen und ihre
+                    Beziehung zur Sammlung dar?
+                </li>
+                <li>Welche Rolle spielt die Herausgeberin oder der Herausgeber?</li>
+            </ul>
+
+            <!-- 10. KEY CONCEPTS -->
+            <h2 id="key-concepts">10. Die wichtigsten Begriffe</h2>
+
+            <h3>Übersicht der WEMI-Beziehungen</h3>
+            <table>
+                <tr>
+                    <th>Von</th>
+                    <th>Beziehung</th>
+                    <th>Zu</th>
+                </tr>
+                <tr>
+                    <td><span class="entity-badge badge-work">Werk</span></td>
+                    <td>hat Expression eines Werks</td>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>hat durch eine Expression realisiertes Werk</td>
+                    <td><span class="entity-badge badge-work">Werk</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>hat Manifestation einer Expression</td>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                    <td>hat in der Manifestation verkörperte Expression</td>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                    <td>hat Exemplar einer Manifestation</td>
+                    <td>
+                        <span class="entity-badge badge-item">Exemplar</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-item">Exemplar</span>
+                    </td>
+                    <td>hat im Exemplar vorliegende Manifestation</td>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                </tr>
+            </table>
+
+            <h3>Häufige Beziehungen zu Akteuren</h3>
+            <table>
+                <tr>
+                    <th>Ebene</th>
+                    <th>Beziehung</th>
+                    <th>Beispiel</th>
+                </tr>
+                <tr>
+                    <td><span class="entity-badge badge-work">Werk</span></td>
+                    <td>hat Verfasserin/Verfasser (Akteur)</td>
+                    <td>Die Romanautorin, der Komponist, die Dramatikerin</td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>hat Übersetzerin/Übersetzer (Akteur)</td>
+                    <td>Die Person, die den Text übersetzt hat</td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>hat Ausführende/Ausführenden (Akteur)</td>
+                    <td>Eine Musikerin, die ein musikalisches Werk aufführt</td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>hat Geschichtenerzählerin/Geschichtenerzähler (Akteur)</td>
+                    <td>Der Sprecher eines Hörbuchs</td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                    <td>hat Verlag (Akteur)</td>
+                    <td>Gyldendal, Picador, Penguin</td>
+                </tr>
+            </table>
+
+            <h3>Neues Werk oder neue Expression?</h3>
+            <table>
+                <tr>
+                    <th>Fall</th>
+                    <th>Entitätstyp</th>
+                    <th>Begründung</th>
+                </tr>
+                <tr>
+                    <td>Verfilmung</td>
+                    <td>
+                        Neues <span class="entity-badge badge-work">Werk</span>
+                    </td>
+                    <td>Wesentlich andere schöpferische Leistung</td>
+                </tr>
+                <tr>
+                    <td>Bühnenfassung</td>
+                    <td>
+                        Neues <span class="entity-badge badge-work">Werk</span>
+                    </td>
+                    <td>Neue künstlerische Deutung in einem anderen Medium</td>
+                </tr>
+                <tr>
+                    <td>Kritik oder Studie zu einem Werk</td>
+                    <td>
+                        Neues <span class="entity-badge badge-work">Werk</span>
+                    </td>
+                    <td>Eigene geistige Schöpfung über ein anderes Werk</td>
+                </tr>
+                <tr>
+                    <td>Übersetzung</td>
+                    <td>
+                        Neue
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>Gleicher geistiger Inhalt, andere Sprache</td>
+                </tr>
+                <tr>
+                    <td>Kürzung</td>
+                    <td>
+                        Neue
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>Gleiches Werk, veränderter Text</td>
+                </tr>
+                <tr>
+                    <td>Hörbuchlesung</td>
+                    <td>
+                        Neue
+                        <span class="entity-badge badge-expression"
+                            >Expression</span
+                        >
+                    </td>
+                    <td>Die Darbietung fügt schöpferischen Inhalt hinzu</td>
+                </tr>
+                <tr>
+                    <td>Neue Ausgabe, gleicher Text</td>
+                    <td>
+                        Neue
+                        <span class="entity-badge badge-manifestation"
+                            >Manifestation</span
+                        >
+                    </td>
+                    <td>Gleiche Expression, andere Veröffentlichung</td>
+                </tr>
+            </table>
+
+            <div class="info-box">
+                <strong>Denken Sie daran:</strong> Das WEMI-Modell ist eine
+                Denkweise über bibliografische Ressourcen. In der Praxis gibt
+                es Grenzfälle. Wichtig ist, einheitlich vorzugehen und genau zu
+                überlegen, welchen Aspekt der Ressource Sie auf jeder Ebene
+                beschreiben.
+            </div>
+
+            <!-- 11. DATABASES -->
+            <h2 id="databases">11. Datenbanken anlegen und einrichten</h2>
+
+            <p>
+                Alles, was Sie in EntEdit katalogisieren, wird in einem
+                GraphDB-<em>Repository</em> gespeichert — bei der
+                Standardinstallation im Repository <code>EntEdit</code>. Eine
+                GraphDB kann mehrere Repositorys enthalten, und EntEdit lässt
+                sich zwischen ihnen umschalten: Sie können zum Beispiel eine der
+                Beispielsammlungen zu Hamsun, Grass oder Golding in einem
+                eigenen Repository erkunden, während Ihre eigene Arbeit in
+                <code>EntEdit</code> unberührt bleibt.
+            </p>
+
+            <p>
+                Der <a href="setup.html">Leitfaden zur Einrichtung der
+                Datenbank</a> erklärt, von den Grundlagen bis zum
+                Fortgeschrittenen:
+            </p>
+
+            <ul>
+                <li><a href="setup.html#installing">EntEdit installieren und ausführen</a> — die Docker-Installation starten, beenden und aktualisieren</li>
+                <li><a href="setup.html#own-data">Eigene Daten verwenden</a> — RDF-Dateien importieren</li>
+                <li><a href="setup.html#vocabulary">Vokabular und Ontologie</a> — was EntEdit in jedem Repository braucht</li>
+                <li><a href="setup.html#additional-repositories">Weitere Repositorys</a> — ein Repository anlegen, eine Beispielsammlung laden, EntEdit darauf umschalten und Benutzer und Sicherheit einschalten</li>
+                <li><a href="setup.html#hosting">GraphDB selbst betreiben</a> — EntEdit mit einer GraphDB auf dem eigenen Server verwenden</li>
+                <li><a href="setup.html#troubleshooting">Fehlerbehebung</a> — belegte Ports, Verbindungsprobleme, leere Menüs oder Suchergebnisse</li>
+            </ul>
+
+            <div class="info-box tip">
+                <strong>Tipp:</strong> Die Schaltfläche oben in EntEdit zeigt
+                den Namen des verwendeten Repositorys. Klicken Sie darauf, um
+                den SPARQL-Endpunkt und damit das Repository zu ändern, mit dem
+                EntEdit arbeitet.
+            </div>
+        </div>
+    </body>
+</html>

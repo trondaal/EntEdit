@@ -1,5 +1,5 @@
 import type { SparqlEndpointConfig } from "../types/sparql";
-import { SUPPORTED_LANGUAGES } from "./sparqlFragments";
+import { isSupportedLanguage } from "./sparqlFragments";
 import {
   DEFAULT_PREFERENCES,
   type CatalogingPreferences,
@@ -15,9 +15,7 @@ const DEFAULT_LANGUAGE = "en";
 
 /** Validate that a language value is one of the supported languages */
 const validateLanguage = (language: string | null): string =>
-  language && (SUPPORTED_LANGUAGES as readonly string[]).includes(language)
-    ? language
-    : DEFAULT_LANGUAGE;
+  isSupportedLanguage(language) ? language : DEFAULT_LANGUAGE;
 
 export interface AppConfiguration {
   endpoint: SparqlEndpointConfig;

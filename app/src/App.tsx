@@ -13,6 +13,7 @@ import { ResultDisplayContext } from "./hooks/useResultDisplay";
 import { toResultColors } from "./utils/resultColors";
 import { diffEndpoint, diffPreferences } from "./utils/interactionLog";
 import AppHeader from "./components/AppHeader";
+import { isSupportedLanguage } from "./utils/sparqlFragments";
 import RelationshipVisibilityDialog from "./components/RelationshipVisibilityDialog";
 const EntityBrowser = lazy(() => import("./components/EntityBrowser"));
 const SearchInterface = lazy(() => import("./components/SearchInterface"));
@@ -288,7 +289,7 @@ function AppInner() {
   }, [urlParams]);
   const langParam = useMemo(() => {
     const value = urlParams.get("lang");
-    return value === "en" || value === "no" ? value : null;
+    return isSupportedLanguage(value) ? value : null;
   }, [urlParams]);
 
   // Sync i18next language with app language selection

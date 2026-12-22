@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>EntEdit — Einrichtung der Datenbank</title>
+<style>
+  :root {
+    --primary: #8B5C2A;
+    --primary-light: #F5EDE4;
+    --accent: #C2713A;
+    --bg: #FAF8F5;
+    --surface: #ffffff;
+    --text: #2D1E0F;
+    --text-secondary: #6B5B4D;
+    --border: #E8E0D8;
+    --code-bg: #F5F0EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  .page-header {
+    background: linear-gradient(135deg, #3D2E1F 0%, #5C3D2E 100%);
+    color: white;
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .page-header h1 { font-size: 2rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .page-header p { font-size: 1.05rem; opacity: 0.9; }
+  .back-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .back-link:hover { color: white; text-decoration: underline; }
+
+  .container {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--primary-light);
+  }
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  p { margin-bottom: 1rem; }
+  ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .info-box {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .info-box.tip {
+    background: #FFF3E0;
+    border-left-color: var(--accent);
+  }
+  .info-box.warning {
+    background: #FDECEA;
+    border-left-color: #C0392B;
+  }
+  .info-box strong:first-child { display: block; margin-bottom: 0.3rem; }
+
+  /* Step-by-step instructions */
+  .steps {
+    counter-reset: step-counter;
+    list-style: none;
+    padding-left: 0;
+  }
+  .steps li {
+    counter-increment: step-counter;
+    position: relative;
+    padding-left: 2.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .steps li::before {
+    content: counter(step-counter);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 2rem;
+    height: 2rem;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  code {
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0 1.5rem;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.93rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--code-bg);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+  }
+
+  .file-tree {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 600px) {
+    .page-header { padding: 1.5rem 1rem; }
+    .page-header h1 { font-size: 1.5rem; }
+    .container { padding: 1.25rem 1rem 3rem; }
+    h2 { font-size: 1.35rem; }
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .toc h2 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: none;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .toc ol { padding-left: 1.25rem; }
+  .toc li { margin-bottom: 0.25rem; }
+  .toc a { color: var(--primary); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Leitfaden zur Einrichtung der Datenbank</h1>
+  <p>So installieren Sie EntEdit und richten seine GraphDB-Datenbank ein</p>
+  <a href="index.html" class="back-link">← Zurück zum Leitfaden zur Katalogisierung</a>
+</div>
+
+<div class="container">
+
+<nav class="toc">
+  <h2>Inhalt</h2>
+  <ol>
+    <li><a href="#overview">Überblick</a></li>
+    <li><a href="#installing">EntEdit installieren und ausführen</a></li>
+    <li><a href="#what-gets-initialized">Was die Installation enthält</a></li>
+    <li><a href="#own-data">Eigene Daten verwenden</a></li>
+    <li><a href="#vocabulary">Vokabular und Ontologie</a></li>
+    <li><a href="#additional-repositories">Weitere Repositorys</a></li>
+    <li><a href="#hosting">GraphDB selbst betreiben</a></li>
+    <li><a href="#development">Entwicklungsumgebung</a></li>
+    <li><a href="#troubleshooting">Fehlerbehebung</a></li>
+  </ol>
+</nav>
+
+
+<!-- 1. OVERVIEW -->
+<h2 id="overview">1. Überblick</h2>
+
+<p>
+  EntEdit speichert und befragt RDF-Daten in einer SPARQL-fähigen Graphdatenbank. Empfohlen wird <strong>Ontotext GraphDB</strong>, das in der Docker-Installation enthalten ist. Dieser Leitfaden beginnt mit der Installation und dem Betrieb von EntEdit auf dem eigenen Rechner und geht dann zu eigenen Daten, weiteren Datenbanken und dem eigenen Betrieb über — von den Grundlagen bis zum Fortgeschrittenen.
+</p>
+
+<p>Wenn Sie EntEdit nur ausprobieren möchten, können Sie diesen Leitfaden überspringen — eine schreibgeschützte Online-Demo mit bibliografischen Beispieldaten gibt es unter <a href="https://app.entedit.org/entedit/">app.entedit.org/entedit</a>, ohne Installation.</p>
+
+
+<!-- 2. INSTALLING -->
+<h2 id="installing">2. EntEdit installieren und ausführen</h2>
+
+<h3>Voraussetzungen</h3>
+
+<ul>
+  <li><strong>Docker</strong> und <strong>Docker Compose</strong> — auf Ihrem Rechner installiert und gestartet.</li>
+  <li>Sonst nichts. Alles, was eine Standardinstallation braucht, ist auf Docker Hub veröffentlicht, einschließlich der Daten, mit denen die Datenbank eingerichtet wird.</li>
+  <li>Die Projektdateien von EntEdit brauchen Sie <em>nur</em>, wenn Sie das Vokabular, die Beispieldaten oder die Suchindizes ändern möchten — klonen Sie das Projekt (<code>git clone https://github.com/trondaal/EntEdit.git</code>) oder laden Sie es als ZIP von der <a href="https://github.com/trondaal/EntEdit">GitHub-Seite</a> herunter.</li>
+</ul>
+
+<div class="info-box tip">
+  <strong>Tipp:</strong> Docker Desktop (für Windows, macOS und Linux) enthält sowohl Docker als auch Docker Compose.
+</div>
+
+<h3>Eine GraphDB-Version wählen</h3>
+
+<p>EntEdit funktioniert mit beiden Versionen gleich. Nehmen Sie im Zweifel Version 10.</p>
+
+<table>
+  <tr><th></th><th>GraphDB 10</th><th>GraphDB 12</th></tr>
+  <tr><td>Lizenz</td><td>Nicht nötig</td><td>Kostenlos, muss aber vorher <a href="https://graphdb.ontotext.com/documentation/12.0/set-up-your-license.html">angefordert</a> werden</td></tr>
+  <tr><td>Repositorys</td><td>Unbegrenzt</td><td>Höchstens 5 mit der kostenlosen Lizenz</td></tr>
+  <tr><td>Den Graphen erkunden</td><td>Visual graph</td><td>Visual graph und der neuere Graph navigator</td></tr>
+</table>
+
+<h3>EntEdit starten</h3>
+
+<p>Starten Sie das ganze System mit einem einzigen Befehl in einem Terminal. Mit GraphDB 10:</p>
+
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>Mit GraphDB 12:</p>
+
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:graphdb12 up -d</code></pre>
+
+<div class="info-box">
+  <strong>GraphDB 12 braucht die Lizenz, bevor irgendetwas funktioniert.</strong> Öffnen Sie die Workbench unter <a href="http://localhost:7200">http://localhost:7200</a>, gehen Sie zu <strong>Setup → License</strong> und fügen Sie die Datei hinzu, die Sie erhalten haben. EntEdit lädt seine Daten dann von selbst. Die übrigen Befehle in dieser Anleitung gelten für GraphDB 10: Mit GraphDB 12 schreiben Sie in jedem davon <code>:graphdb12</code> statt <code>:latest</code>. Sie können die Version später wechseln, aber jede behält ihre eigenen Daten; wie Sie diese übertragen, steht unter <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> in ADVANCED.md (auf Englisch).
+</div>
+
+<div class="info-box tip">
+  <strong>Wo gebe ich das ein?</strong> In einem Terminal — Terminal unter macOS und Linux, Eingabeaufforderung oder PowerShell unter Windows. Wenn Sie Docker Desktop nicht verlassen möchten: Es hat ein eingebautes Terminal. Klicken Sie unten rechts im Fenster neben der Versionsnummer auf <strong>Terminal</strong> und fügen Sie den Befehl dort ein.
+</div>
+
+<div class="info-box">
+  <strong>Hinweis:</strong> Compose listet die Variablen des Projekts auf und fragt <em>„Do you want to proceed with these variables? [Y/n]“</em> — drücken Sie Enter. Mit <code>-y</code> am Befehl entfällt die Frage, was Sie beim Skripten der Installation möchten.
+</div>
+
+<p>Damit starten drei Dienste:</p>
+
+<table>
+  <tr>
+    <th>Dienst</th>
+    <th>URL</th>
+    <th>Zweck</th>
+  </tr>
+  <tr>
+    <td><strong>Webanwendung</strong></td>
+    <td><code>http://localhost/entedit/</code></td>
+    <td>Die Benutzeroberfläche von EntEdit (ausgeliefert von nginx)</td>
+  </tr>
+  <tr>
+    <td><strong>GraphDB</strong></td>
+    <td><code>http://localhost:7200</code></td>
+    <td>Die Graphdatenbank (GraphDB Workbench für die Verwaltung)</td>
+  </tr>
+  <tr>
+    <td><strong>Initialisierung</strong></td>
+    <td>—</td>
+    <td>Ein einmaliger Dienst, der das Repository anlegt und Daten importiert</td>
+  </tr>
+</table>
+
+<p>
+  Öffnen Sie <code>http://localhost/entedit/</code> und richten Sie EntEdit mit der Endpunkt-URL <code>http://localhost/graphdb/repositories/EntEdit</code> ein.
+</p>
+
+<div class="info-box">
+  <strong>Hinweis:</strong> Beim ersten <code>docker compose up</code> legt der Initialisierungsdienst das GraphDB-Repository an, importiert die Vokabulardateien und die Testdaten und richtet die Indizes der Volltextsuche ein. Das kann ein bis zwei Minuten dauern.
+</div>
+
+<p>
+  Beim ersten Start werden die fertigen Images automatisch von Docker Hub geladen — die Webanwendung aus <a href="https://hub.docker.com/r/trondaal/entedit"><code>trondaal/entedit</code></a> und das Vokabular, die Beispieldaten und die Definition des Repositorys aus <a href="https://hub.docker.com/r/trondaal/entedit-init"><code>trondaal/entedit-init</code></a> —, sodass weder ein lokaler Build noch Node.js nötig ist. Die Daten von GraphDB liegen in einem Docker-Volume und überstehen Neustarts.
+</p>
+
+<div class="info-box warning">
+  <strong>Scheitert <code>up</code> mit „port is already allocated“?</strong> Ein anderes Programm verwendet schon Port 80 oder 7200. Siehe <a href="#ports-in-use">Port 80 oder 7200 ist belegt</a> unter Fehlerbehebung.
+</div>
+
+<h3>Beenden, Aktualisieren und weitere Befehle</h3>
+
+<p>
+  Alles oben kam von Docker Hub, auch die Compose-Datei selbst, die dort als <a href="https://docs.docker.com/compose/how-tos/oci-artifact/">OCI-Artefakt</a> veröffentlicht ist. Deshalb musste nichts heruntergeladen werden — es bedeutet aber auch, dass es in Ihrem Ordner keine Compose-Datei gibt, die spätere Befehle lesen könnten. Wiederholen Sie jedes Mal denselben Verweis <code>-f oci://...</code>:
+</p>
+
+<ul>
+  <li>Dienste beenden: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest down</code></li>
+  <li>Auf die neuesten veröffentlichten Images aktualisieren: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest pull</code></li>
+  <li>Sehen, was die Dienste tun: <code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest logs -f</code></li>
+</ul>
+
+<div class="info-box">
+  <strong>Wo Ihre Daten liegen</strong> Sie liegen in einem Docker-Volume und bleiben beim Beenden und Aktualisieren erhalten; mit <code>-v</code> an <code>down</code> werden sie gelöscht.
+</div>
+
+<div class="info-box">
+  <strong>Vor Dezember 2026 installiert?</strong> Bis dahin lagen die Daten im GraphDB-Container selbst, und <code>down</code> löschte sie. Führen Sie <code>down</code> bei einer solchen Installation nicht aus, bevor Sie <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#moving-data-from-an-installation-made-before-december-2026">Ihre Daten übertragen</a> haben (Anleitung auf Englisch). Die neue Version rührt den alten Container nicht an: Läuft er noch, bricht <code>up</code> mit <em>„port is already allocated“</em> ab.
+</div>
+
+<p>
+  Wenn Sie lieber eine Datei auf der Festplatte haben — oder Ihre Version von Docker Compose <code>oci://</code> nicht versteht —, laden Sie die einzelne Compose-Datei in einen eigenen Ordner und lassen Sie <code>-f oci://...</code> bei jedem Befehl weg. Mit einem geklonten Projekt geht es genauso: Führen Sie die Befehle im Hauptordner des Projekts aus.
+</p>
+
+<pre><code>curl -O https://raw.githubusercontent.com/trondaal/EntEdit/main/docker-compose.yml
+docker compose up -d</code></pre>
+
+
+<!-- 3. WHAT GETS INITIALIZED -->
+<h2 id="what-gets-initialized">3. Was die Installation enthält</h2>
+
+<p>Der Initialisierungsdienst arbeitet in drei Phasen:</p>
+
+<ol class="steps">
+  <li><strong>Repository anlegen</strong> — Legt ein GraphDB-Repository namens <code>EntEdit</code> mit RDFS-Plus-Reasoning an.</li>
+  <li><strong>Daten importieren</strong> — Lädt alle RDF-Dateien aus zwei Verzeichnissen:
+    <ul style="margin-top: 0.5rem;">
+      <li><code>database/types/</code> — Vokabular- und Ontologiedateien (RDA-Eigenschaften, Klassendefinitionen, Listen kontrollierter Werte). Jeder Ordner kommt in einen eigenen benannten Graphen, <code>http://entedit.org/graph/&lt;Ordner&gt;</code>, damit eine neuere Version des RDA-Vokabulars oder des Profils die alte ersetzen kann, ohne den Rest anzufassen.</li>
+      <li><code>database/testdata/</code> — Bibliografische Beispielentitäten (Werke, Expressionen, Manifestationen, Akteure). Sie werden in den benannten Graphen <code>http://entedit.org/data</code> importiert, in dem auch alles liegt, was Sie anlegen oder importieren; löschen Sie die Beispiele im Editor, wenn Sie sie nicht möchten.</li>
+    </ul>
+  </li>
+  <li><strong>SPARQL-Updates</strong> — Führt die Definitionen der Lucene-Konnektoren für die Volltextsuche aus <code>database/lucene_connectors/</code> aus, auf denen der Reiter <em>Suche</em> beruht.</li>
+</ol>
+
+
+<!-- 4. USING YOUR OWN DATA -->
+<h2 id="own-data">4. Eigene Daten verwenden</h2>
+
+<p>
+  Am einfachsten laden Sie eigene RDF-Daten in EntEdit selbst: Klicken Sie in der Kopfzeile auf <strong>Importieren</strong>, wählen Sie eine Datei <code>.ttl</code>, <code>.nt</code> oder <code>.rdf</code> und klicken Sie auf <strong>Importieren</strong>. Importierte Tripel werden dem Repository hinzugefügt; vorhandene Daten werden nicht ersetzt. Sie kommen in den benannten Graphen <code>http://entedit.org/data</code>, in dem EntEdit auch speichert, was Benutzerinnen und Benutzer anlegen, sofern Sie im Dialog keinen anderen Graphen angeben.
+</p>
+
+<p>Sie können auch über die GraphDB Workbench importieren:</p>
+
+<ol class="steps">
+  <li>Öffnen Sie <code>http://localhost:7200</code> im Browser und wählen Sie im Repository-Menü oben rechts das Repository <code>EntEdit</code>.</li>
+  <li>Gehen Sie zu <strong>Import</strong> und klicken Sie auf <strong>Upload RDF files</strong> — oder auf <strong>Get RDF data from a URL</strong> für eine Datei im Web.</li>
+  <li>Importieren Sie die Dateien. Die Suchindizes übernehmen neue Daten automatisch.</li>
+</ol>
+
+<p>
+  Die Daten sollten das in <a href="#vocabulary">Abschnitt 5</a> beschriebene RDA-Vokabular verwenden; die Dateien in <code>database/testdata/</code> zeigen die erwartete Struktur. Um die eigene Arbeit von anderen Daten zu trennen, legen Sie sie in ein eigenes Repository — siehe <a href="#additional-repositories">Weitere Repositorys</a>.
+</p>
+
+
+<!-- 5. VOCABULARY AND ONTOLOGY -->
+<h2 id="vocabulary">5. Vokabular und Ontologie</h2>
+
+<p>
+  EntEdit übernimmt Klassen, Eigenschaften, kontrollierte Werte und die Anzeigekonfiguration aus den Vokabulardateien in <a href="https://github.com/trondaal/EntEdit/tree/main/database/types"><code>database/types/</code></a>. Jedes Repository, mit dem EntEdit arbeitet, braucht alle drei Ordner:
+</p>
+
+<table>
+  <tr>
+    <th>Verzeichnis</th>
+    <th>Inhalt</th>
+  </tr>
+  <tr>
+    <td><code>database/types/entedit_profile/</code></td>
+    <td>Das Anwendungsprofil von EntEdit — legt fest, welche Klassen und Eigenschaften aktiv sind, ihre Reihenfolge in der Anzeige und ihren Status. <strong>Erforderlich.</strong> Es enthält auch die deutschen Bezeichnungen (<code>labels.de.ttl</code>).</td>
+  </tr>
+  <tr>
+    <td><code>database/types/rda_vocabulary/</code></td>
+    <td>Die Ontologie von RDA (Resource Description and Access) — Definitionen von Klassen und Eigenschaften mit Bezeichnungen in mehreren Sprachen.</td>
+  </tr>
+  <tr>
+    <td><code>database/types/term_vocabularies/</code></td>
+    <td>Listen kontrollierter Werte — Sprachen, Inhaltstypen, Medientypen, Datenträgertypen, Werkkategorien.</td>
+  </tr>
+</table>
+
+<div class="info-box warning">
+  <strong>Wichtig:</strong> Alle drei Verzeichnisse müssen importiert werden. Ohne das Profil von EntEdit erscheinen in der Anwendung keine Klassen oder Eigenschaften. Ohne das RDA-Vokabular fehlen Bezeichnungen. Ohne die term_vocabularies bleiben die Auswahllisten der kontrollierten Werte leer.
+</div>
+
+<div class="info-box">
+  <strong>Deutsche Bezeichnungen in einer vorhandenen Installation:</strong> Ein Repository, das vor der deutschen Sprachunterstützung eingerichtet wurde, hat <code>labels.de.ttl</code> noch nicht. Laden Sie die Datei in der Workbench über <strong>Import → Upload RDF files</strong> in den benannten Graphen <code>http://entedit.org/graph/entedit_profile</code>. Bis dahin zeigt die deutsche Oberfläche englische Bezeichnungen.
+</div>
+
+<h3>Anforderungen an die Ontologie</h3>
+
+<p>
+  EntEdit erwartet in der Ontologie bestimmte Konventionen, um festzulegen, welche Klassen und Eigenschaften angezeigt werden und in welcher Reihenfolge:
+</p>
+
+<table>
+  <tr>
+    <th>Prädikat</th>
+    <th>Zweck</th>
+  </tr>
+  <tr>
+    <td><code>entedit:status</code></td>
+    <td>Muss auf einen aktiven Statuswert gesetzt sein, damit eine Klasse oder Eigenschaft in der Anwendung erscheint. Klassen und Eigenschaften ohne dieses Prädikat sind ausgeblendet.</td>
+  </tr>
+  <tr>
+    <td><code>entedit:order</code></td>
+    <td>Ein Zahlenwert, der die Reihenfolge der Eigenschaften im Editor bestimmt. Kleinere Werte stehen zuerst.</td>
+  </tr>
+  <tr>
+    <td><code>entedit:linguistic</code></td>
+    <td>Wird bei einer Dateneigenschaft auf <code>false</code> gesetzt, deren Werte keine natürliche Sprache sind (Daten, Zählungen, Maße, Identifikatoren). Der Editor bietet dann keine Sprachauswahl an. Eigenschaften ohne diese Annotation gelten als sprachlich.</td>
+  </tr>
+  <tr>
+    <td><code>rdfs:domain</code></td>
+    <td>Standard-RDFS. Bestimmt, welche Eigenschaften für eine Klasse verfügbar sind.</td>
+  </tr>
+  <tr>
+    <td><code>rdfs:range</code></td>
+    <td>Standard-RDFS. Bestimmt, welche Werte für Objekteigenschaften gültig sind.</td>
+  </tr>
+  <tr>
+    <td><code>rdfs:label</code></td>
+    <td>Zeigt lesbare Namen für Klassen, Eigenschaften und Entitäten. Sollte in jeder Sprache der Oberfläche (Englisch, Norwegisch, Deutsch) angegeben werden; fehlt eine Sprache, wird Englisch angezeigt.</td>
+  </tr>
+</table>
+
+<p>
+  Die Vokabulardateien sind ein funktionierendes Beispiel dafür, wie diese Prädikate mit der RDA-Ontologie verwendet werden. Wenn Sie eine eigene Ontologie aufbauen, nehmen Sie sie als Vorlage.
+</p>
+
+
+<!-- 6. ADDITIONAL REPOSITORIES -->
+<h2 id="additional-repositories">6. Weitere Repositorys</h2>
+
+<p>
+  Eine GraphDB kann mehrere Repositorys enthalten, jedes mit eigenen Daten. Mit der Docker-Installation können Sie neben <code>EntEdit</code> ein weiteres Repository anlegen — etwa um eine der Beispielsammlungen zu erkunden — und EntEdit zwischen ihnen umschalten. Ihre Arbeit in <code>EntEdit</code> bleibt davon unberührt. Alles Nötige liegt auf GitHub:
+</p>
+
+<table>
+  <tr>
+    <th>Was</th>
+    <th>Wo auf GitHub</th>
+  </tr>
+  <tr>
+    <td>Vokabular (erforderlich)</td>
+    <td><a href="https://github.com/trondaal/EntEdit/tree/main/database/types"><code>database/types/</code></a> — drei Ordner: <code>entedit_profile</code>, <code>rda_vocabulary</code>, <code>term_vocabularies</code></td>
+  </tr>
+  <tr>
+    <td>Suchindizes</td>
+    <td><a href="https://github.com/trondaal/EntEdit/tree/main/database/lucene_connectors"><code>database/lucene_connectors/</code></a> — vier SPARQL-Updates</td>
+  </tr>
+  <tr>
+    <td>Beispielsammlungen</td>
+    <td><a href="https://github.com/trondaal/EntEdit/tree/main/data"><code>data/</code></a> — Ballard, Bradbury, Christie, Golding, Grass, Hamsun, McCarthy, Tolkien und Twain, je eine Turtle-Datei</td>
+  </tr>
+</table>
+
+<h3>Ein Repository anlegen</h3>
+
+<ol class="steps">
+  <li>Öffnen Sie die GraphDB Workbench unter <code>http://localhost:7200</code> (oder dem Port, den Sie mit <code>GRAPHDB_PORT</code> gesetzt haben).</li>
+  <li>Gehen Sie zu <strong>Setup → Repositories → Create new repository → GraphDB Repository</strong>. Geben Sie eine ID an, zum Beispiel <code>Hamsun</code>, wählen Sie das Regelwerk <strong>RDFS-Plus (Optimized)</strong>, setzen Sie das Häkchen bei <strong>Disable owl:sameAs</strong> und klicken Sie auf <strong>Create</strong>.</li>
+  <li>Wählen Sie das neue Repository im Repository-Menü oben rechts in der Workbench. Importe und Abfragen gehen immer an das gewählte Repository.</li>
+  <li><strong>Vokabular:</strong> Laden Sie das Projekt von GitHub herunter (<strong>Code → Download ZIP</strong>) und entpacken Sie es. Am einfachsten installieren Sie es mit dem Skript <code>tools/install-vocabularies.sh</code>: <code>./tools/install-vocabularies.sh -e http://localhost:7200/repositories/Hamsun -U admin</code>. Es lädt jeden Ordner von <code>database/types/</code> in einen eigenen benannten Graphen und legt dann die Suchindizes an (der nächste Schritt). Von Hand: Klicken Sie unter <strong>Import</strong> auf <strong>Upload RDF files</strong>, wählen Sie alle Dateien eines der drei Ordner unter <code>database/types/</code>, öffnen Sie die Importeinstellungen, wählen Sie <strong>Named graph</strong>, geben Sie <code>http://entedit.org/graph/</code> und den Namen des Ordners ein (zum Beispiel <code>…/rda_vocabulary</code>) und importieren Sie. Wiederholen Sie das für die beiden anderen Ordner.</li>
+  <li><strong>Sammlung:</strong> Klicken Sie unter <strong>Import</strong> auf <strong>Get RDF data from a URL</strong> und fügen Sie die Rohadresse der Datei ein, zum Beispiel <code>https://raw.githubusercontent.com/trondaal/EntEdit/main/data/Hamsun.ttl</code>. Mehrere Sammlungen können in dasselbe Repository.</li>
+  <li><strong>Suchindizes:</strong> Das Skript oben legt sie an. Von Hand: Öffnen Sie jede Datei in <code>database/lucene_connectors/</code> auf GitHub, fügen Sie ihren Inhalt in der Workbench unter <strong>SPARQL</strong> ein und führen Sie ihn aus. Die Indizes erfassen vorher und nachher importierte Daten.</li>
+</ol>
+
+<h3>EntEdit auf ein anderes Repository umschalten</h3>
+
+<p>
+  Die Schaltfläche oben in EntEdit zeigt den Namen des verwendeten Repositorys. Klicken Sie darauf, ändern Sie das Ende der <strong>URL des SPARQL-Endpunkts</strong> auf die ID des neuen Repositorys — <code>http://localhost/graphdb/repositories/Hamsun</code> — und klicken Sie auf <strong>Speichern</strong>. Zurück geht es genauso mit <code>…/repositories/EntEdit</code>. Die Graph-Visualisierung folgt dem Repository, das EntEdit verwendet.
+</p>
+
+<h3>Benutzer und Sicherheit</h3>
+
+<p>
+  In der Docker-Installation ist die Sicherheit von GraphDB ausgeschaltet: Wer Port 80 oder 7200 des Rechners erreicht, kann die Daten lesen, ändern und löschen. Sie können sie in der Workbench unter <strong>Setup → Users and Access</strong> mit dem Schalter <strong>Security</strong> einschalten und sich dann als <code>admin</code> anmelden (Standardpasswort <code>root</code> — ändern Sie es sofort). Dort können Sie Benutzer anlegen und jedem je Repository Lese- oder Schreibrechte geben.
+</p>
+
+<p>
+  EntEdit braucht dann ebenfalls Zugriff. Schalten Sie entweder <strong>Free access</strong> ein und geben Sie Lese- und Schreibrechte auf die Repositorys, die EntEdit verwenden soll, oder geben Sie in den Einstellungen von EntEdit <strong>Benutzername</strong> und <strong>Passwort</strong> ein — sie werden nur für die Browsersitzung aufbewahrt.
+</p>
+
+<p>
+  Wer in der Workbench angemeldet ist, kann auch die Graph-Visualisierung einstellen, etwa welche Beziehungen und Sprachen der Bezeichnungen sie zeigt; diese Einstellungen gelten immer, wenn EntEdit den Graphen öffnet.
+</p>
+
+
+<!-- 7. HOSTING GRAPHDB YOURSELF -->
+<h2 id="hosting">7. GraphDB selbst betreiben</h2>
+
+<p>
+  Statt der Docker-Installation kann EntEdit eine GraphDB verwenden, die Sie selbst betreiben — eine eigenständige Installation oder einen Server, den sich ein Kurs oder eine Einrichtung teilt. Das Repository wird genau wie in <a href="#additional-repositories">Abschnitt 6</a> eingerichtet: Legen Sie es mit dem Regelwerk RDFS-Plus (Optimized) an, importieren Sie das Vokabular und Ihre Daten und führen Sie die Updates für die Suchindizes aus, über die Workbench unter der Adresse Ihres Servers. Für viele Repositorys auf einmal, etwa eines je Gruppe von Studierenden, siehe <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#provisioning-many-repositories">Provisioning many repositories</a> in ADVANCED.md.
+</p>
+
+<p>
+  EntEdit ist mit GraphDB 10.8, dem Standard in der Docker-Installation, und mit GraphDB 12 getestet. GraphDB 12 braucht eine Lizenzdatei, die Ontotext für die kostenlose Ausgabe auf Anfrage zuschickt. Bevor Sie einen Server aktualisieren, auf dem schon Daten liegen, lesen Sie <a href="https://github.com/trondaal/EntEdit/blob/main/ADVANCED.md#graphdb-versions">GraphDB versions</a> in ADVANCED.md: Die im Editor festgelegte Reihenfolge der Werte bleibt nur durch Export und Import erhalten.
+</p>
+
+<div class="info-box tip">
+  <strong>Tipp:</strong> Ohne die Suchindizes funktioniert der Entitätseditor trotzdem — Sie können Entitäten wie gewohnt ansehen und bearbeiten. Nur der Reiter <em>Suche</em> braucht die Lucene-Konnektoren.
+</div>
+
+<h3>EntEdit mit dem Server verbinden</h3>
+
+<p>
+  Es gibt zwei funktionierende Anordnungen, und die Wahl entscheidet, was Sie einrichten müssen.
+</p>
+
+<p>
+  <strong>GraphDB über einen Proxy unter demselben Origin wie die Anwendung</strong> — zum Beispiel die Anwendung unter <code>https://example.org/entedit/</code> und die Datenbank unter <code>https://example.org/graphdb/repositories/EntEdit</code> — ist die bessere Wahl: kein CORS, keine Portnummer im Endpunkt, und es funktioniert weiter, wenn HTTPS hinzukommt. Zwei Einzelheiten verlangen Sorgfalt:
+</p>
+
+<ul>
+  <li>Die Workbench liefert <code>&lt;base href="/"&gt;</code> aus; wird sie unter einem Unterpfad erreicht, werden ihre Ressourcen gegen die Wurzel der Website aufgelöst und nicht geladen, und die Seite erscheint ohne Gestaltung. Setzen Sie entweder <code>graphdb.external-url</code> (und <code>graphdb.vhosts</code>, wenn GraphDB unter mehreren Adressen erreichbar ist) auf dem GraphDB-Server, oder schreiben Sie das Tag im Proxy um — <code>Substitute</code> in Apache, <code>sub_filter</code> in nginx.</li>
+  <li>Halten Sie den SPARQL-Pfad aus diesem Filter heraus. Das Umschreiben der Antwort verlangt, die Kompression beim Upstream abzuschalten, und das möchten Sie für Abfrageergebnisse nicht: Behandeln Sie <code>/graphdb/repositories/</code> in einer eigenen Regel und leiten Sie es unverändert weiter.</li>
+</ul>
+
+<p>
+  <strong>GraphDB auf einem eigenen Host oder Port</strong> braucht überhaupt keine Proxy-Konfiguration, solange CORS auf dem GraphDB-Server aktiviert ist. Die Workbench liegt dann an der Wurzel ihres eigenen Origins, und die Graph-Visualisierung funktioniert ohne Weiteres. Der einzige Unterschied: Jede Benutzerin und jeder Benutzer muss ihr Repository einmal in der Workbench wählen, weil EntEdit es nur vorwählen kann, wenn beide unter demselben Origin ausgeliefert werden.
+</p>
+
+<p>
+  Schalten Sie auf einem gemeinsamen Server die Sicherheit von GraphDB ein und geben Sie jeder Person oder Gruppe Zugriff auf ihre eigenen Repositorys, wie unter <a href="#additional-repositories">Benutzer und Sicherheit</a> beschrieben.
+</p>
+
+
+<!-- 8. DEVELOPMENT SETUP -->
+<h2 id="development">8. Entwicklungsumgebung</h2>
+
+<p>Für die lokale Entwicklung der Webanwendung von EntEdit (ohne Docker für das Frontend):</p>
+
+<ol class="steps">
+  <li>Stellen Sie sicher, dass <strong>Node.js 20+</strong> installiert ist.</li>
+  <li>Starten Sie eine GraphDB-Instanz (über Docker oder als eigenständige Installation) mit dem Repository <code>EntEdit</code>.</li>
+  <li>
+    Installieren Sie die Abhängigkeiten und starten Sie den Entwicklungsserver:
+    <pre style="margin-top: 0.5rem;"><code>cd app
+npm install
+npm run dev</code></pre>
+  </li>
+  <li>Öffnen Sie <code>http://localhost:5173/entedit/</code> im Browser.</li>
+</ol>
+
+<p>
+  Verwenden Sie die Endpunkt-URL <code>http://localhost:5173/graphdb/repositories/EntEdit</code>. Der Vite-Entwicklungsserver leitet Anfragen unter <code>/graphdb</code> an Ihre GraphDB unter <code>http://localhost:7200</code> weiter, sodass der Browser nur einen Origin sieht und in GraphDB nichts eingerichtet werden muss. (Dasselbe gilt für <code>npm run preview</code> auf Port 4173.) Die direkte Adresse <code>http://localhost:7200/repositories/EntEdit</code> funktioniert nur, wenn CORS in GraphDB aktiviert ist — die Einstellung heißt <code>graphdb.workbench.cors.enable</code>, siehe die Dokumentation von GraphDB —, sonst blockiert der Browser die Anfragen, und EntEdit meldet einen Verbindungsfehler. Die Graph-Visualisierung öffnet die GraphDB Workbench, die nur richtig dargestellt wird, wenn sie an der Wurzel ihres eigenen Origins erreicht wird; der Entwicklungsserver passt die Adressen der Workbench nicht an wie nginx, sodass die Visualisierung mit dem weitergeleiteten Endpunkt ohne Gestaltung erscheinen kann. Öffnen Sie dann <code>http://localhost:7200</code> selbst, oder aktivieren Sie CORS und verwenden Sie die direkte Adresse.
+</p>
+
+<div class="info-box tip">
+  <strong>Tipp:</strong> Wenn Sie nur am Frontend entwickeln, können Sie mit <code>docker compose up graphdb-server graphdb-init -d</code> nur den GraphDB-Dienst starten und die Webanwendung lokal mit <code>npm run dev</code> ausführen.
+</div>
+
+<h3>Aufbau des Projekts</h3>
+
+<p>Die wichtigen Verzeichnisse im Projekt EntEdit:</p>
+
+<div class="file-tree">
+EntEdit/<br>
+├── app/                <span style="color: var(--text-secondary);">← Webanwendung (mit nginx- und Proxy-Konfiguration)</span><br>
+├── data/               <span style="color: var(--text-secondary);">← Beispielsammlungen (nicht Teil der Installation)</span><br>
+├── database/<br>
+│   ├── types/          <span style="color: var(--text-secondary);">← Vokabulardateien (in GraphDB geladen)</span><br>
+│   ├── testdata/       <span style="color: var(--text-secondary);">← RDF-Beispielentitäten (Datengraph)</span><br>
+│   └── lucene_connectors/  <span style="color: var(--text-secondary);">← Definitionen der Lucene-Volltextindizes</span><br>
+├── docker/<br>
+│   └── graphdb/        <span style="color: var(--text-secondary);">← Konfiguration des Repositorys + Init-Skript</span><br>
+└── docker-compose.yml
+</div>
+
+
+<!-- 9. TROUBLESHOOTING -->
+<h2 id="troubleshooting">9. Fehlerbehebung</h2>
+
+<h3 id="ports-in-use">Port 80 oder 7200 ist belegt</h3>
+
+<p>
+  Verwendet ein anderes Programm auf Ihrem Rechner — ein Webserver, IIS, eine andere GraphDB — schon Port 80 oder 7200, scheitert <code>up</code> mit <em>„port is already allocated“</em> oder <em>„address already in use“</em>. Wählen Sie andere Ports mit den Variablen <code>ENTEDIT_PORT</code> (die Webanwendung, Standard 80) und <code>GRAPHDB_PORT</code> (GraphDB Workbench, Standard 7200):
+</p>
+
+<pre><code>ENTEDIT_PORT=8080 docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>
+  In PowerShell führen Sie zuerst <code>$env:ENTEDIT_PORT=8080</code> und dann den Befehl ohne die Variable aus; in der Eingabeaufforderung verwenden Sie <code>set ENTEDIT_PORT=8080</code>. Die Anwendung ist dann unter <code>http://localhost:8080/entedit/</code> erreichbar und ihr Endpunkt ist <code>http://localhost:8080/graphdb/repositories/EntEdit</code> — nur der Port ändert sich. Setzen Sie die Variable bei jedem <code>up</code>, sonst kehrt die Anwendung auf Port 80 zurück.
+</p>
+
+<h3 id="heap">GraphDB ist langsam oder bricht mit einem <em>OutOfMemoryError</em> ab</h3>
+
+<p>
+  GraphDB läuft auf Java, und von Haus aus ist sein Heap auf ein Viertel des Speichers begrenzt, den Docker nutzen darf — etwa 2&nbsp;GB, wenn Docker 8&nbsp;GB hat. Das reicht für die Beispieldaten reichlich, für eine große Sammlung knapp: Suchen werden langsam, oder <code>docker compose logs graphdb-server</code> zeigt einen <em>OutOfMemoryError</em>, und GraphDB hält an. Geben Sie mit der Variablen <code>GDB_HEAP_SIZE</code> mehr. <code>4g</code> ist ein guter erster Schritt, wenn Docker 8&nbsp;GB oder mehr nutzen darf; bleiben Sie unter der Hälfte des Speichers, den Docker nutzen darf, denn GraphDB braucht auch Speicher außerhalb des Heaps. Kopieren Sie die Zeile für Ihr Terminal:
+</p>
+
+<p>macOS und Linux:</p>
+<pre><code>GDB_HEAP_SIZE=4g docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>PowerShell:</p>
+<pre><code>$env:GDB_HEAP_SIZE="4g"; docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>Eingabeaufforderung:</p>
+<pre><code>set "GDB_HEAP_SIZE=4g" &amp;&amp; docker compose -f oci://docker.io/trondaal/entedit-compose:latest up -d</code></pre>
+
+<p>
+  GraphDB startet mit der neuen Größe neu und behält seine Daten. Setzen Sie die Variable bei jedem <code>up</code>, sonst kehrt der Heap zum Standard zurück. Haben Sie mit einer heruntergeladenen Compose-Datei begonnen, ersetzen Sie <code>-f oci://docker.io/trondaal/entedit-compose:latest</code> durch den Namen Ihrer Datei, oder lassen Sie die Option weg, wenn die Datei <code>docker-compose.yml</code> heißt.
+</p>
+
+<p>
+  Hat Docker selbst zu wenig Speicher, erhöhen Sie ihn in Docker Desktop unter <strong>Settings → Resources → Memory</strong> (mit dem WSL-2-Backend unter Windows wird die Grenze in <code>.wslconfig</code> gesetzt). So sehen Sie, was GraphDB verwendet (macOS und Linux):
+</p>
+<pre><code>docker compose -f oci://docker.io/trondaal/entedit-compose:latest exec graphdb-server sh -c 'jcmd $(pgrep -f "[j]ava") VM.flags | tr " " "\n" | grep -E "^-XX:(Initial|Max)HeapSize"'</code></pre>
+<p>
+  Die Werte sind in Byte: <code>MaxHeapSize=4294967296</code> sind 4&nbsp;GB. Ohne die Variable beträgt die Anfangsgröße 1&nbsp;GB und das Maximum den oben beschriebenen Standard.
+</p>
+
+<h3>EntEdit kann sich nicht mit <code>localhost:7200</code> verbinden</h3>
+
+<p>
+  Die GraphDB Workbench liegt unter <code>http://localhost:7200</code>, und dort verwalten Sie die Datenbank; als Endpunkt soll EntEdit diese Adresse aber nicht verwenden. Ein Browser behandelt Port 7200 als eine andere Website — einen anderen <em>Origin</em> — als EntEdit selbst und blockiert die Anfragen mit einem CORS-Fehler. Die Adresse <code>http://localhost/graphdb/...</code> geht über nginx, das die Anfrage serverseitig an GraphDB weiterleitet, sodass das Problem gar nicht entsteht. Wenn Sie die Webanwendung selbst mit <code>npm run dev</code> ausführen, macht ihr Entwicklungsserver dasselbe: Verwenden Sie <code>http://localhost:5173/graphdb/repositories/EntEdit</code>.
+</p>
+
+<h3>Es erscheinen keine Klassen oder Eigenschaften</h3>
+
+<p>
+  Dem Repository fehlt das Vokabular oder ein Teil davon. Führen Sie <code>tools/install-vocabularies.sh</code> darauf aus oder importieren Sie alle drei Ordner von <code>database/types/</code> wie in <a href="#vocabulary">Abschnitt 5</a> beschrieben.
+</p>
+
+<h3>Der Reiter <em>Suche</em> findet nichts</h3>
+
+<p>
+  Das Repository hat keine Suchindizes. Führen Sie <code>tools/install-vocabularies.sh --skip-vocabularies</code> darauf aus, oder die Updates in <code>database/lucene_connectors/</code> in der Ansicht <strong>SPARQL</strong> der Workbench mit gewähltem Repository; sie indizieren die schon vorhandenen Daten.
+</p>
+
+<h3>Die Ergebnisse haben kein Menü „Sortieren nach“</h3>
+
+<p>
+  Die Suchindizes wurden angelegt, bevor EntEdit Suchergebnisse sortieren konnte. Die Suche funktioniert wie bisher, nach besten Treffern geordnet, aber den Indizes fehlen die Felder, nach denen sortiert wird. Führen Sie die drei Updates in <code>database/lucene_connectors/</code> für Veröffentlichungen, Inhalte und Werke (<code>manifestations_index.sparql</code>, <code>expressions_index.sparql</code>, <code>works_index.sparql</code>) wie oben noch einmal aus: Sie ersetzen die alten Indizes und behalten die Daten. Mit Docker fügen Sie sie in der Workbench unter <code>http://localhost:7200</code> ein; ein Neustart mit <code>FORCE_REINIT=1</code> würde auch Ihre Daten löschen. Laden Sie EntEdit danach neu.
+</p>
+
+<h3>Die Einstellungen bieten Sortierschlüssel an, aber der Editor zeigt keinen Bereich dafür</h3>
+
+<p>
+  Das Profil des Repositorys ist älter als die Sortierschlüssel (Sortiertitel, Sortiername, Sortierdatum). Führen Sie in der Ansicht <strong>SPARQL</strong> der Workbench <code>DROP GRAPH &lt;http://entedit.org/graph/entedit_profile&gt;</code> aus und danach <code>tools/install-vocabularies.sh --skip-connectors</code> für das Repository (oder importieren Sie die Dateien in <code>database/types/entedit_profile/</code> wieder in diesen Graphen, wie in <a href="#vocabulary">Abschnitt 5</a>). Nur das Profil wird ersetzt; Ihre Daten bleiben.
+</p>
+
+<h3>Die Workbench zeigt die Daten eines anderen Repositorys</h3>
+
+<p>
+  Die Workbench arbeitet mit dem Repository, das in ihrem Menü oben rechts gewählt ist, unabhängig von EntEdit. Wählen Sie dort das richtige, bevor Sie importieren oder abfragen.
+</p>
+
+
+</div>
+
+</body>
+</html>

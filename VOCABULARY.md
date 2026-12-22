@@ -47,6 +47,7 @@ them on a repository that already exists, run `tools/install-vocabularies.sh`.
 | SKOS | `term_vocabularies/skos.rdf` | W3C | Schema for the concept vocabularies |
 | EntEdit profile | `entedit_profile/profile.ttl` | this project | Editor configuration and EntEdit's own terms |
 | EntEdit labels | `entedit_profile/labels.*.ttl` | this project | Norwegian/English labels, ad hoc classes, extensions |
+| German labels | `entedit_profile/labels.de.ttl` | generated from the sources above | German labels (see 2.3) |
 
 The repository runs GraphDB with the `rdfsplus-optimized` ruleset
 (`docker/graphdb/repositories/EntEdit/config.ttl`). `rdfs:subClassOf`,
@@ -267,6 +268,20 @@ queries, so that new properties are kept.
   av"), not translated word for word from RDA's formulation. The same applies to
   the value vocabularies (section 3): only a missing `no` label, or an English
   label where one is lacking, is added.
+- **German labels, generated.** `labels.de.ttl` is written by
+  `database/utils/generate-german-labels.py` (requires rdflib) and is not edited by
+  hand. The registry labels its unconstrained elements (`Elements/w/P10078`) in
+  German, but the constrained `…/object/` and `…/datatype/` versions the profile
+  enables in English only, so the script copies the German `rdfs:label` of each
+  unconstrained element to the active constrained one, unchanged. For the 22
+  elements with two German labels the one closest to the English label is chosen
+  in the script (`CHOSEN`). RDA content, media and carrier types take the
+  registry's German `skos:prefLabel`, languages the German `skos:prefLabel` of
+  ISO 639-2 (`gre`/`slo` through `ell`/`slk`). EntEdit's own terms are written in
+  the script (`ENTEDIT_LABELS`). Genre/form and work types have no German source
+  and fall back to English. Unlike the Norwegian labels these are RDA's own wording,
+  not shortened for cataloguers. Rerun the script after changing the profile's
+  active properties; open questions for a reviewer are in `TRANSLATION-REVIEW-DE.md`.
 - **Narrower ranges for controlled values.** The registry already gives these
   properties the correct domain (`rdaeo:P20006` language of expression,
   `rdaeo:P20001` content type, `rdamo:P30002` media type, `rdamo:P30001` carrier
@@ -341,7 +356,7 @@ The RDA term lists are used as published; `labels.rda.values.ttl` adds
 Norwegian labels and the ad hoc class. `labels.languages.ttl` adds `no`/`en`
 labels for ISO 639-2 languages (the `en` label copies the SKOS preferred label
 so the editor needs only `rdfs:label`); typing as `entedit:Language` is at the end
-of `profile.ttl`.
+of `profile.ttl`. German labels for both are in the generated `labels.de.ttl`.
 
 ## 4. The EntEdit vocabulary
 
@@ -536,7 +551,10 @@ in `sparqlFragments.ts`), and the profile also marks the two deprecated inverses
 
 Labels are `rdfs:label`, language-tagged. The editor looks for the selected
 language, then English (`createSchemaLabelFragment`); for property and class
-names the profile supplies `@no`, RDA supplies `@en`. Concept vocabularies use
+names the profile supplies `@no`, RDA supplies `@en`, and `labels.de.ttl` supplies
+`@de` (copied from the registry, see 2.3). Entity and value labels fall back from
+the selected language to untagged, then English (Norwegian when English is
+selected), then any language (`getFallbackLanguage`). Concept vocabularies use
 `skos:prefLabel` upstream, but the editor reads `rdfs:label`, hence the
 `labels.*.ttl` files. Beware: with `rdfsplus-optimized`, `skos:prefLabel` and
 `skos:altLabel` are *inferred* as `rdfs:label`, so query display labels from the
