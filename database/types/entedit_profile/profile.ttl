@@ -14,9 +14,10 @@
 @prefix rdaed: <http://rdaregistry.info/Elements/e/datatype/> .
 @prefix rdamd: <http://rdaregistry.info/Elements/m/datatype/> .
 @prefix rdaid: <http://rdaregistry.info/Elements/i/datatype/> .
+@prefix rdau: <http://rdaregistry.info/Elements/u/> .
 
 entedit:StatusLiteral a rdfs:Datatype ;
-    owl:oneOf ("core wemi property" "data property" "object property" "class" "controlled property" "deprecated" "not used") .
+    owl:oneOf ("core wemi property" "data property" "object property" "class" "controlled property" "sort key" "deprecated" "not used") .
 
 entedit:status
     a owl:DatatypeProperty ;
@@ -144,6 +145,16 @@ entedit:collection
     rdfs:comment "Marks a genre or form (value of entedit:P02) whose works gather other works, such as short story collections and anthologies. A publication embodying one expression of such a work among its contents is presented as that collection."@en ,
         "Markerer en sjanger eller form (verdi av entedit:P02) der verkene samler andre verk, som novellesamlinger og antologier. En utgivelse som inneholder ett uttrykk av et slikt verk blant innholdet, vises som denne samlingen."@no .
 
+# entedit:sortKeyFor names the classes whose entities the editor offers a sort
+# key (status "sort key") for. It is an annotation, not rdfs:domain: a domain of
+# three classes would make RDFS infer that an entity with a sort key is a work,
+# an expression and a manifestation at once.
+entedit:sortKeyFor
+    a owl:AnnotationProperty ;
+    rdfs:label "is sort key for (class)" ;
+    rdfs:comment "Class whose entities the editor offers this sort key for. An annotation rather than rdfs:domain, so nothing is inferred from it."@en ,
+        "Klasse som redigeringsvinduet tilbyr denne sorteringsnøkkelen for. En annotasjon i stedet for rdfs:domain, så ingenting utledes av den."@no .
+
 #Adding some classes for the vocabularies used to facilitate filtering by range
 entedit:Contenttype
   a owl:Class ;
@@ -184,6 +195,52 @@ entedit:P02
   rdfs:domain <http://rdaregistry.info/Elements/c/C10001> ;
   rdfs:range entedit:Genretype ;
   rdfs:label "Sjanger eller form"@no, "Genre or form"@en.
+
+# Sort keys: the form a work, expression or manifestation is sorted by in the
+# search results, where its ordinary title, creator's name or date sorts badly
+# (a leading article, a name form, a date such as "[2008]" or "cop. 2010"). The
+# search indexes use a sort key when there is one and the ordinary value
+# otherwise (database/lucene_connectors, "Sort by" in the search). They are
+# shown in an editor section of their own, which a setting hides.
+# rdau:P61166 "has access point for resource" is their parent: an access point is
+# a string built to find and collocate a resource, which is what a sort key is,
+# and it is unconstrained, so it says nothing about the class. Nothing in EntEdit
+# displays or indexes access points, so the keys are neither searched nor shown
+# outside their own section. A sort date is not a nomen, so it stretches the
+# definition; any date property as parent would make it a second date of the
+# entity, which the result cards and indexes would read.
+entedit:P17
+  a rdf:Property ;
+  entedit:status "sort key" ;
+  entedit:order 1 ;
+  entedit:linguistic false ;
+  entedit:sortKeyFor rdac:C10001, rdac:C10006, rdac:C10007 ;
+  rdfs:subPropertyOf rdau:P61166 ;
+  rdfs:label "sorteringstittel"@no, "sort title"@en ;
+  rdfs:comment "The title as it is to be sorted, e.g. without a leading article. Used instead of the title when the search results are sorted by title."@en ,
+    "Tittelen slik den skal sorteres, f.eks. uten innledende artikkel. Brukes i stedet for tittelen når søkeresultatene sorteres etter tittel."@no .
+
+entedit:P18
+  a rdf:Property ;
+  entedit:status "sort key" ;
+  entedit:order 2 ;
+  entedit:linguistic false ;
+  entedit:sortKeyFor rdac:C10001, rdac:C10006, rdac:C10007 ;
+  rdfs:subPropertyOf rdau:P61166 ;
+  rdfs:label "sorteringsnavn"@no, "sort name"@en ;
+  rdfs:comment "The name to sort by when the search results are sorted by creator, e.g. \"Hamsun, Knut\". Used instead of the first creator's preferred name."@en ,
+    "Navnet det skal sorteres etter når søkeresultatene sorteres etter opphav, f.eks. \"Hamsun, Knut\". Brukes i stedet for det foretrukne navnet til det første opphavet."@no .
+
+entedit:P19
+  a rdf:Property ;
+  entedit:status "sort key" ;
+  entedit:order 3 ;
+  entedit:linguistic false ;
+  entedit:sortKeyFor rdac:C10001, rdac:C10006, rdac:C10007 ;
+  rdfs:subPropertyOf rdau:P61166 ;
+  rdfs:label "sorteringsdato"@no, "sort date"@en ;
+  rdfs:comment "The date to sort by, beginning with a four-digit year (1985, 1985-05-21). Used instead of the date when the search results are sorted by date."@en ,
+    "Datoen det skal sorteres etter, som begynner med et firesifret årstall (1985, 1985-05-21). Brukes i stedet for datoen når søkeresultatene sorteres etter dato."@no .
 
 # Specific contributor roles for manifestations. RDA offers only the generic
 # "has contributor agent of text / still image"; these sub-properties name the

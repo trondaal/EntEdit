@@ -18,7 +18,7 @@ import { getGraphVisualizationUrl, openGraphVisualization } from "../utils/graph
 import { splitSemicolonValues } from "../utils/textFormatters";
 import { getContentTypeIcon, typeIconSx } from "../utils/contentTypeIcons";
 import { useLogging } from "../hooks/useLogging";
-import { CategoryChip, CreatorLines, ExpandChip, RelationshipLines } from "./ResultLines";
+import { CategoryChip, CreatorLines, ExpandChip, RelationshipLines, ResultDate } from "./ResultLines";
 import WorkExpressionList from "./WorkExpressionList";
 import { useResultDisplay } from "../hooks/useResultDisplay";
 import { useResultLevel } from "../hooks/useResultLevel";
@@ -94,6 +94,7 @@ const Work: React.FC<WorkProps> = ({
                   >
                     {title}
                   </Typography>
+                  <ResultDate date={result.work_date} />
                 </Box>
                 <Tooltip title={t("entityEditor:tooltips.copyUri")}>
                   <IconButton

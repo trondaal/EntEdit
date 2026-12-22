@@ -19,6 +19,7 @@ import {
   useSearchFacets,
   useSearchManifestations,
   useSearchWorks,
+  useSortAvailable,
 } from "../hooks/useSearchQueries";
 import {
   INDEX_FILTER_FIELDS,
@@ -31,6 +32,8 @@ import {
   type SearchIndex,
 } from "../utils/searchFilters";
 import SearchFilters from "./SearchFilters";
+import SearchSortMenu from "./SearchSortMenu";
+import { SORT_ORDERS, effectiveSortOrder, toOrderBy, type SortOrder } from "../utils/searchSort";
 import { toLinkQuery, type EntitySearchHandler, type LinkTarget } from "../utils/searchLink";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import ResultSet from "./ResultSet";
@@ -105,6 +108,8 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     setLinkTarget(null);
     setOrderByMode(withoutLink);
   };
+  // The order chosen in each tab's "Sort by" menu; best match until changed
+  const [sortByMode, setSortByMode] = useState<Record<SearchMode, SortOrder>>(() => perMode(() => "relevance"));
   // The search a followed link starts is logged as that link, not as typed text
   const [linkGuard] = useState(createLinkSearchGuard);
 
@@ -122,6 +127,12 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
   const filtersFor = (mode: SearchMode) => (searchMode === mode ? filters : {});
   const linkQueryFor = (mode: SearchMode) => (searchMode === mode ? linkQuery : undefined);
   const searchIndex = SEARCH_INDEX[searchMode];
+  // Sorted by the index when its connector has the sort fields; without
+  // search words best match has nothing to rank by, so the hits come by title
+  const { data: sortAvailable = false } = useSortAvailable(config, searchIndex);
+  const hasText = currentQuery.trim().length > 0;
+  const sortOrder = effectiveSortOrder(sortByMode[searchMode], hasText, sortAvailable);
+  const orderByFor = (mode: SearchMode) => (searchMode === mode ? toOrderBy(sortOrder) : undefined);
 
   const {
     data: searchData,
@@ -132,6 +143,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     fetchNextPage: searchFetchNextPage,
   } = useSearchExpressions(
     config, queryFor('expression'), selectedLanguage, filtersFor('expression'), linkQueryFor('expression'),
+    orderByFor('expression'),
   );
 
   // Counts for the current search; with neither text nor filters, for the
@@ -158,6 +170,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     fetchNextPage: manifestationFetchNextPage,
   } = useSearchManifestations(
     config, queryFor('manifestation'), selectedLanguage, filtersFor('manifestation'), linkQueryFor('manifestation'),
+    orderByFor('manifestation'),
   );
 
   const {
@@ -169,6 +182,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     fetchNextPage: workFetchNextPage,
   } = useSearchWorks(
     config, queryFor('work'), selectedLanguage, filtersFor('work'), linkQueryFor('work'),
+    orderByFor('work'),
   );
 
   // Flatten infinite query pages into flat arrays
@@ -205,6 +219,22 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     }
     setSearchMode(mode);
   };
+
+  const handleSortChange = (order: SortOrder) => {
+    if (order === sortOrder) return;
+    logEvent({ type: "search_sort_changed", from: sortOrder, to: order, query: currentQuery, mode: searchMode });
+    setSortByMode((all) => ({ ...all, [searchMode]: order }));
+  };
+
+  // Shown above the results of the active tab when its index can sort
+  const sortMenu = sortAvailable ? (
+    <SearchSortMenu
+      orders={SORT_ORDERS[searchIndex]}
+      value={sortOrder}
+      hasText={hasText}
+      onChange={handleSortChange}
+    />
+  ) : undefined;
 
   const handleSearch = (value: string) => {
     setSearchInput(value);
@@ -409,6 +439,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
                   onEntitySearch={handleEntitySearch}
                 />
               )}
+              headerAction={sortMenu}
               hasNextPage={manifestationHasNextPage}
               isFetchingNextPage={manifestationIsFetchingNextPage}
               onFetchNextPage={manifestationFetchNextPage}
@@ -433,6 +464,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
                   onEntitySearch={handleEntitySearch}
                 />
               )}
+              headerAction={sortMenu}
               hasNextPage={searchHasNextPage}
               isFetchingNextPage={searchIsFetchingNextPage}
               onFetchNextPage={searchFetchNextPage}
@@ -457,6 +489,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
                   onEntitySearch={handleEntitySearch}
                 />
               )}
+              headerAction={sortMenu}
               hasNextPage={workHasNextPage}
               isFetchingNextPage={workIsFetchingNextPage}
               onFetchNextPage={workFetchNextPage}

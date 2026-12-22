@@ -79,6 +79,24 @@ describe("the hidden-relationships preference", () => {
   });
 });
 
+describe("the sort key section", () => {
+  it("is hidden in both presets", () => {
+    expect(CLASSIC_PREFERENCES.showSortKeys).toBe(false);
+    expect(SEMANTIC_PREFERENCES.showSortKeys).toBe(false);
+  });
+
+  it("does not make a preset read as custom", () => {
+    expect(styleOf({ ...SEMANTIC_PREFERENCES, showSortKeys: true })).toBe("semantic");
+    expect(styleOf({ ...CLASSIC_PREFERENCES, showSortKeys: true })).toBe("classic");
+  });
+
+  it("survives switching style, and a style link", () => {
+    const shown = { ...CLASSIC_PREFERENCES, showSortKeys: true };
+    expect(applyPreset("semantic", shown).showSortKeys).toBe(true);
+    expect(applyStyleOverride(shown, "?style=semantic").showSortKeys).toBe(true);
+  });
+});
+
 describe("presetFor", () => {
   it("maps a style name to its preferences", () => {
     expect(presetFor("classic")).toEqual(CLASSIC_PREFERENCES);

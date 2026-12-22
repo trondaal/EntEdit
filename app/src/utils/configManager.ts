@@ -159,6 +159,7 @@ export const loadConfiguration = (): AppConfiguration | null => {
           stored.showLanguageTags ?? DEFAULT_PREFERENCES.showLanguageTags,
         showInferredMarks:
           stored.showInferredMarks ?? DEFAULT_PREFERENCES.showInferredMarks,
+        showSortKeys: stored.showSortKeys ?? DEFAULT_PREFERENCES.showSortKeys,
         // The list replaced the earlier partLevels choice, which is converted
         hiddenRelationships:
           stored.hiddenRelationships !== undefined

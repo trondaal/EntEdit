@@ -279,6 +279,7 @@ export const buildExpressionDetailQuery = (
   return `${PREFIXES}
 SELECT ?expression
     (SAMPLE(?expressiontitle) as ?expression_title)
+    (MIN(?expressiondate) as ?expression_date)
     (SAMPLE(?worktitle) as ?work_title)
     (GROUP_CONCAT(DISTINCT ?language_label ; SEPARATOR=" ; ") as ?language)
     (GROUP_CONCAT(DISTINCT ?contenttype_label ; SEPARATOR=" ; ") as ?contenttype)
@@ -317,6 +318,7 @@ WHERE {
         { ?expression rdaeo:P20059 ?manifestation } UNION { ?manifestation rdamo:P30139 ?expression }
     }
     OPTIONAL { ?expression rdaed:P20315 ?expressiontitle }
+    OPTIONAL { ?expression rdaed:P20214 ?expressiondate }
     ${conceptLabel("expression", "rdaeo:P20006", "language_entity", "language_label", lang)}
     ${conceptLabel("expression", "rdaeo:P20001", "contenttype", "contenttype_label", lang)}
     ${agentsSubquery("expression", "expression", scope, lang)}
@@ -330,6 +332,8 @@ GROUP BY ?expression
 export interface ExpressionDetail {
   uri: string;
   expression_title?: string;
+  /** Date of expression as recorded; the date sort of the content search uses it */
+  expression_date?: string;
   work_title?: string;
   work_creators?: string;
   expression_creators?: string;
@@ -353,6 +357,7 @@ export interface ExpressionDetail {
 export const toExpressionDetail = (b: SparqlResult): ExpressionDetail => ({
   uri: b.expression.value,
   expression_title: b.expression_title?.value,
+  expression_date: b.expression_date?.value || undefined,
   work_title: b.work_title?.value,
   work_creators: b.work_creators?.value || undefined,
   expression_creators: b.expression_creators?.value || undefined,
@@ -384,6 +389,7 @@ export const buildWorkDetailQuery = (scope: string, language: string): string =>
   return `${PREFIXES}
 SELECT ?work
     (SAMPLE(?worktitle) as ?work_title)
+    (MIN(?workdate) as ?work_date)
     (SAMPLE(?worklabel) as ?work_label)
     (GROUP_CONCAT(DISTINCT ?workcategory_label ; SEPARATOR=" ; ") as ?workcategory)
     (GROUP_CONCAT(DISTINCT ?genre_label ; SEPARATOR=" ; ") as ?genre)
@@ -397,6 +403,7 @@ FROM <http://www.ontotext.com/explicit>
 WHERE {
     ${scope}
     OPTIONAL { ?work rdawd:P10223 ?worktitle }
+    OPTIONAL { ?work rdawd:P10219 ?workdate }
     OPTIONAL {
         ?work rdfs:label ?worklabel .
         FILTER(LANG(?worklabel) = "${lang}" || LANG(?worklabel) = "")
@@ -418,6 +425,8 @@ GROUP BY ?work
 export interface WorkDetail {
   uri: string;
   work_title?: string;
+  /** Date of work as recorded; the date sort of the work search uses it */
+  work_date?: string;
   /** rdfs:label, shown when the work has no title */
   work_label?: string;
   work_creators?: string;
@@ -434,6 +443,7 @@ export interface WorkDetail {
 export const toWorkDetail = (b: SparqlResult): WorkDetail => ({
   uri: b.work.value,
   work_title: b.work_title?.value,
+  work_date: b.work_date?.value || undefined,
   work_label: b.work_label?.value,
   work_creators: b.work_creators?.value || undefined,
   workcategory: b.workcategory?.value || undefined,

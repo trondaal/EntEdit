@@ -33,6 +33,12 @@ interface DataPropertiesSectionProps {
   onRemoveValue: (property: string, index: number) => void;
   onReorderValues: (property: string, fromIndex: number, toIndex: number) => void;
   getPropertyLabel: (propertyUri: string) => string;
+  /** Heading; the text metadata heading by default */
+  title?: string;
+  /** Shown under the heading */
+  description?: string;
+  /** One value per property: a property with a value is not offered again */
+  singleValued?: boolean;
 }
 
 const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
@@ -49,6 +55,9 @@ const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
   onRemoveValue,
   onReorderValues,
   getPropertyLabel,
+  title,
+  description,
+  singleValued = false,
 }) => {
   const { t, i18n } = useTranslation("entityEditor");
 
@@ -90,12 +99,15 @@ const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
     }
   }, [focusTarget]);
 
-  // Get available properties (excluding rdfs:label)
+  // Get available properties (excluding rdfs:label, and for single-valued
+  // properties those that already have a value)
   const availableProperties = useMemo(
     () => properties.filter(
-      (property) => property.uri !== "http://www.w3.org/2000/01/rdf-schema#label",
+      (property) =>
+        property.uri !== "http://www.w3.org/2000/01/rdf-schema#label" &&
+        !(singleValued && (entityData[property.uri]?.length ?? 0) > 0),
     ),
-    [properties],
+    [properties, singleValued, entityData],
   );
 
   // Get properties that have values, using the order from the already-sorted properties array
@@ -134,9 +146,16 @@ const DataPropertiesSection: React.FC<DataPropertiesSectionProps> = ({
               minHeight: 40,
             }}
           >
-            <Typography variant="subtitle1" sx={{ color: "text.primary" }}>
-              {t("sections.textMetadata")}
-            </Typography>
+            <Box>
+              <Typography variant="subtitle1" sx={{ color: "text.primary" }}>
+                {title ?? t("sections.textMetadata")}
+              </Typography>
+              {description && (
+                <Typography variant="caption" color="text.secondary">
+                  {description}
+                </Typography>
+              )}
+            </Box>
 
             {isEditing && availableProperties.length > 0 && (
               <FormControl size="small" sx={{ minWidth: 200 }}>

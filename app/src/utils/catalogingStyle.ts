@@ -41,6 +41,13 @@ export interface CatalogingPreferences {
    * like `showInferredMarks`: independent of the style. Nothing is hidden by default.
    */
   hiddenRelationships: readonly string[];
+  /**
+   * Show the editor's sort key section (sort title, sort name, sort date: the
+   * forms the search sorts by when the ordinary title, name or date sorts
+   * badly). A display setting like `showInferredMarks`: independent of the
+   * style, off by default. Hidden keys are kept as they are, never removed.
+   */
+  showSortKeys: boolean;
 }
 
 export type CatalogingStyle = "classic" | "semantic" | "custom";
@@ -54,6 +61,7 @@ export const CLASSIC_PREFERENCES: CatalogingPreferences = {
   showLanguageTags: false,
   showInferredMarks: false,
   hiddenRelationships: NO_HIDDEN_RELATIONSHIPS,
+  showSortKeys: false,
 };
 
 /** Both are shown and must be filled in. */
@@ -65,12 +73,13 @@ export const SEMANTIC_PREFERENCES: CatalogingPreferences = {
   showLanguageTags: true,
   showInferredMarks: false,
   hiddenRelationships: NO_HIDDEN_RELATIONSHIPS,
+  showSortKeys: false,
 };
 
 /** New installations start in the semantic-web style. */
 export const DEFAULT_PREFERENCES: CatalogingPreferences = SEMANTIC_PREFERENCES;
 
-// showInferredMarks and hiddenRelationships are deliberately not compared: they belong to no style.
+// showInferredMarks, hiddenRelationships and showSortKeys are deliberately not compared: they belong to no style.
 const sameAs = (a: CatalogingPreferences, b: CatalogingPreferences) =>
   a.showIdentifier === b.showIdentifier &&
   a.showLabels === b.showLabels &&
@@ -99,6 +108,7 @@ export const applyPreset = (
   ...presetFor(style),
   showInferredMarks: current.showInferredMarks,
   hiddenRelationships: current.hiddenRelationships,
+  showSortKeys: current.showSortKeys,
 });
 
 /**

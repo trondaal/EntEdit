@@ -78,7 +78,8 @@ EntEdit/
 - `EntityBrowser` - Three-panel layout: classes → entities → editor
 - `SearchInterface` - Full-text search using GraphDB Lucene connectors, three tabs
   in this order: publications (default, `manifestationsIndex`), content
-  (`expressionsIndex`) and works (`worksIndex`)
+  (`expressionsIndex`) and works (`worksIndex`); each tab keeps its own "Sort by"
+  order (`SearchSortMenu`, see `searchSort.ts`)
 - `AppHeader` - Fixed header with endpoint config and language selector
 
 **Entity Editing:**
@@ -216,8 +217,20 @@ EntEdit/
   matching, migration from `partLevels`) and the relationship list and usage queries behind
   its dialog; unit-tested
 - `searchFilters.ts` - search category filters as Lucene clauses (OR within a
-  field, AND across), the fields each index offers (`INDEX_FILTER_FIELDS`) and
-  parsing of `lucene:facets` counts; unit-tested
+  field, AND across, each group boosted `^0` so a filter never changes the rank:
+  scored, the rarer of two ticked values came first), the fields each index offers
+  (`INDEX_FILTER_FIELDS`) and parsing of `lucene:facets` counts; unit-tested
+- `searchSort.ts` - the "Sort by" orders per index (`SORT_ORDERS`: best match,
+  title, creator, newest, oldest, in every tab) as `lucene:orderBy` (`toOrderBy`) on
+  the connectors' `sortTitle`, `sortName`, `sortDate`, `sortDateDesc`. Each takes the
+  entity's sort key (`entedit:P17`–`P19`, see Ontology Assumptions) when it has one and
+  the ordinary value otherwise. Sorting stays in the index, so a sorted page is as fast
+  as a ranked one (3–15 ms for a first page on 1.36 M works) — sorting in the app was
+  rejected. With only filters
+  best match has nothing to rank by (every score is equal, the order is the index's
+  own), so `effectiveSortOrder` shows such a search by title. `useSortAvailable`
+  probes each index once with all its sort fields (`sortProbe`): old connectors refuse
+  it, and the menu is then not offered. Unit-tested
 - `turtleSerializer.ts` - Turtle serialization with configurable namespace prefix registry (`KNOWN_PREFIXES` map);
   predicates, datatypes, and `rdf:type` object (class) URIs are prefix-compacted; subject and other
   object URIs (entity references) stay as full `<uri>`. Values are written in their `entedit:valueOrder`;
@@ -431,6 +444,26 @@ wherever values are listed:
   config caps queries at 60 s (`graphdb:query-timeout`) and must keep
   `throw-QueryEvaluationException-on-timeout "true"`: without it a timed-out
   query silently returns a partial result instead of an error
+- Sorting in a connector (`lucene:orderBy "a,-b"`): the connector stores the raw
+  value in a `SortedDocValuesField` (numbers for numeric datatypes), so nothing can
+  transform it — not an analyzer (connector-wide and never applied to sort values),
+  not the property chain. Titles are compared byte by byte; dates sort only through
+  a `valueFilter` that keeps values beginning with a four-digit year
+  (`regex($this, "^[0-9]{4}([^0-9]|$)")`, which ISO dates pass). A sort field must
+  be `multivalued: false` (several values: the first in storage order is kept) and
+  needs a `defaultValue` (`"\"\uffff\""` for text, quoted literal syntax): without it,
+  entities lacking the value sort first, a value removed by the filter is also missing, and an index where *no* entity
+  has the field fails the whole query ("No documents contain that field"). Missing
+  values count as the smallest, hence `sortDate` (default "9999") for ascending and
+  `sortDateDesc` (default "0000") for descending. `datatype: xsd:int` with
+  `ignoreInvalidValues` put "(1800)" first and is not used. Deep offsets are slow
+  either way (2.8 s at offset 600,000); the first pages are not. A merged `$` sort
+  field is a fallback chain: the parts are tried **in definition order** and the first
+  with a value gives the field's one value (`sortTitle$key` before `sortTitle$title`).
+  Its one `defaultValue` must be on the **last** part: on an earlier part it fills the
+  field whenever that part is empty and the later parts are never used (tested on 10.8
+  and 12). A change further along a chain (a work's sort name, read by its expressions)
+  reindexes the dependent documents on commit
 - In a connector definition, a field name with `$` is merged into the part
   before it: all `titles$…` fields are one Lucene field `titles`, so query
   `titles:word`, never `titles$work:word`. Use it to reach one field by several
@@ -543,7 +576,8 @@ unit-tested). Each interaction logs where it happens, with `logEvent` (a no-op o
 session): `EntityEditor` (edit mode, cancel, property add/remove/reorder/language, labels),
 `ObjectPropertyGroup` (relationship added/removed, with the target and section),
 `useEntityMutations` (saved with the property URIs written, save/delete failures),
-`SearchInterface` (searches, mode switch, filters, followed and cleared links, result clicks),
+`SearchInterface` (searches, mode switch, filters, sort order `search_sort_changed`, followed and
+cleared links, result clicks),
 the result components (`search_result_expanded`: a work's expressions, an expression's
 publications, a publication's contents, a collapsed relationship, a note), the graph
 visualization links (`graph_visualization_opened`, editor menu and result icons), and `App`
@@ -765,6 +799,11 @@ cataloguing from one build:
   is neither listed nor affected. A property used in data but not marked active in the profile
   is not listed. The setup wizard leaves the choice out (it needs a database to read). The
   session log records only how many are hidden (`diffPreferences`), never which
+- `showSortKeys` (default off) is an eighth preference outside the styles, carried by
+  `applyPreset` like the two above: it shows the editor's sort key section, a second
+  `DataPropertiesSection` (`title`, `description`, `singleValued`) at the bottom of the
+  form listing `useSortKeyProperties`. Only shown keys are in the save's managed
+  properties (`managedDataProperties`), so hidden keys are never written or removed
 - Hidden fields are not lost: `EntityEditor` offers an "Identifier and labels…"
   dialog from the ⋮ menu whenever either is hidden, and a missing identifier or
   label is generated on save as before.
@@ -786,6 +825,16 @@ The application expects:
   count and load the list on request. `entedit:display false` remains only for the deprecated
   inverses that must not appear at all. Profile reload needed; without it nothing collapses
 - `entedit:valueOrder` predicate (via RDF-star) for multi-value ordering within a property
+- Sort keys: `entedit:P17` sort title, `P18` sort name, `P19` sort date, status
+  `"sort key"` (so the text section does not list them), `entedit:sortKeyFor` naming the
+  classes (work, expression, manifestation) instead of `rdfs:domain`, which would make
+  RDFS infer that an entity with a key is all three classes. Their parent is
+  `rdau:P61166` "has access point for resource" (unconstrained, so no domain): nothing in
+  the app or indexes reads access points, so keys are neither searched nor shown in the
+  results, and each value adds three inferred statements (`P61166`, `P60906`, `P60909`).
+  Not under a title or date property: inference would make them a second title or date
+  that the cards and indexes read. Profile reload needed for the editor section; the
+  connectors read the keys regardless
 - `entedit:linguistic false` on data properties whose values are not natural
   language, which suppresses the language selector for them
 - `entedit:collection true` on genre/form values (`entedit:P02` targets, marked in

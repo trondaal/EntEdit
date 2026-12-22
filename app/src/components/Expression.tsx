@@ -23,7 +23,7 @@ import { useResultDisplay } from "../hooks/useResultDisplay";
 import { useResultLevel } from "../hooks/useResultLevel";
 import { cardBackground } from "../utils/resultColors";
 import { capitalizeFirstLetter, splitSemicolonValues, parseCreators } from "../utils/textFormatters";
-import { RelationshipLines } from "./ResultLines";
+import { RelationshipLines, ResultDate } from "./ResultLines";
 import { getContentTypeIcon, typeIconSx } from "../utils/contentTypeIcons";
 
 interface ExpressionProps {
@@ -112,6 +112,7 @@ const Expression: React.FC<ExpressionProps> = ({
                       ({result.work_title})
                     </Typography>
                   )}
+                  <ResultDate date={result.expression_date} />
                 </Box>
                 <Tooltip title={t("entityEditor:tooltips.copyUri")}>
                   <IconButton
