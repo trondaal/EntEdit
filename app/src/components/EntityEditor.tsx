@@ -36,6 +36,7 @@ import { useTurtleExportQuery } from "../hooks/useTurtleExportQuery";
 import { EntityLabelsProvider, useEntityLabels, type EntityLabelsMap } from "../hooks/useEntityLabels";
 import { PropertyViewContext, usePropertyViewState } from "../hooks/usePropertyView";
 import { useEntityQuery } from "../hooks/useEntityQueries";
+import { useSortKeyProperties } from "../hooks/useSchemaQueries";
 import { useEntityMutations } from "../hooks/useEntityMutations";
 import { useLogging } from "../hooks/useLogging";
 import type { CatalogingPreferences } from "../utils/catalogingStyle";
@@ -45,6 +46,7 @@ import { visibleCount } from "../utils/propertyView";
 // Stable empty map reference to avoid re-rendering context consumers while the
 // batched labels query is in flight or returns no URIs.
 const EMPTY_ENTITY_LABELS: EntityLabelsMap = new Map();
+const NO_PROPERTIES: RdfProperty[] = [];
 
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 
@@ -91,6 +93,19 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     useWEMIProperties(config, classUri, selectedLanguage);
   const { data: agentProperties = [], isLoading: agentPropertiesLoading } =
     useAgentProperties(config, classUri, selectedLanguage);
+
+  // The sort key section (sort title, name, date) when the setting shows it.
+  // Only shown keys are written on save: hidden ones stay as they are.
+  const { data: sortKeyProperties = NO_PROPERTIES } = useSortKeyProperties(
+    config,
+    classUri,
+    selectedLanguage,
+  );
+  const shownSortKeys = preferences.showSortKeys ? sortKeyProperties : NO_PROPERTIES;
+  const managedDataProperties = useMemo(
+    () => (shownSortKeys.length > 0 ? [...properties, ...shownSortKeys] : properties),
+    [properties, shownSortKeys],
+  );
   const { data: relatedWorkProperties = [], isLoading: relatedWorkPropertiesLoading } =
     useRelatedWorkProperties(config, classUri, selectedLanguage);
   const { data: relatedExpressionProperties = [], isLoading: relatedExpressionPropertiesLoading } =
@@ -316,7 +331,7 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     entityData,
     entityLabels,
     existingEntity,
-    properties,
+    properties: managedDataProperties,
     objectPropertyUris,
     onSaveSuccess: handleSaveSuccess,
     onDeleteSuccess: handleDeleteSuccess,
@@ -421,9 +436,11 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
   }, [getGraphUrl, config.url, logEvent, entityUri]);
 
   const getPropertyLabel = useCallback((propertyUri: string) => {
-    const property = properties.find((p) => p.uri === propertyUri);
+    const property =
+      properties.find((p) => p.uri === propertyUri) ??
+      sortKeyProperties.find((p) => p.uri === propertyUri);
     return formatLabel(property?.label, propertyUri);
-  }, [properties]);
+  }, [properties, sortKeyProperties]);
 
   const handleLabelsSave = useCallback((
     labels: Array<{ id: string; value: string; language: string }>,
@@ -776,6 +793,31 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
             />
           ))}
         </EntityLabelsProvider>
+
+        {/* Sort keys: the forms the search sorts by, in a section of their own
+            that a setting shows (utils/searchSort.ts, profile entedit:P17–P19) */}
+        {shownSortKeys.length > 0 && (
+          <>
+          <Divider sx={{ my: 1.5 }} />
+          <DataPropertiesSection
+            entityData={entityData}
+            showInferredMarks={preferences.showInferredMarks}
+            showLanguageTags={false}
+            onUpdateValueLanguage={updatePropertyValueLanguage}
+            properties={shownSortKeys}
+            isEditing={isEditing}
+            classUri={classUri}
+            selectedProperty={selectedProperty}
+            onPropertySelect={handlePropertySelect}
+            onUpdateValue={updatePropertyValue}
+            onRemoveValue={removeDataValue}
+            onReorderValues={reorderPropertyValues}
+            getPropertyLabel={getPropertyLabel}
+            title={t("sections.sortKeys")}
+            singleValued
+          />
+          </>
+        )}
         </PropertyViewContext.Provider>
             </Box>
           </Box>

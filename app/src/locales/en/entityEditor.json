@@ -14,7 +14,8 @@
     "relatedWorks": "Related Works",
     "relatedExpressions": "Related Expressions",
     "relatedManifestations": "Related Manifestations",
-    "identity": "Identity"
+    "identity": "Identity",
+    "sortKeys": "Sort keys"
   },
   "placeholders": {
     "enterUri": "Enter custom URI or leave empty for auto-generation",

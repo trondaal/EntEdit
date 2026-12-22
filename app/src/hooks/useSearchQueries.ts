@@ -31,6 +31,7 @@ import {
   type ManifestationDetail,
   type WorkDetail,
 } from "../utils/wemiQueries";
+import { sortProbe } from "../utils/searchSort";
 import type { SparqlEndpointConfig } from "../types/sparql";
 
 /** Number of search results fetched per page */
@@ -66,10 +67,11 @@ interface Hits {
 }
 
 /**
- * Lucene search for one page of hits, best first. Paging is left to the
- * connector (`lucene:limit`/`lucene:offset`): with SPARQL's ORDER BY/LIMIT
- * every hit of a broad term would be handed over and sorted first.
- * The connector only indexes entities of its own class, so no type check.
+ * Lucene search for one page of hits, best first, or in the order of
+ * `orderBy` (`lucene:orderBy`, see utils/searchSort.ts). Paging and sorting
+ * are left to the connector (`lucene:limit`/`lucene:offset`): with SPARQL's
+ * ORDER BY/LIMIT every hit of a broad term would be handed over and sorted
+ * first. The connector only indexes entities of its own class, so no type check.
  */
 const searchPage = async (
   client: SparqlClient,
@@ -77,6 +79,7 @@ const searchPage = async (
   luceneQuery: string,
   offset: number,
   signal: AbortSignal,
+  orderBy?: string,
 ): Promise<Hits> => {
   const response = await client.query(`
 PREFIX lucene: <http://www.ontotext.com/connectors/lucene#>
@@ -85,7 +88,8 @@ PREFIX inst: <http://www.ontotext.com/connectors/lucene/instance#>
 SELECT ?entity ?score ?total
 WHERE {
     ?search a inst:${index} ;
-        lucene:query "${escapeSparqlLiteral(luceneQuery)}" ;
+        lucene:query "${escapeSparqlLiteral(luceneQuery)}" ;${orderBy ? `
+        lucene:orderBy "${escapeSparqlLiteral(orderBy)}" ;` : ""}
         lucene:limit "${SEARCH_PAGE_SIZE}" ;
         lucene:offset "${offset}" ;
         lucene:totalHits ?total ;
@@ -136,6 +140,7 @@ WHERE {
  * first. Only the text decides: a text that matches but is filtered down to
  * nothing gets no hits, not a looser spelling. A ready-made `luceneText`
  * (e.g. an agent's name as a phrase, `toNameQuery`) is used as it is.
+ * `orderBy` sorts the hits instead of ranking them.
  */
 const findHits = async (
   client: SparqlClient,
@@ -145,10 +150,11 @@ const findHits = async (
   { offset, fuzzy }: SearchPageParam,
   signal: AbortSignal,
   luceneText?: string,
+  orderBy?: string,
 ): Promise<Hits & { fuzzy: boolean }> => {
   const filterClauses = toFilterClauses(filters);
   if (luceneText) {
-    const linked = await searchPage(client, index, combineQuery(luceneText, filterClauses), offset, signal);
+    const linked = await searchPage(client, index, combineQuery(luceneText, filterClauses), offset, signal, orderBy);
     // Nothing at all for a followed link, even without filters: an index
     // without the link fields (connectors not yet recreated) or a work
     // without expressions. Search the label as typed instead.
@@ -157,7 +163,7 @@ const findHits = async (
     }
   }
   const run = (similar: boolean) =>
-    searchPage(client, index, combineQuery(toLuceneQuery(text, { fuzzy: similar }), filterClauses), offset, signal);
+    searchPage(client, index, combineQuery(toLuceneQuery(text, { fuzzy: similar }), filterClauses), offset, signal, orderBy);
   const hits = await run(fuzzy);
   if (hits.total > 0 || fuzzy || offset > 0 || !hasFuzzyTerms(text)) {
     return { ...hits, fuzzy };
@@ -242,16 +248,18 @@ export const useSearchExpressions = (
   filters: SearchFilters = {},
   /** Ready-made Lucene query used instead of `query` (see `findHits`) */
   luceneText?: string,
+  /** `lucene:orderBy` for a sorted search (`toOrderBy`); ranked without */
+  orderBy?: string,
 ) => {
   const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
-    queryKey: ["searchExpressions", config.url, query, language, normalized, luceneText],
+    queryKey: ["searchExpressions", config.url, query, language, normalized, luceneText, orderBy],
     queryFn: async ({ pageParam, signal }): Promise<SearchPage<ExpressionSearchResult>> => {
       if (!hasCriteria(query, normalized)) {
         return EMPTY;
       }
       const client = new SparqlClient(config);
-      const { uris, scores, total, fuzzy } = await findHits(client, "expressionsIndex", query, normalized, pageParam, signal, luceneText);
+      const { uris, scores, total, fuzzy } = await findHits(client, "expressionsIndex", query, normalized, pageParam, signal, luceneText, orderBy);
       if (uris.length === 0) return { results: [], total, fuzzy };
 
       const details = await client.query(
@@ -358,16 +366,18 @@ export const useSearchManifestations = (
   filters: SearchFilters = {},
   /** Ready-made Lucene query used instead of `query` (see `findHits`) */
   luceneText?: string,
+  /** `lucene:orderBy` for a sorted search (`toOrderBy`); ranked without */
+  orderBy?: string,
 ) => {
   const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
-    queryKey: ["searchManifestations", config.url, query, language, normalized, luceneText],
+    queryKey: ["searchManifestations", config.url, query, language, normalized, luceneText, orderBy],
     queryFn: async ({ pageParam, signal }): Promise<SearchPage<ManifestationSearchResult>> => {
       if (!hasCriteria(query, normalized)) {
         return EMPTY;
       }
       const client = new SparqlClient(config);
-      const { uris, total, fuzzy } = await findHits(client, "manifestationsIndex", query, normalized, pageParam, signal, luceneText);
+      const { uris, total, fuzzy } = await findHits(client, "manifestationsIndex", query, normalized, pageParam, signal, luceneText, orderBy);
       if (uris.length === 0) return { results: [], total, fuzzy };
 
       const scope = manifestationScope(uris);
@@ -395,16 +405,18 @@ export const useSearchWorks = (
   filters: SearchFilters = {},
   /** Ready-made Lucene query used instead of `query` (see `findHits`) */
   luceneText?: string,
+  /** `lucene:orderBy` for a sorted search (`toOrderBy`); ranked without */
+  orderBy?: string,
 ) => {
   const normalized = normalizeFilters(filters);
   return useInfiniteQuery({
-    queryKey: ["searchWorks", config.url, query, language, normalized, luceneText],
+    queryKey: ["searchWorks", config.url, query, language, normalized, luceneText, orderBy],
     queryFn: async ({ pageParam, signal }): Promise<SearchPage<WorkSearchResult>> => {
       if (!hasCriteria(query, normalized)) {
         return EMPTY;
       }
       const client = new SparqlClient(config);
-      const { uris, total, fuzzy } = await findHits(client, "worksIndex", query, normalized, pageParam, signal, luceneText);
+      const { uris, total, fuzzy } = await findHits(client, "worksIndex", query, normalized, pageParam, signal, luceneText, orderBy);
       if (uris.length === 0) return { results: [], total, fuzzy };
 
       const details = await client.query(buildWorkDetailQuery(workScope(uris), language), { signal });
@@ -417,3 +429,38 @@ export const useSearchWorks = (
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 };
+
+/**
+ * Whether an index can sort: true when a query sorting on all its sort fields
+ * succeeds. Connectors created before the sort fields existed refuse such a
+ * query ("No documents contain that field"); the search then stays ranked and
+ * offers no sort menu. One cheap query (one hit) per index and endpoint.
+ */
+export const useSortAvailable = (config: SparqlEndpointConfig, index: SearchIndex) =>
+  useQuery({
+    queryKey: ["sortAvailable", config.url, index],
+    queryFn: async ({ signal }): Promise<boolean> => {
+      try {
+        await new SparqlClient(config).query(`
+PREFIX lucene: <http://www.ontotext.com/connectors/lucene#>
+PREFIX inst: <http://www.ontotext.com/connectors/lucene/instance#>
+
+SELECT ?entity
+WHERE {
+    ?search a inst:${index} ;
+        lucene:query "*:*" ;
+        lucene:orderBy "${sortProbe(index)}" ;
+        lucene:limit "1" ;
+        lucene:entities ?entity .
+}
+`, { signal });
+        return true;
+      } catch (error) {
+        if (signal.aborted) throw error;
+        return false;
+      }
+    },
+    enabled: !!config.url,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });

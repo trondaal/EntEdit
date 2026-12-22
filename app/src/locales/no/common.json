@@ -95,6 +95,20 @@
     "expressions": "Uttrykk",
     "expressionsCount": "Uttrykk ({{count}})",
     "foundCount": "{{count, number}} funnet",
+    "sortBy": "Sorter etter",
+    "sort": {
+      "relevance": "Beste treff",
+      "relevanceHelp": "Nærmest søkeordene dine først",
+      "relevanceNeedsText": "Krever søkeord",
+      "title": "Tittel",
+      "titleHelp": "A–Å etter sorteringstittel eller tittel",
+      "creator": "Opphav",
+      "creatorHelp": "A–Å etter sorteringsnavn eller første opphav",
+      "newest": "Nyeste først",
+      "newestHelp": "Etter sorteringsdato eller dato, nyeste først",
+      "oldest": "Eldste først",
+      "oldestHelp": "Etter sorteringsdato eller dato, eldste først"
+    },
     "enterSearchQuery": "Skriv inn et søk eller velg filtre for å finne innhold",
     "enterSearchQueryManifestations": "Skriv inn et søk eller velg filtre for å finne utgivelser",
     "enterSearchQueryWorks": "Skriv inn et søk eller velg filtre for å finne verk",
@@ -251,7 +265,7 @@
     "recordedItem4": "Hvilke egenskaper du redigerer (ikke verdiene) og i hvilken rekkefølge",
     "recordedItem5": "Hvordan du kobler entiteter med relasjoner",
     "recordedItem6": "Grafvisualiseringene du åpner",
-    "recordedItem7": "Hvordan du bruker søkegrensesnittet: søketekstene du skriver, filtrene du velger, lenkene du følger",
+    "recordedItem7": "Hvordan du bruker søkegrensesnittet: søketekstene du skriver, filtrene du velger, rekkefølgen du sorterer etter, lenkene du følger",
     "recordedItem8": "Hvordan redigeringsvinduet er konfigurert, og endringer i innstillingene",
     "whatIsNotRecorded": "Hva registreres IKKE:",
     "notRecordedItem1": "Passord, påloggingsdetaljer eller personlig informasjon",
@@ -287,7 +301,9 @@
     "relationshipsAllShown": "alle vises",
     "relationshipsHidden": "{{count}} skjult",
     "relationshipsChoose": "Velg…",
-    "relationshipsNote": "Å skjule en relasjon utelater den bare fra søkeresultatene; ingenting endres i databasen."
+    "relationshipsNote": "Å skjule en relasjon utelater den bare fra søkeresultatene; ingenting endres i databasen.",
+    "showSortKeys": "Vis seksjonen for sorteringsnøkler i redigeringsvinduet",
+    "showSortKeysNote": "Sorteringstittel, sorteringsnavn og sorteringsdato: formene søket sorterer etter. Skjulte nøkler beholdes."
   },
   "relationshipChoice": {
     "title": "Relasjoner i søkeresultatene",

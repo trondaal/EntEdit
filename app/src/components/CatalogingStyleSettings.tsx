@@ -179,6 +179,25 @@ const CatalogingStyleSettings: React.FC<CatalogingStyleSettingsProps> = ({
         }
       />
 
+      {/* Also a display preference of its own: the editor's sort key section. */}
+      <FormControlLabel
+        sx={{ mt: 1.5, pt: 1.5, borderTop: 1, borderColor: "divider", width: "100%" }}
+        control={
+          <Checkbox
+            checked={preferences.showSortKeys}
+            onChange={(event) => toggle("showSortKeys")(event.target.checked)}
+          />
+        }
+        label={
+          <Box>
+            <Typography variant="body2">{t("catalogingStyle.showSortKeys")}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {t("catalogingStyle.showSortKeysNote")}
+            </Typography>
+          </Box>
+        }
+      />
+
       {/* Also a display preference of its own: which relationships the search results show. */}
       {onOpenRelationships && (
         <Box sx={{ mt: 1.5, pt: 1.5, borderTop: 1, borderColor: "divider" }}>

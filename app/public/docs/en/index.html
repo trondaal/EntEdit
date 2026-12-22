@@ -827,6 +827,30 @@
                 database.
             </div>
 
+            <h4 id="sort-keys">Sort keys</h4>
+            <p>
+                The search sorts by title, creator and date as they are
+                recorded, and a recorded form does not always sort well: a title
+                beginning with an article (<em>The Hobbit</em> under T), a name
+                form, a date such as <code>[2008]</code>. A
+                <strong>sort key</strong> gives the form to sort by instead:
+                <em>sort title</em> (<code>Hobbit, The</code>), <em>sort
+                name</em> (<code>Tolkien, J. R. R.</code>) and <em>sort
+                date</em> (<code>2008</code>, beginning with the year). Works,
+                Expressions and Manifestations can have one of each. They are
+                used only for sorting: they are not searched and not shown in
+                the results. Without a key the search uses the ordinary value;
+                an Expression without a sort name takes its Work's, and a
+                Manifestation that of the Expression or Work it contains.
+            </p>
+            <p>
+                Sort keys have a section of their own at the bottom of the
+                form, which is hidden until you tick <em>Show the sort key
+                section in the editor</em> in the settings. Hiding it changes
+                nothing in the data: keys already given are kept and still
+                used. A changed key reaches the search as soon as it is saved.
+            </p>
+
             <h3 id="more-actions">4.3 More actions menu</h3>
 
             <p>
@@ -1014,6 +1038,34 @@
                 contains at least one German Expression. The two searches
                 keep their filters separately.
             </p>
+            <p>
+                <strong>Sort by</strong>, above the results, sets their order.
+                <em>Best match</em> puts the results that match your search
+                words most closely first; it is the order you get when you
+                search. With only filters there are no words to match, so every
+                result would score the same; the list is then shown by title,
+                and <em>Best match</em> is greyed out until you type a word.
+                <em>Title</em> sorts A–Z by the title as it is recorded (title
+                proper for publications; an Expression without a title of its own
+                by its Work's title), letter by letter: titles in quotation marks
+                come first, and titles beginning with a small or accented letter,
+                or with Æ, Ø or Å, come after Z.
+                <em>Creator</em> sorts by the first creator recorded for the
+                Work, in any creator role — author, director, compiler — by
+                their preferred name; a publication takes the creator of a Work
+                it contains, so an anthology is placed under one of its authors.
+                <em>Newest first</em> and <em>Oldest first</em> sort by the date
+                of the Manifestation, Expression or Work, which is shown beside
+                the title. Only a date that begins with the year sorts by date
+                (<code>1985</code>, <code>1985-05-21</code>,
+                <code>1986, c1985</code>); one written otherwise, such as
+                <code>[2008]</code> or <code>cop. 2010</code>, counts as no
+                date. Where a title, name or date sorts badly, give the entity a
+                <a href="#sort-keys">sort key</a>: the search then uses it
+                instead. Results without a value come last in every order, and
+                results that share a creator or date follow each other by
+                title. Each search keeps its own order.
+            </p>
 
             <h3 id="refreshing-data">4.5 Refreshing data</h3>
 
@@ -1053,7 +1105,7 @@
                 <li>Which properties you edit (not their values) and in what order</li>
                 <li>How you connect entities with relationships</li>
                 <li>The graph visualizations you open</li>
-                <li>How you use the search interface: search texts you type, filters you choose, the links you follow</li>
+                <li>How you use the search interface: search texts you type, filters you choose, the order you sort by, the links you follow</li>
                 <li>How the editing window is configured, and changes to its settings</li>
             </ul>
             <p>
