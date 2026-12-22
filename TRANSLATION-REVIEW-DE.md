@@ -151,10 +151,9 @@ These have no source vocabulary and were written to match the RDA German style
   *gedruckte Titel und Autorenangaben*. *Verfasserangaben* would be closer to
   cataloguing usage; which is clearer?
 - **Sorting the search results.** The *Sort by* menu is *Sortieren nach* with
-  *Beste Treffer*, *Titel*, *Urheber*, *Neueste zuerst*, *Älteste zuerst*.
-  *Urheber* stands for any creator role (author, director, compiler); RDA's
-  *geistige Schöpferin/geistiger Schöpfer* is too long for a menu, and
-  *Verfasser* too narrow. Is *Urheber* right, or would *Verantwortliche* or
-  *Person/Körperschaft* read better? The sort keys are *Sortiertitel*,
+  *Beste Treffer*, *Titel*, *Schöpferin/Schöpfer*, *Neueste zuerst*, *Älteste
+  zuerst*. The creator order follows RDA's *geistige Schöpferin/geistiger
+  Schöpfer*, shortened for the menu; it covers every creator role (author,
+  director, compiler), so *Verfasser* would be too narrow. The sort keys are *Sortiertitel*,
   *Sortiername*, *Sortierdatum* (together *Sortierschlüssel*); a cataloguer may
   know the idea as *Ordnungsform* or *Sortierform* instead.
