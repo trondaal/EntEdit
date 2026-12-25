@@ -1,0 +1,43 @@
+name: Checks
+
+# Lint, tests and build of the web app, on every pull request and every push to main.
+# Nothing is published from here: Docker images are released by hand (ADVANCED.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run of the previous one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # as in app/Dockerfile
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # The later steps run even if an earlier one failed, so one run shows every problem
+      - id: lint
+        run: npm run lint
+      - if: ${{ !cancelled() && steps.lint.conclusion != 'skipped' }}
+        run: npm test
+      - if: ${{ !cancelled() && steps.lint.conclusion != 'skipped' }}
+        run: npm run build

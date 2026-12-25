@@ -187,6 +187,9 @@ npm run lint     # ESLint
 npm test         # Vitest suite
 ```
 
+GitHub runs the lint, the tests and the build on every pull request and
+every push to `main` ([checks.yml](.github/workflows/checks.yml)). Nothing is published.
+
 ## Self-hosting EntEdit and GraphDB
 
 ### Before putting it on a shared server

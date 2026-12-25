@@ -10,6 +10,10 @@ Run from the `app/` directory:
 - `npm run build` - Build for production (runs TypeScript check first)
 - `npm run lint` - Run ESLint
 - `npm run preview` - Preview production build
+- `npm test` - Run the Vitest suite
+
+GitHub Actions (`.github/workflows/checks.yml`) runs lint, tests and build on every pull
+request and push to `main`, with the Node version of `app/Dockerfile` (change both together).
 
 No local GraphDB? Mock `window.fetch` in the browser to test UI with fake SPARQL
 JSON responses — match on the *first* `SELECT` keyword's clause only, not the
