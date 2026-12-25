@@ -89,6 +89,31 @@ export const createSchemaLabelFragment = (
 };
 
 /**
+ * A FILTER that keeps only the best label of `subject`: one in the first of `languages`
+ * it has a label in ("" is no language tag). For patterns that need a label and must not
+ * bind another variable, or that sit in a query GraphDB would evaluate for the whole
+ * repository if the choice were made with nested OPTIONALs (see `wemiQueries.ts`).
+ *
+ * @param subject - The SPARQL variable whose `rdfs:label` is bound (e.g. "?genre")
+ * @param label - The variable the label is bound to (e.g. "?genre_label")
+ * @param languages - Language tags in order of preference
+ */
+export const bestLabelFilter = (
+  subject: string,
+  label: string,
+  languages: readonly string[],
+): string => {
+  const quoted = [...new Set(languages)].map((language) => `"${language}"`);
+  const choices = quoted.map((language, i) => {
+    const own = `LANG(${label}) = ${language}`;
+    if (i === 0) return own;
+    const better = `${label}_better`;
+    return `(${own} && NOT EXISTS { ${subject} rdfs:label ${better} . FILTER(LANG(${better}) IN (${quoted.slice(0, i).join(", ")})) })`;
+  });
+  return `FILTER(${choices.join(" || ")})`;
+};
+
+/**
  * Determines the fallback language based on the primary language: English for
  * every language except English itself, which falls back to Norwegian (the
  * other language the bundled vocabularies label throughout). German therefore

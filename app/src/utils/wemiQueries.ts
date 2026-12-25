@@ -16,7 +16,12 @@
  */
 import { escapeSparqlLiteral, sanitizeSparqlUri } from "./labelUtils";
 import { SPARQL_SEP } from "./textFormatters";
-import { createLanguageFallbackFragment, getFallbackLanguage, notDeprecated } from "./sparqlFragments";
+import {
+  bestLabelFilter,
+  createLanguageFallbackFragment,
+  getFallbackLanguage,
+  notDeprecated,
+} from "./sparqlFragments";
 import type { SparqlResult } from "../types/sparql";
 
 const uriList = (uris: string[]): string =>
@@ -88,6 +93,14 @@ PREFIX rdamo: <http://rdaregistry.info/Elements/m/object/>
 PREFIX entedit: <http://oslomet.no/abi/vocab#>
 `;
 
+/** Label of a relationship: the chosen language, else English, like everywhere in the schema. */
+const relationshipLabelFilter = (property: string, label: string, lang: string): string =>
+  bestLabelFilter(property, label, [lang, "en"]);
+
+/** Label of a concept or an entity: the chosen language, no language, the fallback language. */
+const labelFilter = (subject: string, label: string, lang: string): string =>
+  bestLabelFilter(subject, label, [lang, "", getFallbackLanguage(lang)]);
+
 /**
  * Agents related to `?entity` in either direction, grouped per result row
  * (`?key`) and relationship label: "label ‡ name ‖ uri † name ‖ uri". An
@@ -104,14 +117,15 @@ const agentsSubquery = (entity: string, key: string, scope: string, lang: string
                 ?${entity} ?relationship ?agent .
                 ?agent rdaad:P50413 ?agent_name .
                 ?relationship rdfs:label ?${entity}_agent_relationship_label .
+                ${relationshipLabelFilter("?relationship", `?${entity}_agent_relationship_label`, lang)}
             } UNION {
                 ?agent ?relationship ?${entity} .
                 ?agent rdaad:P50413 ?agent_name .
                 ?inverse owl:inverseOf ?relationship .
                 ${notDeprecated("?inverse")}
                 ?inverse rdfs:label ?${entity}_agent_relationship_label .
+                ${relationshipLabelFilter("?inverse", `?${entity}_agent_relationship_label`, lang)}
             }
-            FILTER(LANG(?${entity}_agent_relationship_label) = "${lang}")
         }
         GROUP BY ?${key} ?${entity}_agent_relationship_label
     }`;
@@ -130,8 +144,10 @@ const agentsSubquery = (entity: string, key: string, scope: string, lang: string
  * recognise them (`utils/relationshipFilter.ts`).
  *
  * The target title is the `rdfs:label` in the chosen language, else the
- * untagged one, sampled per target first — a target with two untagged labels
- * (stale data) would otherwise be listed twice.
+ * untagged one, the one in the fallback language, any other, and for a target
+ * without a label its URI (which `parseRelationships` shortens), so that a stored
+ * relationship is never left out. It is sampled per target first — a target with two
+ * untagged labels (stale data) would otherwise be listed twice.
  */
 const relationshipsSubquery = (
   entity: string,
@@ -158,13 +174,14 @@ const relationshipsSubquery = (
                     ${notDeprecated("?shown")}
                 }
                 ?shown rdfs:label ?${entity}_relationship_label .
-                FILTER(LANG(?${entity}_relationship_label) = "${lang}")
+                ${relationshipLabelFilter("?shown", `?${entity}_relationship_label`, lang)}
                 FILTER NOT EXISTS { ?shown entedit:display false }
                 FILTER NOT EXISTS { ?shown entedit:collapse true }
                 OPTIONAL { ?target rdfs:label ?label_lang . FILTER(LANG(?label_lang) = "${lang}") }
                 OPTIONAL { ?target rdfs:label ?label_none . FILTER(LANG(?label_none) = "") }
-                BIND(COALESCE(?label_lang, ?label_none) AS ?target_title_raw)
-                FILTER(BOUND(?target_title_raw))
+                OPTIONAL { ?target rdfs:label ?label_fallback . FILTER(LANG(?label_fallback) = "${getFallbackLanguage(lang)}") }
+                OPTIONAL { ?target rdfs:label ?label_any }
+                BIND(COALESCE(?label_lang, ?label_none, ?label_fallback, ?label_any, STR(?target)) AS ?target_title_raw)
                 BIND(STR(?shown) AS ?${entity}_relationship_property)
             }
             GROUP BY ?${key} ?${entity}_relationship_label ?${entity}_relationship_property ?target
@@ -205,7 +222,7 @@ const collapsedRelationshipsSubquery = (
             }
             ?shown entedit:collapse true .
             ?shown rdfs:label ?${entity}_collapsed_label .
-            FILTER(LANG(?${entity}_collapsed_label) = "${lang}")
+            ${relationshipLabelFilter("?shown", `?${entity}_collapsed_label`, lang)}
             FILTER NOT EXISTS { ?shown entedit:display false }
             BIND(STR(?shown) AS ?${entity}_collapsed_property)
         }
@@ -250,7 +267,12 @@ OFFSET ${offset}
 `;
 };
 
-/** Label of a linked concept in the chosen language; `link` binds `?subject`. */
+/**
+ * Label of a linked concept; `link` binds `?subject`. A concept without a label in the
+ * chosen language (genres have no German ones) is shown with another, as in the filter
+ * panel. The choice is a FILTER, not nested OPTIONALs: those are evaluated for the whole
+ * repository (see the work blocks in `buildExpressionDetailQuery`).
+ */
 const conceptLabel = (
   subject: string,
   property: string,
@@ -263,7 +285,7 @@ const conceptLabel = (
         ${link}
         ?${subject} ${property} ?${concept} .
         ?${concept} rdfs:label ?${label} .
-        FILTER(LANG(?${label}) = "${lang}")
+        ${labelFilter(`?${concept}`, `?${label}`, lang)}
     }`;
 
 /**
@@ -406,7 +428,7 @@ WHERE {
     OPTIONAL { ?work rdawd:P10219 ?workdate }
     OPTIONAL {
         ?work rdfs:label ?worklabel .
-        FILTER(LANG(?worklabel) = "${lang}" || LANG(?worklabel) = "")
+        ${labelFilter("?work", "?worklabel", lang)}
     }
     ${conceptLabel("work", "entedit:P01", "workcategory", "workcategory_label", lang)}
     ${conceptLabel("work", "entedit:P02", "genre_entity", "genre_label", lang)}

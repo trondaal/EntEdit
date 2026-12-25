@@ -94,3 +94,13 @@ describe("parseRelationships", () => {
     ]);
   });
 });
+
+describe("parseRelationships, a target without a label", () => {
+  it("shortens the URI that stands in for the title", () => {
+    const target = "http://example.org/work/w42";
+    const [group] = parseRelationships(
+      `has part ${SPARQL_SEP.LABEL} http://example.org/p ${SPARQL_SEP.PROPERTY} ${target}${SPARQL_SEP.URI}${target}`,
+    );
+    expect(group.titles).toEqual([{ title: "w42", uri: target }]);
+  });
+});

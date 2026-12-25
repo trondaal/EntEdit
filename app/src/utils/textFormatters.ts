@@ -1,6 +1,7 @@
 /**
  * Shared text formatting utilities used across manifestation and expression components.
  */
+import { extractUriFragment } from "./labelUtils";
 
 /**
  * Separator characters for structured strings built with SPARQL GROUP_CONCAT/CONCAT
@@ -141,7 +142,8 @@ export const parseRelationships = (relationshipString: string | undefined): Rela
       const title = parts[0]?.trim();
       const uri = parts[1]?.trim();
       if (title) {
-        titles.push({ title, uri });
+        // A target without a label comes with its URI as title
+        titles.push({ title: title === uri ? extractUriFragment(uri) : title, uri });
       }
     });
 

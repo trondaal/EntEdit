@@ -211,3 +211,23 @@ describe("the property of an inline relationship line", () => {
     expect(query).toContain("?work_relationship_property");
   });
 });
+
+describe("labels in another language than the chosen one", () => {
+  const query = buildWorkDetailQuery(workScope(["http://example.org/w1"]), "de");
+
+  it("falls back for genres and work categories, which have no German labels", () => {
+    expect(query).toContain('LANG(?genre_label) = "en" && NOT EXISTS');
+    expect(query).toContain('LANG(?workcategory_label) = "en" && NOT EXISTS');
+  });
+
+  it("falls back for relationship names, so their lines do not disappear", () => {
+    expect(query).toContain('LANG(?work_relationship_label) = "en" && NOT EXISTS');
+    expect(query).toContain('LANG(?work_agent_relationship_label) = "en" && NOT EXISTS');
+    expect(query).toContain('LANG(?work_collapsed_label) = "en" && NOT EXISTS');
+  });
+
+  it("never leaves out a related entity for want of a label", () => {
+    expect(query).toContain("COALESCE(?label_lang, ?label_none, ?label_fallback, ?label_any, STR(?target))");
+    expect(query).not.toContain("BOUND(?target_title_raw)");
+  });
+});
