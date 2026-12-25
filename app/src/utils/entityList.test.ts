@@ -5,12 +5,31 @@ import {
   buildPageLabelsQuery,
   isBuilt,
   isIndexedClass,
+  keepForSameClass,
   toEntityQuery,
   toLabelQuery,
   withLabels,
 } from "./entityList";
 
 const WORK = "http://rdaregistry.info/Elements/c/C10001";
+
+describe("keepForSameClass", () => {
+  const URL = "http://localhost:7200/repositories/EntEdit";
+  const key = (url: string, classUri: string) => ({
+    queryKey: ["entities-by-class-infinite", url, classUri, "en", "dra", true],
+  });
+
+  it("keeps the list while the filter or language of the same class changes", () => {
+    expect(keepForSameClass(URL, WORK)(["a"], key(URL, WORK))).toEqual(["a"]);
+  });
+
+  it("drops the list of another class or another database", () => {
+    const person = "http://rdaregistry.info/Elements/c/C10004";
+    expect(keepForSameClass(URL, person)(["a"], key(URL, WORK))).toBeUndefined();
+    expect(keepForSameClass(URL, WORK)(["a"], key("http://other", WORK))).toBeUndefined();
+    expect(keepForSameClass(URL, WORK)(undefined, undefined)).toBeUndefined();
+  });
+});
 
 describe("toLabelQuery", () => {
   it("requires every word and leaves the last one open", () => {

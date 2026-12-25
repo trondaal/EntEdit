@@ -282,7 +282,7 @@
     "orphanTitle": "Ungespeicherte Aufzeichnung gefunden",
     "orphanDescription": "Eine frühere Aufzeichnung wurde nicht abgeschlossen (vielleicht wurde der Browser geschlossen). Möchten Sie sie wiederherstellen und die Daten herunterladen oder verwerfen?",
     "orphanRecover": "Wiederherstellen und herunterladen",
-    "orphanDiscard": "Verwerfen"
+    "discard": "Verwerfen"
   },
   "catalogingStyle": {
     "title": "Katalogisierungsstil",

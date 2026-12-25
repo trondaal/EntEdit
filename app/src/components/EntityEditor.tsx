@@ -578,7 +578,7 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
-        requestSave();
+        if (!e.repeat) requestSave(); // holding the keys down is one save
       }
     };
     window.addEventListener("keydown", handler);

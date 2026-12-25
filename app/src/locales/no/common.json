@@ -282,7 +282,7 @@
     "orphanTitle": "Ulagret opptak funnet",
     "orphanDescription": "Et tidligere opptak ble ikke fullført (nettleseren kan ha blitt lukket). Vil du gjenopprette det og laste ned dataene, eller forkaste det?",
     "orphanRecover": "Gjenopprett og last ned",
-    "orphanDiscard": "Forkast"
+    "discard": "Forkast"
   },
   "catalogingStyle": {
     "title": "Katalogiseringsstil",

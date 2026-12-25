@@ -43,6 +43,22 @@ export interface DesiredTerm extends RdfTerm {
   order: number;
 }
 
+/**
+ * The `rdf:type` statements a save should leave behind. A new entity gets the class it is
+ * created in. An existing one keeps exactly the types it has: the editor does not edit
+ * them, and the class it was opened from says how it was found, not what it is.
+ */
+export const typeTerms = (
+  isNew: boolean,
+  classUri: string,
+  snapshot: StoredTerm[],
+): DesiredTerm[] =>
+  isNew
+    ? [{ property: RDF_TYPE, value: classUri, isUri: true, order: 0 }]
+    : distinctTerms(snapshot.filter((term) => term.property === RDF_TYPE)).map(
+        ({ property, value, order }, index) => ({ property, value, isUri: true, order: order ?? index }),
+      );
+
 export interface BuildEntityUpdateArgs {
   entityUri: string;
   /** All explicitly asserted triples of the entity, as loaded. */

@@ -15,6 +15,7 @@ import {
   pruneDuplicateValues,
   normalizeNewLiterals,
   distinctTerms,
+  typeTerms,
 } from "./entityUpdate";
 
 const WORK = "http://viaf.org/viaf/214012164";
@@ -43,6 +44,45 @@ const desiredWork: DesiredTerm[] = [
   { property: TITLE, value: "No country for old men", order: 0 },
   { property: TITLE, value: "Ingen land for gamle menn", lang: "no", order: 1 },
 ];
+
+describe("typeTerms", () => {
+  const CLASS_PERSON = "http://rdaregistry.info/Elements/c/C10004";
+  const FOAF_PERSON = "http://xmlns.com/foaf/0.1/Person";
+  const type = (value: string, more = {}): StoredTerm => ({
+    property: RDF_TYPE,
+    value,
+    isUri: true,
+    graph: EXAMPLES,
+    ...more,
+  });
+  const save = (snapshot: StoredTerm[], classUri: string) =>
+    buildEntityUpdate({
+      entityUri: WORK,
+      snapshot,
+      desired: typeTerms(false, classUri, snapshot),
+      managedProperties: managed,
+      annotationSyntax: "rdf-star",
+      targetGraph: EXAMPLES,
+    });
+
+  it("gives a new entity the class it is created in", () => {
+    expect(typeTerms(true, CLASS_WORK, [])).toEqual([
+      { property: RDF_TYPE, value: CLASS_WORK, isUri: true, order: 0 },
+    ]);
+  });
+
+  it("does not add the class an existing entity was opened from", () => {
+    expect(save([type(CLASS_WORK)], CLASS_PERSON)).toBe("");
+  });
+
+  it("leaves several types alone, in whatever order and graph they are stored", () => {
+    expect(save([type(FOAF_PERSON), type(CLASS_PERSON)], CLASS_PERSON)).toBe("");
+    expect(
+      save([type(CLASS_PERSON), type(CLASS_PERSON, { graph: undefined }), type(FOAF_PERSON)], CLASS_PERSON),
+    ).toBe("");
+    expect(save([type(FOAF_PERSON, { order: 1 }), type(CLASS_PERSON, { order: 0 })], CLASS_PERSON)).toBe("");
+  });
+});
 
 describe("buildEntityUpdate", () => {
   it("writes nothing when the form matches what is stored (D1, D2, D3)", () => {

@@ -87,9 +87,9 @@ export const LoggingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setIsRecording(false);
     setSessionDuration(0);
 
-    // Remove backup
+    // Keep the finished session until it is downloaded or discarded (`discardStoredSession`)
     try {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     } catch {
       // ignore
     }
@@ -123,15 +123,15 @@ export const LoggingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (!stored) return null;
       const session = JSON.parse(stored) as LogSession;
-      session.endedAt = new Date().toISOString();
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      // Stopped but never downloaded: it already has its end time
+      session.endedAt ??= new Date().toISOString();
       return session;
     } catch {
       return null;
     }
   }, []);
 
-  const discardOrphanedSession = useCallback(() => {
+  const discardStoredSession = useCallback(() => {
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
@@ -150,7 +150,7 @@ export const LoggingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         getSession,
         hasOrphanedSession,
         recoverOrphanedSession,
-        discardOrphanedSession,
+        discardStoredSession,
       }}
     >
       {children}

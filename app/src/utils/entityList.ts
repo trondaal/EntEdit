@@ -24,6 +24,17 @@ export const INDEXED_CLASSES: ReadonlySet<string> = new Set(
   ),
 );
 
+/**
+ * `placeholderData` for the entity lists and counts: while a new filter or language loads,
+ * the previous list stays on screen, but never one of another class (or database). Its
+ * entities would be listed, and could be opened and saved, as the class now selected.
+ * The query keys begin [name, endpoint, class].
+ */
+export const keepForSameClass =
+  (endpointUrl: string, classUri: string) =>
+  <T>(previous: T | undefined, query?: { queryKey: readonly unknown[] }): T | undefined =>
+    query?.queryKey[1] === endpointUrl && query.queryKey[2] === classUri ? previous : undefined;
+
 export const isIndexedClass = (classUri: string): boolean => INDEXED_CLASSES.has(classUri);
 
 /**

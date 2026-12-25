@@ -27,6 +27,7 @@ import {
   type RemovedRelation,
   RDF_TYPE,
   RDFS_LABEL,
+  typeTerms,
   type DesiredTerm,
 } from "../utils/entityUpdate";
 import { invalidateEntityCaches } from "../utils/queryInvalidation";
@@ -124,7 +125,7 @@ export function useEntityMutations({
     existingEntityRef.current = existingEntity;
   }, [existingEntity]);
 
-  const handleSave = useCallback(async () => {
+  const performSave = useCallback(async () => {
     if (!classUri) return; // Don't save if no class is selected
 
     setSaving(true);
@@ -181,11 +182,12 @@ export function useEntityMutations({
         }
       });
 
+      const loaded = existingEntityRef.current;
+      const snapshot = entityUri ? (loaded?.snapshot ?? []) : [];
+
       // Build the terms the form wants to exist. Values that only exist
       // through inference are shown read-only and never written back.
-      const formTerms: DesiredTerm[] = [
-        { property: RDF_TYPE, value: classUri, isUri: true, order: 0 },
-      ];
+      const formTerms: DesiredTerm[] = typeTerms(!entityUri, classUri, snapshot);
 
       const hasUserLabel = entityLabels.some((l) => l.value.trim());
       entityLabels.forEach((label, index) => {
@@ -214,6 +216,7 @@ export function useEntityMutations({
       }
 
       Object.entries(entityData).forEach(([property, values]) => {
+        if (property === RDF_TYPE) return; // see typeTerms
         let order = 0;
         values.forEach((value) => {
           if (!value.value.trim() || value.inferred) return;
@@ -234,8 +237,6 @@ export function useEntityMutations({
       properties.forEach((p) => managedProperties.add(p.uri));
       objectPropertyUris.forEach((uri) => managedProperties.add(uri));
 
-      const loaded = existingEntityRef.current;
-      const snapshot = entityUri ? (loaded?.snapshot ?? []) : [];
       const desired = normalizeNewLiterals(snapshot, formTerms);
       const willWrite = changedProperties(snapshot, desired, managedProperties);
 
@@ -394,6 +395,18 @@ export function useEntityMutations({
     formatMutationError,
     i18n.language,
   ]);
+
+  // One save at a time: Ctrl/Cmd+S reaches this without the Save button's disabled state,
+  // and a second save of a new entity would create it twice, under two generated URIs.
+  // A ref, because `saving` is only updated by the next render. A call during a save gets
+  // the running one, so that "Save and refresh" still waits for it.
+  const runningSaveRef = useRef<Promise<void> | null>(null);
+  const handleSave = useCallback((): Promise<void> => {
+    runningSaveRef.current ??= performSave().finally(() => {
+      runningSaveRef.current = null;
+    });
+    return runningSaveRef.current;
+  }, [performSave]);
 
   const handleDelete = useCallback(async () => {
     if (!entityUri) return;

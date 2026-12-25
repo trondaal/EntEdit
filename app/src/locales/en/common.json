@@ -282,7 +282,7 @@
     "orphanTitle": "Unsaved Recording Found",
     "orphanDescription": "A previous recording session was not completed (the browser may have been closed). Would you like to recover it and download the data, or discard it?",
     "orphanRecover": "Recover & Download",
-    "orphanDiscard": "Discard"
+    "discard": "Discard"
   },
   "catalogingStyle": {
     "title": "Cataloguing style",

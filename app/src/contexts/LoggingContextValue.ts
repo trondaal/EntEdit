@@ -14,7 +14,7 @@ export interface LoggingContextValue {
   getSession: () => LogSession | null;
   hasOrphanedSession: () => boolean;
   recoverOrphanedSession: () => LogSession | null;
-  discardOrphanedSession: () => void;
+  discardStoredSession: () => void;
 }
 
 export const LoggingContext = createContext<LoggingContextValue | null>(null);

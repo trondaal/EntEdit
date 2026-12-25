@@ -298,6 +298,11 @@ single `;`-joined update:
 4. `buildInverseCleanup` removes inverse triples (`owl:inverseOf` in either
    direction) for relationship values the user removed, plus their annotations
 
+An existing entity keeps exactly the `rdf:type`s it is stored with (`typeTerms`); only a new
+one gets the selected class. For the same reason the entity lists never show the previous
+class's entities while the next class loads (`keepForSameClass`). `handleSave` runs one save at a
+time and hands a call made meanwhile the running one.
+
 Unchanged triples produce no operations at all, so language tags, datatypes,
 named graphs and unmanaged properties survive untouched, and a save that
 changes one property cannot clobber another.
@@ -582,7 +587,8 @@ the result components (`search_result_expanded`: a work's expressions, an expres
 publications, a publication's contents, a collapsed relationship, a note), the graph
 visualization links (`graph_visualization_opened`, editor menu and result icons), and `App`
 (refresh, language, settings). Imports and exports are deliberately not logged: they move
-assignments and data in and out rather than being part of working with the entities. A new interaction, tab or dialog needs its event
+assignments and data in and out rather than being part of working with the entities. A stopped session stays in sessionStorage until it is
+downloaded or discarded, and the two dialogs that hold one close through their buttons only. A new interaction, tab or dialog needs its event
 added here and to the consent text (`logging.recordedItem*` in `locales/*/common.json`) and the
 guide's section 4.6. Search texts and an identifier typed for a new entity *are* recorded, as the
 consent says; addresses and credentials are not. Following a link makes its label the

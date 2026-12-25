@@ -38,7 +38,7 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
     stopSession,
     hasOrphanedSession,
     recoverOrphanedSession,
-    discardOrphanedSession,
+    discardStoredSession,
   } = useLogging();
 
   const [consentOpen, setConsentOpen] = useState(false);
@@ -85,6 +85,15 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
     }
   };
 
+  // The log exists only in this browser, so the two dialogs that hold one close through
+  // their buttons alone (no onClose): Escape or a click beside them must not delete it.
+  const closeSubmitDialog = () => {
+    discardStoredSession();
+    setSubmitOpen(false);
+    setCompletedSession(null);
+    setStudentId("");
+  };
+
   const handleDownload = () => {
     if (!completedSession) return;
 
@@ -102,15 +111,7 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
     a.click();
     URL.revokeObjectURL(url);
 
-    setSubmitOpen(false);
-    setCompletedSession(null);
-    setStudentId("");
-  };
-
-  const handleSubmitClose = () => {
-    setSubmitOpen(false);
-    setCompletedSession(null);
-    setStudentId("");
+    closeSubmitDialog();
   };
 
   const handleOrphanRecover = () => {
@@ -123,7 +124,7 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
   };
 
   const handleOrphanDiscard = () => {
-    discardOrphanedSession();
+    discardStoredSession();
     setOrphanDialogOpen(false);
   };
 
@@ -237,7 +238,6 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
       {/* Submit / Download Dialog */}
       <Dialog
         open={submitOpen}
-        onClose={handleSubmitClose}
         maxWidth="sm"
         fullWidth
       >
@@ -277,8 +277,8 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleSubmitClose}>
-            {t("buttons.cancel")}
+          <Button onClick={closeSubmitDialog} color="error">
+            {t("logging.discard")}
           </Button>
           <Button
             onClick={handleDownload}
@@ -293,7 +293,6 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
       {/* Orphaned Session Recovery Dialog */}
       <Dialog
         open={orphanDialogOpen}
-        onClose={handleOrphanDiscard}
         maxWidth="sm"
         fullWidth
       >
@@ -304,8 +303,8 @@ const LoggingControls: React.FC<LoggingControlsProps> = ({
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleOrphanDiscard}>
-            {t("logging.orphanDiscard")}
+          <Button onClick={handleOrphanDiscard} color="error">
+            {t("logging.discard")}
           </Button>
           <Button onClick={handleOrphanRecover} variant="contained">
             {t("logging.orphanRecover")}

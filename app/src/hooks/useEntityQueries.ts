@@ -13,6 +13,7 @@ import {
   buildPageLabelsQuery,
   isBuilt,
   isIndexedClass,
+  keepForSameClass,
   withLabels,
   type ListedEntity,
 } from "../utils/entityList";
@@ -330,7 +331,7 @@ ${createLanguageFallbackFragment("?entity", language, fallbackLanguage, "label",
       return lastPageParam + ENTITIES_PAGE_SIZE;
     },
     enabled: !!config.url && !!classUri && available !== undefined,
-    placeholderData: (prev) => prev,
+    placeholderData: keepForSameClass(config.url, classUri),
   });
 };
 
@@ -388,7 +389,7 @@ ${createLanguageFallbackFragment("?entity", language, fallbackLanguage, "label",
       return parseInt(response.results.bindings[0]?.count?.value || "0", 10);
     },
     enabled: !!config.url && !!classUri && available !== undefined,
-    placeholderData: (prev) => prev,
+    placeholderData: keepForSameClass(config.url, classUri),
   });
 };
 
@@ -494,7 +495,7 @@ ${createLanguageFallbackFragment("?entity", language, fallbackLanguage, "label",
       return lastPageParam + ENTITIES_PAGE_SIZE;
     },
     enabled: !!config.url && !!rangeUri && available !== undefined,
-    placeholderData: (prev) => prev,
+    placeholderData: keepForSameClass(config.url, rangeUri),
   });
 };
 
@@ -555,6 +556,6 @@ ${createLanguageFallbackFragment("?entity", language, fallbackLanguage, "label",
       return parseInt(response.results.bindings[0]?.count?.value || "0", 10);
     },
     enabled: !!config.url && !!rangeUri && available !== undefined,
-    placeholderData: (prev) => prev,
+    placeholderData: keepForSameClass(config.url, rangeUri),
   });
 };
