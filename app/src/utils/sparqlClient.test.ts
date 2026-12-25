@@ -75,6 +75,14 @@ describe("SparqlClient.query", () => {
     expect(headers["Authorization"]).toBe(`Basic ${btoa("u:p")}`);
   });
 
+  it("sends a login with any characters as UTF-8", async () => {
+    const spy = mockFetch(async () => jsonResponse({ results: { bindings: [] } }));
+    await new SparqlClient({ ...config, username: "bjørn", password: "łąka€" }).query("SELECT 1");
+    const { Authorization } = spy.mock.calls[0][1]!.headers as Record<string, string>;
+    const bytes = Uint8Array.from(atob(Authorization.replace("Basic ", "")), (c) => c.charCodeAt(0));
+    expect(new TextDecoder().decode(bytes)).toBe("bjørn:łąka€");
+  });
+
   it.each([
     [401, "unauthorized"],
     [403, "forbidden"],

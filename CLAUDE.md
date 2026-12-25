@@ -245,7 +245,14 @@ EntEdit/
 - `configManager.ts` - localStorage persistence for app configuration
 - `labelUtils.ts` - URI label extraction, formatting, SPARQL escaping
 - `sparqlFragments.ts` - Reusable SPARQL fragments for language fallback
-- `queryInvalidation.ts` - Cache invalidation after mutations
+- `queryInvalidation.ts` - what is loaded again, and when. A save or delete marks everything
+  but the schema stale (only what is on screen is fetched at once), since a title or name can
+  be part of any list, count or result; new schema query keys must be added to
+  `SCHEMA_QUERY_KEYS`. Refresh waits for the answers and rejects if one failed, so it never
+  reports old data as refreshed. Queries are cached by address, not login, so a changed login
+  needs `reloadAfterConnectionChange` (an effect in `App.tsx`); it keeps loaded data on screen
+  so that unsaved edits survive. An import reloads the schema too. Unit-tested
+- `loadError.ts` - why a load failed, as the `loadError.*` text shown by `LoadError`
 - `graphUtils.ts` - Generates GraphDB Workbench visualization URLs from endpoint URL
 - `queryClient.ts` - TanStack Query client setup
 
@@ -322,6 +329,11 @@ entails the link — which for an inferred one lives on the *other* entity. Noth
 is materialized: the inferred value is still never written back. Inferred
 *literals* (from superproperty inference) stay read-only, since no single
 reciprocal statement corresponds to them.
+
+**Baseline:** the form is compared with the version it was filled from (`baseline` in
+`EntityEditor`), never with one fetched while the user was editing: that would hide someone
+else's change from the conflict check. The one exception is the version loaded right after the
+user's own save.
 
 **Conflict detection:** before writing, the properties the save will touch
 (`changedProperties`) are compared with a freshly loaded snapshot
@@ -491,6 +503,12 @@ wherever values are listed:
   up to 4 s and grow with the hits). A field with a selection is counted in its
   own query without its own filter. Work type and genre follow `entedit:P01`/
   `P02`, not their superproperty `P10004`, which would mix the two
+- A label needed in a result card is chosen with `bestLabelFilter` (`sparqlFragments.ts`), never
+  with only `FILTER(LANG(?label) = "de")`: that drops the row, and with it whole creator and
+  relationship lines, when the chosen language has no label. It is one FILTER with
+  `NOT EXISTS`, because nested `OPTIONAL`s are evaluated for the whole repository. A related
+  entity without any label comes with its URI as title (`parseRelationships` shortens it). An
+  agent without a name (`rdaad:P50413`) is still left out of the creator lines
 - A lookup through `owl:inverseOf` can return deprecated properties: RDA lists
   "is prequel to (Deprecated)" (`rdawo:P10195`) as an inverse of "has prequel work"
   next to the live "has sequel work", so a hidden live inverse let the deprecated
@@ -520,6 +538,12 @@ wherever values are listed:
 
 ### UI Patterns
 
+- A failed load is never shown as empty data: lists, the picker, the search results and the editor
+  show `LoadError` (reason and "Try again") when a query failed with nothing loaded
+  (`isLoadingError`, or `error && !data`), and a failed next page shows it under the list, which
+  then stops asking on every scroll. The editor shows no form until the entity and all its
+  property lists are there. Each tab has a `TabErrorBoundary`, so an error in one does not
+  blank the app
 - `ListItemText`'s `secondary` prop renders as `<p>` by default; if secondary
   content nests `Box`/`Typography`/`Chip` (as in `Expression.tsx`'s creators/
   relationships/chips), that's invalid HTML and causes hydration-mismatch
@@ -840,7 +864,9 @@ cataloguing from one build:
   `warnAutoUri`/`warnAutoLabel` preferences, which are still read from
   localStorage and migrated.
 - `?style=classic` / `?style=semantic` overrides the stored preferences for one
-  session, so a class can be given a single link (`applyStyleOverride`).
+  session, so a class can be given a single link (`applyStyleOverride`). Neither it nor
+  `?lang=` is stored when something else is changed in Settings (`mergeChangedPreferences`
+  stores only what the user changed).
 
 ### Ontology Assumptions
 

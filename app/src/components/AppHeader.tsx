@@ -25,6 +25,7 @@ import ExportDialog from "./ExportDialog";
 import ImportDialog from "./ImportDialog";
 import LoggingControls from "./LoggingControls";
 import { isSupportedLanguage } from "../utils/sparqlFragments";
+import { loadErrorReason } from "../utils/loadError";
 
 interface AppHeaderProps {
   config: SparqlEndpointConfig;
@@ -38,7 +39,8 @@ interface AppHeaderProps {
   showLogging?: boolean;
   preferences: CatalogingPreferences;
   isDirty?: boolean;
-  onRefresh?: (saveFirst: boolean) => Promise<void>;
+  /** Resolves to the reason the edits could not be saved first, or null when refreshed */
+  onRefresh?: (saveFirst: boolean) => Promise<string | null>;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({
@@ -64,18 +66,26 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     if (!onRefresh) return;
     setRefreshing(true);
     try {
-      await onRefresh(saveFirst);
-      enqueueSnackbar(t("messages.dataRefreshed"), {
-        variant: "success",
-        autoHideDuration: 3000,
-      });
-      setRefreshDialogOpen(false);
+      const notSaved = await onRefresh(saveFirst);
+      if (notSaved) {
+        enqueueSnackbar(t("messages.refreshNotSaved", { reason: notSaved }), {
+          variant: "error",
+          autoHideDuration: 10000,
+        });
+      } else {
+        enqueueSnackbar(t("messages.dataRefreshed"), {
+          variant: "success",
+          autoHideDuration: 3000,
+        });
+      }
     } catch (error) {
       enqueueSnackbar(
-        t("messages.refreshFailed", { message: (error as Error).message }),
-        { variant: "error" },
+        t("messages.refreshFailed", { message: t(`loadError.${loadErrorReason(error)}`) }),
+        { variant: "error", autoHideDuration: 10000 },
       );
     } finally {
+      // Also after a failure: the editor behind the dialog says what is wrong
+      setRefreshDialogOpen(false);
       setRefreshing(false);
     }
   };

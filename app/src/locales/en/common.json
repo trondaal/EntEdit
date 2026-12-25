@@ -155,7 +155,8 @@
     "switchEntityMessage": "The current entity has unsaved changes. If you continue, they will be discarded.",
     "switchEntityConfirm": "Discard and continue",
     "dataRefreshed": "Data refreshed",
-    "refreshFailed": "Refresh failed: {{message}}"
+    "refreshFailed": "Refresh failed: {{message}}",
+    "refreshNotSaved": "Your changes could not be saved, so the data was not refreshed: {{reason}}"
   },
   "wizard": {
     "steps": {
@@ -331,5 +332,19 @@
     "reset": "Show everything again",
     "done": "Done",
     "visible": "Shown in the results"
+  },
+  "loadError": {
+    "retry": "Try again",
+    "network": "Cannot reach the database. Check that it is running and that the address in Settings is correct.",
+    "unauthorized": "The database requires a username and password. Enter them in Settings.",
+    "forbidden": "The database refused access. Check the login in Settings, or ask whoever runs the database for access.",
+    "tooLarge": "The database ran out of time or memory for this request. Try again, or ask for less, for example with a filter.",
+    "server": "The database reported an error, so the data could not be loaded.",
+    "unknown": "The data could not be loaded."
+  },
+  "tabError": {
+    "title": "Something went wrong here",
+    "message": "This tab could not be shown because of an error. Changes you had not saved in it are lost. The database is not affected.",
+    "reload": "Reload the page"
   }
 }

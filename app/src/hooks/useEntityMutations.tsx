@@ -30,7 +30,7 @@ import {
   typeTerms,
   type DesiredTerm,
 } from "../utils/entityUpdate";
-import { invalidateEntityCaches } from "../utils/queryInvalidation";
+import { invalidateAfterWrite } from "../utils/queryInvalidation";
 import { dataGraphOf, graphForSave } from "../utils/dataGraph";
 import { useLogging } from "./useLogging";
 import { loadEntitySnapshot } from "./useEntityQueries";
@@ -44,8 +44,9 @@ interface UseEntityMutationsParams {
   customEntityUri: string;
   entityData: Record<string, OrderedValue[]>;
   entityLabels: EntityLabel[];
-  /** The server-side snapshot loaded by `useEntityQuery`. Used only to diff
-   * removed object-property values so we can clean up asserted inverse triples. */
+  /** The entity as loaded from the server when the form was filled from it: what the
+   * form is compared with, and what a conflicting change by someone else is detected
+   * against. Not a version fetched later, while the user was editing. */
   existingEntity: LoadedEntity | null | undefined;
   /** Data properties for the current class — used to pick a primary-property
    * fallback label when the user didn't provide any explicit rdfs:label. */
@@ -62,7 +63,8 @@ interface UseEntityMutationsParams {
 }
 
 export interface UseEntityMutationsResult {
-  handleSave: () => Promise<void>;
+  /** Saves the form. Resolves to null when saved, else to the reason it was not. */
+  handleSave: () => Promise<string | null>;
   handleDelete: () => Promise<void>;
   saving: boolean;
   deleting: boolean;
@@ -125,8 +127,13 @@ export function useEntityMutations({
     existingEntityRef.current = existingEntity;
   }, [existingEntity]);
 
-  const performSave = useCallback(async () => {
-    if (!classUri) return; // Don't save if no class is selected
+  const performSave = useCallback(async (): Promise<string | null> => {
+    if (!classUri) return t("messages.selectClass"); // Don't save if no class is selected
+
+    const fail = (message: string): string => {
+      setSaveError(message);
+      return message;
+    };
 
     setSaving(true);
     setSaveError(null);
@@ -142,45 +149,10 @@ export function useEntityMutations({
       if (!entityUri && customEntityUri.trim()) {
         const existing = await findExistingEntity(client, currentEntityUri, i18n.language);
         if (existing) {
-          setSaveError(t("messages.uriInUse", existing));
           logEvent({ type: "entity_save_failed", entityUri: null, classUri, isNew: true, reason: "uri_in_use" });
-          return;
+          return fail(t("messages.uriInUse", existing));
         }
       }
-
-      // Collect all affected entity URIs (entities that are objects in relationships)
-      const affectedEntityUris = new Set<string>();
-
-      // If updating an existing entity, query for all related entities before deletion
-      if (entityUri) {
-        const findRelatedQuery = `
-          SELECT DISTINCT ?relatedEntity WHERE {
-            {
-              <${sanitizeSparqlUri(entityUri)}> ?p ?relatedEntity .
-              FILTER (isIRI(?relatedEntity))
-            }
-            UNION
-            {
-              ?relatedEntity ?p2 <${sanitizeSparqlUri(entityUri)}> .
-            }
-          }
-        `;
-        const relatedEntities = await client.query(findRelatedQuery);
-        relatedEntities.results.bindings.forEach((binding) => {
-          if (binding.relatedEntity?.value) {
-            affectedEntityUris.add(binding.relatedEntity.value);
-          }
-        });
-      }
-
-      // Also collect entity URIs from the new data being saved (object properties only)
-      Object.entries(entityData).forEach(([property, values]) => {
-        if (objectPropertyUris.has(property)) {
-          values.forEach(({ value }) => {
-            if (value.trim()) affectedEntityUris.add(value);
-          });
-        }
-      });
 
       const loaded = existingEntityRef.current;
       const snapshot = entityUri ? (loaded?.snapshot ?? []) : [];
@@ -247,13 +219,6 @@ export function useEntityMutations({
         const current = await loadEntitySnapshot(client, entityUri);
         const conflicts = findConflicts(snapshot, current, willWrite);
         if (conflicts.length > 0) {
-          setSaveError(
-            t("messages.saveConflict", {
-              properties: conflicts
-                .map((uri) => propertyLabel(properties, uri))
-                .join(", "),
-            }),
-          );
           logEvent({
             type: "entity_save_failed",
             entityUri,
@@ -262,7 +227,13 @@ export function useEntityMutations({
             reason: "conflict",
             properties: conflicts,
           });
-          return;
+          return fail(
+            t("messages.saveConflict", {
+              properties: conflicts
+                .map((uri) => propertyLabel(properties, uri))
+                .join(", "),
+            }),
+          );
         }
       }
 
@@ -294,7 +265,6 @@ export function useEntityMutations({
         loadedInferred,
         keptInferred,
       });
-      for (const relation of removedRelations) affectedEntityUris.add(relation.value);
 
       const annotationSyntax = await detectAnnotationSyntax(config);
       const update = [
@@ -315,14 +285,7 @@ export function useEntityMutations({
         await client.update(update);
       }
 
-      // Invalidate caches using utility function
-      invalidateEntityCaches(
-        queryClient,
-        config.url,
-        classUri,
-        entityUri || currentEntityUri,
-        affectedEntityUris,
-      );
+      invalidateAfterWrite(queryClient);
 
       if (!entityUri) {
         if (isRecording) {
@@ -362,8 +325,8 @@ export function useEntityMutations({
         });
         onSaveSuccess({ isNew: false, savedEntityUri: entityUri });
       }
+      return null;
     } catch (error) {
-      setSaveError(formatMutationError(error));
       logEvent({
         type: "entity_save_failed",
         entityUri,
@@ -372,6 +335,7 @@ export function useEntityMutations({
         reason: "error",
         ...(error instanceof SparqlError ? { code: error.code } : {}),
       });
+      return fail(formatMutationError(error));
     } finally {
       setSaving(false);
     }
@@ -400,8 +364,8 @@ export function useEntityMutations({
   // and a second save of a new entity would create it twice, under two generated URIs.
   // A ref, because `saving` is only updated by the next render. A call during a save gets
   // the running one, so that "Save and refresh" still waits for it.
-  const runningSaveRef = useRef<Promise<void> | null>(null);
-  const handleSave = useCallback((): Promise<void> => {
+  const runningSaveRef = useRef<Promise<string | null> | null>(null);
+  const handleSave = useCallback((): Promise<string | null> => {
     runningSaveRef.current ??= performSave().finally(() => {
       runningSaveRef.current = null;
     });
@@ -417,40 +381,13 @@ export function useEntityMutations({
     try {
       const client = new SparqlClient(config);
 
-      // First, find all related entities before deletion so we can invalidate their caches
-      const findRelatedQuery = `
-        SELECT DISTINCT ?relatedEntity WHERE {
-          {
-            <${sanitizeSparqlUri(entityUri)}> ?p ?relatedEntity .
-            FILTER (isIRI(?relatedEntity))
-          }
-          UNION
-          {
-            ?relatedEntity ?p2 <${sanitizeSparqlUri(entityUri)}> .
-          }
-        }
-      `;
-      const relatedEntities = await client.query(findRelatedQuery);
-      const affectedEntityUris = new Set<string>();
-      relatedEntities.results.bindings.forEach((binding) => {
-        if (binding.relatedEntity?.value) {
-          affectedEntityUris.add(binding.relatedEntity.value);
-        }
-      });
-
       const deleteQuery = buildEntityDeletion(
         entityUri,
         await detectAnnotationSyntax(config),
       );
       await client.update(deleteQuery);
 
-      invalidateEntityCaches(
-        queryClient,
-        config.url,
-        classUri,
-        undefined,
-        affectedEntityUris,
-      );
+      invalidateAfterWrite(queryClient);
 
       if (isRecording) {
         logEvent({ type: "entity_deleted", entityUri, classUri });

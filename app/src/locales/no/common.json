@@ -155,7 +155,8 @@
     "switchEntityMessage": "Den gjeldende entiteten har ulagrede endringer. Hvis du fortsetter, blir de forkastet.",
     "switchEntityConfirm": "Forkast og fortsett",
     "dataRefreshed": "Data oppdatert",
-    "refreshFailed": "Oppdatering feilet: {{message}}"
+    "refreshFailed": "Oppdatering feilet: {{message}}",
+    "refreshNotSaved": "Endringene dine kunne ikke lagres, så dataene ble ikke oppdatert: {{reason}}"
   },
   "wizard": {
     "steps": {
@@ -331,5 +332,19 @@
     "reset": "Vis alt igjen",
     "done": "Ferdig",
     "visible": "Vises i resultatene"
+  },
+  "loadError": {
+    "retry": "Prøv igjen",
+    "network": "Får ikke kontakt med databasen. Sjekk at den kjører, og at adressen i Innstillinger er riktig.",
+    "unauthorized": "Databasen krever brukernavn og passord. Legg dem inn i Innstillinger.",
+    "forbidden": "Databasen avviste tilgangen. Sjekk innloggingen i Innstillinger, eller be den som drifter databasen, om tilgang.",
+    "tooLarge": "Databasen brukte opp tiden eller minnet på denne forespørselen. Prøv igjen, eller be om mindre, for eksempel med et filter.",
+    "server": "Databasen meldte en feil, så dataene kunne ikke lastes.",
+    "unknown": "Dataene kunne ikke lastes."
+  },
+  "tabError": {
+    "title": "Noe gikk galt her",
+    "message": "Denne fanen kunne ikke vises på grunn av en feil. Endringer du ikke hadde lagret i den, er tapt. Databasen er ikke berørt.",
+    "reload": "Last siden på nytt"
   }
 }

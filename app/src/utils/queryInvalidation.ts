@@ -1,92 +1,72 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { Query, QueryClient } from "@tanstack/react-query";
 
 /**
  * Query key roots that represent schema/ontology data, not entity data.
- * These are excluded from invalidateAllEntityData so a user-initiated
- * refresh doesn't pointlessly re-fetch rarely-changing schema queries.
+ * These are left alone by a refresh and after a save, so neither pointlessly
+ * re-fetches rarely-changing schema queries.
  */
 const SCHEMA_QUERY_KEYS = new Set([
   "rdf-classes",
   "rdf-properties",
   "rdf-object-properties",
+  "sort-key-properties",
   "wemi-properties",
   "agent-properties",
   "related-work-properties",
   "related-expression-properties",
   "related-manifestation-properties",
+  "relationshipList",
 ]);
 
+/** What the search indexes can do: a refresh asks again, a save cannot have changed it. */
+const INDEX_QUERY_KEYS = new Set(["entity-index-available", "sortAvailable"]);
+
+/** Entity data, and schema queries that failed: those have nothing worth keeping. */
+const isRefreshable = (query: Query): boolean => {
+  const root = query.queryKey[0];
+  if (typeof root !== "string") return false;
+  return !SCHEMA_QUERY_KEYS.has(root) || query.state.status === "error";
+};
+
 /**
- * Invalidates all entity-related caches (entities, labels, counts, search,
- * exports, manifestations, expressions) while leaving schema caches alone.
- * Used by the header Refresh button to pick up changes made by other users
- * sharing the same database.
+ * Reloads all entity-related data (entities, labels, counts, search, exports, lists
+ * opened under a result) while leaving schema caches alone. What is on screen is
+ * fetched now, the rest when it is next shown. Used by the header's Refresh button to
+ * pick up changes made by other users sharing the same database, and after an import.
+ *
+ * Resolves when the data on screen has been fetched, and rejects with the first
+ * error if some of it could not be: the old data then stays on screen, which must not
+ * be reported as refreshed.
  */
-export const invalidateAllEntityData = (queryClient: QueryClient): void => {
-  queryClient.invalidateQueries({
-    predicate: (query) => {
-      const root = query.queryKey[0];
-      return typeof root === "string" && !SCHEMA_QUERY_KEYS.has(root);
-    },
+export const invalidateAllEntityData = async (queryClient: QueryClient): Promise<void> => {
+  await queryClient.invalidateQueries({ predicate: isRefreshable });
+  const failed = queryClient
+    .getQueryCache()
+    .findAll({ type: "active", predicate: isRefreshable })
+    .find((query) => query.state.status === "error");
+  if (failed) throw failed.state.error;
+};
+
+/**
+ * After an entity was saved or deleted. Its title, label, names and links can be part of
+ * any list, count, search result or filter, so everything but the schema is marked
+ * stale. Only what is on screen is fetched again at once.
+ */
+export const invalidateAfterWrite = (queryClient: QueryClient): void => {
+  void queryClient.invalidateQueries({
+    predicate: (query) =>
+      isRefreshable(query) && !INDEX_QUERY_KEYS.has(query.queryKey[0] as string),
   });
 };
 
 /**
- * Invalidates all relevant caches after entity mutations
+ * After the address or the login changed. Queries are cached by address, so without this
+ * a corrected login would change nothing until the page is reloaded. Everything is
+ * asked again, the schema included, while loaded data stays on screen meanwhile
+ * so that unsaved edits keep their form. Requests still running were made with the
+ * old login and are dropped first.
  */
-export const invalidateEntityCaches = (
-  queryClient: QueryClient,
-  endpointUrl: string,
-  classUri: string,
-  entityUri?: string,
-  affectedEntityUris: Set<string> = new Set(),
-): void => {
-  // Invalidate the entities list for this class (legacy + infinite)
-  queryClient.invalidateQueries({
-    queryKey: ["entities-by-class", endpointUrl, classUri],
-  });
-  queryClient.invalidateQueries({
-    queryKey: ["entities-by-class-infinite", endpointUrl, classUri],
-  });
-
-  // Invalidate entity count caches
-  queryClient.invalidateQueries({
-    queryKey: ["entity-count-by-class", endpointUrl, classUri],
-  });
-
-  // Invalidate batched entity label queries (used by ObjectPropertyValue via
-  // useEntityLabels to resolve rdfs:label for URI-typed property values).
-  queryClient.invalidateQueries({
-    queryKey: ["entity-labels-batch", endpointUrl],
-  });
-
-  // Invalidate entities-by-range so entity pickers reflect the latest data (legacy + infinite)
-  queryClient.invalidateQueries({
-    queryKey: ["entities-by-range", endpointUrl],
-  });
-  queryClient.invalidateQueries({
-    queryKey: ["entities-by-range-infinite", endpointUrl],
-  });
-  queryClient.invalidateQueries({
-    queryKey: ["entity-count-by-range", endpointUrl],
-  });
-
-  // Invalidate caches for all affected entities (those in relationships)
-  affectedEntityUris.forEach((affectedUri) => {
-    queryClient.invalidateQueries({
-      queryKey: ["entity", endpointUrl, affectedUri],
-    });
-  });
-
-  // Full-text search results can contain the entity's titles and its
-  // related agents, so they go stale on any save.
-  queryClient.invalidateQueries({ queryKey: ["searchExpressions", endpointUrl] });
-  queryClient.invalidateQueries({ queryKey: ["searchManifestations", endpointUrl] });
-
-  // If a specific entity URI is provided, invalidate its cache
-  if (entityUri) {
-    queryClient.invalidateQueries({
-      queryKey: ["entity", endpointUrl, entityUri],
-    });
-  }
+export const reloadAfterConnectionChange = async (queryClient: QueryClient): Promise<void> => {
+  await queryClient.cancelQueries();
+  await queryClient.invalidateQueries();
 };

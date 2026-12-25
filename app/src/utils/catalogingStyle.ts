@@ -111,6 +111,25 @@ export const applyPreset = (
   showSortKeys: current.showSortKeys,
 });
 
+const sameValue = (a: unknown, b: unknown): boolean =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * What to store when the user changes preferences: the stored ones with only the settings
+ * that were changed. The preferences in use can come partly from a `?style=` link, which
+ * is for the session only and must not be stored along with an unrelated change.
+ */
+export const mergeChangedPreferences = (
+  stored: CatalogingPreferences,
+  inUse: CatalogingPreferences,
+  chosen: CatalogingPreferences,
+): CatalogingPreferences => {
+  const changed = (Object.keys(chosen) as (keyof CatalogingPreferences)[]).filter(
+    (key) => !sameValue(chosen[key], inUse[key]),
+  );
+  return { ...stored, ...Object.fromEntries(changed.map((key) => [key, chosen[key]])) };
+};
+
 /**
  * Applies a `?style=classic|semantic` URL parameter, so a teacher can hand out
  * one link instead of having everyone configure the same thing. The override

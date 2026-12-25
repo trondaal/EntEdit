@@ -3,6 +3,7 @@ import {
   applyPreset,
   applyStyleOverride,
   CLASSIC_PREFERENCES,
+  mergeChangedPreferences,
   presetFor,
   SEMANTIC_PREFERENCES,
   styleOf,
@@ -101,5 +102,30 @@ describe("presetFor", () => {
   it("maps a style name to its preferences", () => {
     expect(presetFor("classic")).toEqual(CLASSIC_PREFERENCES);
     expect(presetFor("semantic")).toEqual(SEMANTIC_PREFERENCES);
+  });
+});
+
+describe("mergeChangedPreferences", () => {
+  // Stored: semantic. The link ?style=classic makes the session classic.
+  const stored = SEMANTIC_PREFERENCES;
+  const inUse = applyStyleOverride(stored, "?style=classic");
+
+  it("does not store the style of a link along with another change", () => {
+    const merged = mergeChangedPreferences(stored, inUse, { ...inUse, showSortKeys: true });
+    expect(merged).toEqual({ ...stored, showSortKeys: true });
+  });
+
+  it("stores a style the user chooses in such a session", () => {
+    const custom = { ...stored, requireLabel: false };
+    expect(mergeChangedPreferences(custom, inUse, applyPreset("semantic", inUse))).toEqual(SEMANTIC_PREFERENCES);
+  });
+
+  it("compares the hidden relationships by content", () => {
+    const uris = ["http://example.org/p"];
+    const merged = mergeChangedPreferences({ ...stored, hiddenRelationships: uris }, inUse, {
+      ...inUse,
+      hiddenRelationships: [...inUse.hiddenRelationships],
+    });
+    expect(merged.hiddenRelationships).toEqual(uris);
   });
 });

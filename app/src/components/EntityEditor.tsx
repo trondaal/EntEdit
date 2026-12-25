@@ -26,6 +26,7 @@ import {
   useRelatedManifestationProperties
 } from "../hooks/useRelationshipQueries";
 import LabelManager from "./LabelManager";
+import LoadError from "./LoadError";
 import TurtleExportDialog from "./TurtleExportDialog";
 import EntityEditorHeader from "./EntityEditorHeader";
 import DataPropertiesSection from "./DataPropertiesSection";
@@ -35,7 +36,7 @@ import { isValidUri, formatLabel, generateEntityUri } from "../utils/labelUtils"
 import { useTurtleExportQuery } from "../hooks/useTurtleExportQuery";
 import { EntityLabelsProvider, useEntityLabels, type EntityLabelsMap } from "../hooks/useEntityLabels";
 import { PropertyViewContext, usePropertyViewState } from "../hooks/usePropertyView";
-import { useEntityQuery } from "../hooks/useEntityQueries";
+import { useEntityQuery, type LoadedEntity } from "../hooks/useEntityQueries";
 import { useSortKeyProperties } from "../hooks/useSchemaQueries";
 import { useEntityMutations } from "../hooks/useEntityMutations";
 import { useLogging } from "../hooks/useLogging";
@@ -48,6 +49,17 @@ import { visibleCount } from "../utils/propertyView";
 const EMPTY_ENTITY_LABELS: EntityLabelsMap = new Map();
 const NO_PROPERTIES: RdfProperty[] = [];
 
+/** What the editor needs of a query it cannot show the form without. */
+interface RequiredQuery {
+  isLoading: boolean;
+  /** Failed with nothing loaded earlier to show instead */
+  isLoadingError: boolean;
+  error: Error | null;
+  refetch: () => unknown;
+}
+
+type PropertiesQuery = RequiredQuery & { data?: RdfProperty[] };
+
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 
 interface EntityEditorProps {
@@ -55,17 +67,16 @@ interface EntityEditorProps {
   classUri: string;
   className: string | null;
   entityUri: string | null;
-  properties: RdfProperty[];
-  objectProperties: RdfProperty[];
-  propertiesLoading: boolean;
-  objectPropertiesLoading: boolean;
+  propertiesQuery: PropertiesQuery;
+  objectPropertiesQuery: PropertiesQuery;
   selectedLanguage: string;
   preferences: CatalogingPreferences;
   /** Called after a successful save; `savedEntityUri` is set for a new entity. */
   onEntitySaved: (saved?: { entityUri: string; isNew: boolean }) => void;
   onEntityDeselected?: () => void;
   onEditingChange?: (isEditing: boolean) => void;
-  onRegisterSave?: (handler: (() => Promise<void>) | null) => void;
+  /** The handler resolves to null once saved, or to the reason it was not. */
+  onRegisterSave?: (handler: (() => Promise<string | null>) | null) => void;
   onRegisterDiscard?: (handler: (() => void) | null) => void;
 }
 
@@ -74,10 +85,8 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
   classUri,
   className,
   entityUri,
-  properties,
-  objectProperties,
-  propertiesLoading,
-  objectPropertiesLoading,
+  propertiesQuery,
+  objectPropertiesQuery,
   selectedLanguage,
   preferences,
   onEntitySaved,
@@ -88,30 +97,30 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
 }) => {
   const { t } = useTranslation("entityEditor");
 
+  const { data: properties = NO_PROPERTIES } = propertiesQuery;
+  const { data: objectProperties = NO_PROPERTIES } = objectPropertiesQuery;
+
   // Fetch properties for the specialized sections
-  const { data: wemiProperties = [], isLoading: wemiPropertiesLoading } =
-    useWEMIProperties(config, classUri, selectedLanguage);
-  const { data: agentProperties = [], isLoading: agentPropertiesLoading } =
-    useAgentProperties(config, classUri, selectedLanguage);
+  const wemiQuery = useWEMIProperties(config, classUri, selectedLanguage);
+  const { data: wemiProperties = NO_PROPERTIES } = wemiQuery;
+  const agentQuery = useAgentProperties(config, classUri, selectedLanguage);
+  const { data: agentProperties = NO_PROPERTIES } = agentQuery;
 
   // The sort key section (sort title, name, date) when the setting shows it.
   // Only shown keys are written on save: hidden ones stay as they are.
-  const { data: sortKeyProperties = NO_PROPERTIES } = useSortKeyProperties(
-    config,
-    classUri,
-    selectedLanguage,
-  );
+  const sortKeyQuery = useSortKeyProperties(config, classUri, selectedLanguage);
+  const { data: sortKeyProperties = NO_PROPERTIES } = sortKeyQuery;
   const shownSortKeys = preferences.showSortKeys ? sortKeyProperties : NO_PROPERTIES;
   const managedDataProperties = useMemo(
     () => (shownSortKeys.length > 0 ? [...properties, ...shownSortKeys] : properties),
     [properties, shownSortKeys],
   );
-  const { data: relatedWorkProperties = [], isLoading: relatedWorkPropertiesLoading } =
-    useRelatedWorkProperties(config, classUri, selectedLanguage);
-  const { data: relatedExpressionProperties = [], isLoading: relatedExpressionPropertiesLoading } =
-    useRelatedExpressionProperties(config, classUri, selectedLanguage);
-  const { data: relatedManifestationProperties = [], isLoading: relatedManifestationPropertiesLoading } =
-    useRelatedManifestationProperties(config, classUri, selectedLanguage);
+  const relatedWorkQuery = useRelatedWorkProperties(config, classUri, selectedLanguage);
+  const { data: relatedWorkProperties = NO_PROPERTIES } = relatedWorkQuery;
+  const relatedExpressionQuery = useRelatedExpressionProperties(config, classUri, selectedLanguage);
+  const { data: relatedExpressionProperties = NO_PROPERTIES } = relatedExpressionQuery;
+  const relatedManifestationQuery = useRelatedManifestationProperties(config, classUri, selectedLanguage);
+  const { data: relatedManifestationProperties = NO_PROPERTIES } = relatedManifestationQuery;
 
   const { logEvent } = useLogging();
   const [entityData, setEntityData] = useState<Record<string, OrderedValue[]>>({});
@@ -135,10 +144,34 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     Array<{ id: string; value: string; language: string }>
   >([]);
 
-  const { data: existingEntity, isLoading: entityLoading } = useEntityQuery(
-    config,
-    entityUri,
-  );
+  const entityQuery = useEntityQuery(config, entityUri);
+  const { data: existingEntity, dataUpdatedAt: entityLoadedAt } = entityQuery;
+  // The version the form was filled from: what the user's changes are compared with, and
+  // what a save checks for conflicts against. A version fetched while the user is editing
+  // (a refresh, another save) must not take its place, or a change someone else made
+  // would pass for what the form started from and be overwritten without a word.
+  const [baseline, setBaseline] = useState<LoadedEntity | null>(null);
+  // Set by a save until the saved version is loaded: that one is the new baseline
+  // even if the user has started editing again in the meantime
+  const savedVersionPendingRef = useRef(false);
+
+  // The form can be neither shown nor saved until all of this is there: without the
+  // properties it would lack fields, without the entity it would look empty
+  const requiredQueries: RequiredQuery[] = [
+    entityQuery,
+    propertiesQuery,
+    objectPropertiesQuery,
+    wemiQuery,
+    agentQuery,
+    relatedWorkQuery,
+    relatedExpressionQuery,
+    relatedManifestationQuery,
+    ...(preferences.showSortKeys ? [sortKeyQuery] : []),
+  ];
+  // Without a class there is no form to fill; the class list says what is wrong
+  const failedQueries = classUri ? requiredQueries.filter((query) => query.isLoadingError) : [];
+  const isLoadingAny = requiredQueries.some((query) => query.isLoading);
+  const formUnavailable = isLoadingAny || failedQueries.length > 0;
 
   // Mirror isEditing/isDirty into refs so the sync effect below can read
   // committed values without depending on them — we want the effect to
@@ -157,12 +190,17 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
   useEffect(() => {
     if (existingEntity) {
       // Don't overwrite in-progress edits when cache invalidation refreshes the data
-      if (isEditingRef.current && isDirtyRef.current) return;
+      if (isEditingRef.current && isDirtyRef.current) {
+        if (savedVersionPendingRef.current) setBaseline(existingEntity);
+        return;
+      }
+      setBaseline(existingEntity);
       setEntityData(existingEntity.data);
       setIsEditing(false);
       setIsDirty(false);
       setEntityLabels(existingEntity.labels || []);
     } else if (!entityUri) {
+      setBaseline(null);
       setEntityData({});
       setIsEditing(true);
       setIsDirty(false);
@@ -171,6 +209,12 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     }
   }, [existingEntity, entityUri]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // After the effect above, which reads the flag; by time, since a save that stored
+  // nothing new loads an identical version, which does not run that effect
+  useEffect(() => {
+    savedVersionPendingRef.current = false;
+  }, [entityLoadedAt]);
 
   // Section configurations for the object property groups
   const objectPropertySections = useMemo(() => [
@@ -292,6 +336,7 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
   // up to the parent so the entity list can refresh.
   const handleSaveSuccess = useCallback(
     ({ isNew, savedEntityUri }: { isNew: boolean; savedEntityUri: string }) => {
+      savedVersionPendingRef.current = true;
       setIsEditing(false);
       setIsDirty(false);
       // Rows left empty, and repeats of a value already recorded, were not
@@ -323,6 +368,7 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     saveError,
     deleteError,
     clearSaveError,
+    clearDeleteError,
   } = useEntityMutations({
     config,
     classUri,
@@ -330,7 +376,7 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     customEntityUri,
     entityData,
     entityLabels,
-    existingEntity,
+    existingEntity: baseline,
     properties: managedDataProperties,
     objectPropertyUris,
     onSaveSuccess: handleSaveSuccess,
@@ -379,17 +425,19 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     if (!isDirty) return false;
     const dataChanged =
       JSON.stringify(pruneEmptyValues(entityData)) !==
-      JSON.stringify(pruneEmptyValues(existingEntity?.data ?? {}));
+      JSON.stringify(pruneEmptyValues(baseline?.data ?? {}));
     const labelsOf = (labels: Array<{ value: string; language: string }>) =>
       JSON.stringify(
         labels
           .filter((l) => l.value.trim())
           .map((l) => ({ value: l.value, language: l.language })),
       );
-    return dataChanged || labelsOf(entityLabels) !== labelsOf(existingEntity?.labels ?? []);
-  }, [isDirty, entityData, entityLabels, existingEntity]);
+    return dataChanged || labelsOf(entityLabels) !== labelsOf(baseline?.labels ?? []);
+  }, [isDirty, entityData, entityLabels, baseline]);
 
-  const saveBlockedReason = entityUri
+  const saveBlockedReason = formUnavailable
+    ? t("tooltips.notLoaded")
+    : entityUri
     ? (hasEffectiveChanges ? null : t("tooltips.noChanges"))
     : !hasContent
       ? t("tooltips.nothingToSave")
@@ -401,14 +449,6 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     if (saveBlockedReason) return;
     handleSave();
   }, [saveBlockedReason, handleSave]);
-
-  // Register/unregister handleSave with the parent so the header Refresh
-  // button can offer a "Save & refresh" option when there are unsaved edits.
-  useEffect(() => {
-    if (!onRegisterSave) return;
-    onRegisterSave(isDirty && !saveBlockedReason ? handleSave : null);
-    return () => onRegisterSave(null);
-  }, [isDirty, saveBlockedReason, handleSave, onRegisterSave]);
 
   const getGraphUrl = useMemo(
     () => entityUri ? getGraphVisualizationUrl(config.url, entityUri) : null,
@@ -595,10 +635,28 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     logEvent({ type: "edit_cancelled", entityUri, classUri, hadChanges: isDirtyRef.current });
     setIsEditing(false);
     setIsDirty(false);
+    // Back to the version loaded last, which can be newer than the one edited
+    setBaseline(existingEntity ?? null);
     setEntityData(existingEntity?.data || {});
     setEntityLabels(existingEntity?.labels || []);
     setDiscardDialogOpen(false);
-  }, [existingEntity, logEvent, entityUri, classUri]);
+    clearSaveError(); // it was about the edits just dropped
+  }, [existingEntity, logEvent, entityUri, classUri, clearSaveError]);
+
+  // "Save & refresh" in the header: what cannot be saved has to be said, or the
+  // user is told that all went well. Edits that change nothing are simply dropped.
+  const saveForRefresh = useCallback(async (): Promise<string | null> => {
+    if (!saveBlockedReason) return handleSave();
+    if (formUnavailable || !entityUri || hasEffectiveChanges) return saveBlockedReason;
+    performCancel();
+    return null;
+  }, [saveBlockedReason, handleSave, formUnavailable, entityUri, hasEffectiveChanges, performCancel]);
+
+  useEffect(() => {
+    if (!onRegisterSave) return;
+    onRegisterSave(isDirty ? saveForRefresh : null);
+    return () => onRegisterSave(null);
+  }, [isDirty, saveForRefresh, onRegisterSave]);
 
   // Register/unregister discard handler so the header Refresh button's
   // "Discard & refresh" option can drop unsaved edits before invalidation.
@@ -611,13 +669,13 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
   const handleCancel = useCallback(() => {
     const dataChanged =
       JSON.stringify(entityData) !==
-      JSON.stringify(existingEntity?.data ?? {});
+      JSON.stringify(baseline?.data ?? {});
     const labelsChanged =
       JSON.stringify(
         entityLabels.map((l) => ({ value: l.value, language: l.language })),
       ) !==
       JSON.stringify(
-        (existingEntity?.labels ?? []).map((l) => ({
+        (baseline?.labels ?? []).map((l) => ({
           value: l.value,
           language: l.language,
         })),
@@ -627,8 +685,11 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     } else {
       performCancel();
     }
-  }, [entityData, entityLabels, existingEntity, performCancel]);
-  const handleDeleteDialog = useCallback(() => setDeleteDialogOpen(true), []);
+  }, [entityData, entityLabels, baseline, performCancel]);
+  const handleDeleteDialog = useCallback(() => {
+    clearDeleteError(); // of an earlier attempt
+    setDeleteDialogOpen(true);
+  }, [clearDeleteError]);
   const handleEditLabels = useCallback(() => setLabelManagerOpen(true), []);
 
   // Turtle export
@@ -642,16 +703,6 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
     addProperty(propertyUri);
     setSelectedProperty("");
   }, [addProperty]);
-
-  const isLoadingAny =
-    entityLoading ||
-    propertiesLoading ||
-    objectPropertiesLoading ||
-    wemiPropertiesLoading ||
-    agentPropertiesLoading ||
-    relatedWorkPropertiesLoading ||
-    relatedExpressionPropertiesLoading ||
-    relatedManifestationPropertiesLoading;
 
   if (isLoadingAny) {
     return (
@@ -681,6 +732,19 @@ const EntityEditor: React.FC<EntityEditorProps> = ({
           <Skeleton variant="rounded" height={40} sx={{ mb: 1.5 }} />
           <Skeleton variant="rounded" height={40} />
         </Box>
+      </Paper>
+    );
+  }
+
+  // Not an empty form: that would look like an entity without values
+  if (failedQueries.length > 0) {
+    return (
+      <Paper elevation={1} sx={{ height: { xs: "auto", md: "100%" } }}>
+        <LoadError
+          error={failedQueries[0].error}
+          onRetry={() => failedQueries.forEach((query) => void query.refetch())}
+          note={isDirty ? t("messages.editsKept") : undefined}
+        />
       </Paper>
     );
   }

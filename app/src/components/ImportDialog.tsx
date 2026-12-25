@@ -18,7 +18,6 @@ import { useSnackbar } from "notistack";
 import { useQueryClient } from "@tanstack/react-query";
 import type { SparqlEndpointConfig } from "../types/sparql";
 import { SparqlClient, SparqlError } from "../utils/sparqlClient";
-import { invalidateAllEntityData } from "../utils/queryInvalidation";
 import { dataGraphOf } from "../utils/dataGraph";
 
 const ACCEPTED_EXTENSIONS = [".ttl", ".ttls", ".nt", ".rdf"] as const;
@@ -86,7 +85,8 @@ const ImportDialog: React.FC<ImportDialogProps> = ({
     try {
       const client = new SparqlClient(config);
       await client.import(file, ctype, graphUri);
-      invalidateAllEntityData(queryClient);
+      // Everything, the schema included: the file can hold vocabulary, such as labels
+      void queryClient.invalidateQueries();
       enqueueSnackbar(
         t("dialogs.import.success", { filename: file.name }),
         { variant: "success", autoHideDuration: 4000 },

@@ -7,7 +7,6 @@ import {
   ListItemText,
   ListItemButton,
   CircularProgress,
-  Alert,
   Box,
   TextField,
   Tooltip,
@@ -35,6 +34,7 @@ import {
 } from "../hooks/useEntityQueries";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import EntityEditor from "./EntityEditor";
+import LoadError from "./LoadError";
 import { formatLabel, formatEntityListLabel } from "../utils/labelUtils";
 import { useLogging } from "../hooks/useLogging";
 import type { CatalogingPreferences } from "../utils/catalogingStyle";
@@ -44,7 +44,7 @@ interface EntityBrowserProps {
   selectedLanguage: string;
   preferences: CatalogingPreferences;
   onEditingChange?: (isEditing: boolean) => void;
-  onRegisterSave?: (handler: (() => Promise<void>) | null) => void;
+  onRegisterSave?: (handler: (() => Promise<string | null>) | null) => void;
   onRegisterDiscard?: (handler: (() => void) | null) => void;
 }
 
@@ -84,26 +84,30 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
     data: classes,
     isLoading: classesLoading,
     error: classesError,
+    refetch: refetchClasses,
   } = useRdfClasses(config, selectedLanguage);
 
-  const { data: properties, isLoading: propertiesLoading } = useRdfProperties(
+  const propertiesQuery = useRdfProperties(
     config,
     selectedClass || undefined,
     selectedLanguage,
   );
 
-  const { data: objectProperties, isLoading: objectPropertiesLoading } =
-    useRdfObjectProperties(
-      config,
-      selectedClass || undefined,
-      selectedLanguage,
-    );
+  const objectPropertiesQuery = useRdfObjectProperties(
+    config,
+    selectedClass || undefined,
+    selectedLanguage,
+  );
 
   // Infinite paginated entity query (server-side filter via debounced value)
   const {
     data: entitiesData,
-    isLoading: entitiesLoading,
+    // Also while the check for the entity index is still running, not only the list itself
+    isPending: entitiesLoading,
+    error: entitiesError,
+    refetch: refetchEntities,
     isFetchingNextPage,
+    isFetchNextPageError,
     hasNextPage,
     fetchNextPage,
   } = useInfiniteEntitiesByClass(
@@ -150,11 +154,11 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
     (e: React.UIEvent<HTMLDivElement>) => {
       const { scrollHeight, scrollTop, clientHeight } = e.currentTarget;
       const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      if (distanceFromBottom < 200 && hasNextPage && !isFetchingNextPage) {
+      if (distanceFromBottom < 200 && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
         fetchNextPage();
       }
     },
-    [hasNextPage, isFetchingNextPage, fetchNextPage],
+    [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage],
   );
 
   // Every navigation that replaces the editor's content goes through this
@@ -220,14 +224,6 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
     return { text: formatCount(totalCount, locale), exact: formatCountExact(totalCount, locale) };
   }, [selectedClass, debouncedFilter, filteredCount, totalCount, t, i18n.language]);
 
-  if (classesError) {
-    return (
-      <Alert severity="error" sx={{ mt: 2 }}>
-        Failed to connect to SPARQL endpoint: {(classesError as Error).message}
-      </Alert>
-    );
-  }
-
   return (
     <Box>
       <Box
@@ -282,6 +278,8 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
               <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
                 <CircularProgress />
               </Box>
+            ) : classesError && !classes ? (
+              <LoadError error={classesError} onRetry={() => void refetchClasses()} />
             ) : !classes || classes.length === 0 ? (
               <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
                 {t("messages.noClassesFound")}
@@ -389,6 +387,8 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
               <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
                 <CircularProgress />
               </Box>
+            ) : entitiesError && !entitiesData ? (
+              <LoadError error={entitiesError} onRetry={() => void refetchEntities()} />
             ) : entities.length === 0 ? (
               <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
                 {entityFilter
@@ -471,6 +471,9 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
                     <CircularProgress size={20} />
                   </Box>
                 )}
+                {isFetchNextPageError && !isFetchingNextPage && (
+                  <LoadError error={entitiesError} onRetry={() => void fetchNextPage()} />
+                )}
               </Box>
             )}
           </Paper>
@@ -488,10 +491,8 @@ const EntityBrowser: React.FC<EntityBrowserProps> = ({
               ? formatLabel(classes?.find((c) => c.uri === selectedClass)?.label, selectedClass)
               : null}
             entityUri={selectedEntity}
-            properties={properties || []}
-            objectProperties={objectProperties || []}
-            propertiesLoading={propertiesLoading}
-            objectPropertiesLoading={objectPropertiesLoading}
+            propertiesQuery={propertiesQuery}
+            objectPropertiesQuery={objectPropertiesQuery}
             selectedLanguage={selectedLanguage}
             preferences={preferences}
             onEntitySaved={(saved) => {

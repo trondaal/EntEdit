@@ -138,6 +138,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     data: searchData,
     isLoading: searchLoading,
     error: searchError,
+    refetch: searchRefetch,
     hasNextPage: searchHasNextPage,
     isFetchingNextPage: searchIsFetchingNextPage,
     fetchNextPage: searchFetchNextPage,
@@ -165,6 +166,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     data: manifestationSearchData,
     isLoading: manifestationSearchLoading,
     error: manifestationSearchError,
+    refetch: manifestationSearchRefetch,
     hasNextPage: manifestationHasNextPage,
     isFetchingNextPage: manifestationIsFetchingNextPage,
     fetchNextPage: manifestationFetchNextPage,
@@ -177,6 +179,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
     data: workSearchData,
     isLoading: workSearchLoading,
     error: workSearchError,
+    refetch: workSearchRefetch,
     hasNextPage: workHasNextPage,
     isFetchingNextPage: workIsFetchingNextPage,
     fetchNextPage: workFetchNextPage,
@@ -429,6 +432,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
               fuzzy={manifestationSearchData?.pages[0]?.fuzzy ?? false}
               searchLoading={manifestationSearchLoading}
               searchError={manifestationSearchError as Error | null}
+              onRetry={() => void manifestationSearchRefetch()}
               emptyPrompt={t("search.enterSearchQueryManifestations")}
               renderResult={(result) => (
                 <ManifestationSearchResult
@@ -454,6 +458,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
               fuzzy={searchData?.pages[0]?.fuzzy ?? false}
               searchLoading={searchLoading}
               searchError={searchError as Error | null}
+              onRetry={() => void searchRefetch()}
               emptyPrompt={t("search.enterSearchQuery")}
               renderResult={(result) => (
                 <Expression
@@ -479,6 +484,7 @@ const SearchInterface: React.FC<SearchInterfaceProps> = ({
               fuzzy={workSearchData?.pages[0]?.fuzzy ?? false}
               searchLoading={workSearchLoading}
               searchError={workSearchError as Error | null}
+              onRetry={() => void workSearchRefetch()}
               emptyPrompt={t("search.enterSearchQueryWorks")}
               renderResult={(result) => (
                 <Work

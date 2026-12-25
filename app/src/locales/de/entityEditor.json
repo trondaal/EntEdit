@@ -35,7 +35,8 @@
     "valueLanguage": "Sprache",
     "noLanguage": "Keine Sprache",
     "collapseAll": "Die Werte aller Eigenschaften ausblenden",
-    "expandAll": "Die Werte aller Eigenschaften anzeigen"
+    "expandAll": "Die Werte aller Eigenschaften anzeigen",
+    "notLoaded": "Warten Sie, bis das Formular geladen ist"
   },
   "messages": {
     "noLabel": "Keine Bezeichnung",
@@ -64,7 +65,8 @@
     "uriInUse": "Dieser Identifikator wird bereits von „{{label}}“ ({{types}}) verwendet. Wählen Sie einen anderen Identifikator oder öffnen Sie die vorhandene Entität aus der Liste.",
     "saveConflict": "Jemand anderes hat diese Entität geändert, während Sie sie bearbeitet haben ({{properties}}). Laden Sie mit „Aktualisieren“ die andere Fassung und nehmen Sie Ihre Änderungen dann erneut vor.",
     "invalidUri": "Das ist keine gültige URI",
-    "duplicateValue": "Für diese Eigenschaft bereits erfasst – wird beim Speichern entfernt"
+    "duplicateValue": "Für diese Eigenschaft bereits erfasst – wird beim Speichern entfernt",
+    "editsKept": "Ihre nicht gespeicherten Änderungen bleiben erhalten."
   },
   "labelManager": {
     "title": "Bezeichnungen verwalten",

@@ -155,7 +155,8 @@
     "switchEntityMessage": "Die aktuelle Entität hat ungespeicherte Änderungen. Wenn Sie fortfahren, werden sie verworfen.",
     "switchEntityConfirm": "Verwerfen und fortfahren",
     "dataRefreshed": "Daten aktualisiert",
-    "refreshFailed": "Aktualisierung fehlgeschlagen: {{message}}"
+    "refreshFailed": "Aktualisierung fehlgeschlagen: {{message}}",
+    "refreshNotSaved": "Ihre Änderungen konnten nicht gespeichert werden, daher wurden die Daten nicht aktualisiert: {{reason}}"
   },
   "wizard": {
     "steps": {
@@ -331,5 +332,19 @@
     "reset": "Wieder alles anzeigen",
     "done": "Fertig",
     "visible": "In den Ergebnissen angezeigt"
+  },
+  "loadError": {
+    "retry": "Erneut versuchen",
+    "network": "Die Datenbank ist nicht erreichbar. Prüfen Sie, ob sie läuft und ob die Adresse in den Einstellungen stimmt.",
+    "unauthorized": "Die Datenbank verlangt Benutzername und Passwort. Geben Sie beides in den Einstellungen ein.",
+    "forbidden": "Die Datenbank hat den Zugriff verweigert. Prüfen Sie die Anmeldung in den Einstellungen oder bitten Sie die Betreiber der Datenbank um Zugriff.",
+    "tooLarge": "Der Datenbank sind bei dieser Anfrage Zeit oder Speicher ausgegangen. Versuchen Sie es erneut oder fragen Sie weniger ab, zum Beispiel mit einem Filter.",
+    "server": "Die Datenbank hat einen Fehler gemeldet, die Daten konnten nicht geladen werden.",
+    "unknown": "Die Daten konnten nicht geladen werden."
+  },
+  "tabError": {
+    "title": "Hier ist etwas schiefgelaufen",
+    "message": "Dieser Reiter konnte wegen eines Fehlers nicht angezeigt werden. Nicht gespeicherte Änderungen darin sind verloren. Die Datenbank ist nicht betroffen.",
+    "reload": "Seite neu laden"
   }
 }

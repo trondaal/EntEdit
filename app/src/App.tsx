@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
@@ -6,13 +6,14 @@ import { CssBaseline, Box, CircularProgress, Typography, Tabs, Tab } from "@mui/
 import { useTranslation } from "react-i18next";
 import { SnackbarProvider } from "notistack";
 import { queryClient } from "./utils/queryClient";
-import { invalidateAllEntityData } from "./utils/queryInvalidation";
+import { invalidateAllEntityData, reloadAfterConnectionChange } from "./utils/queryInvalidation";
 import { LoggingProvider } from "./contexts/LoggingContext";
 import { useLogging } from "./hooks/useLogging";
 import { ResultDisplayContext } from "./hooks/useResultDisplay";
 import { toResultColors } from "./utils/resultColors";
 import { diffEndpoint, diffPreferences } from "./utils/interactionLog";
 import AppHeader from "./components/AppHeader";
+import TabErrorBoundary from "./components/TabErrorBoundary";
 import { isSupportedLanguage } from "./utils/sparqlFragments";
 import RelationshipVisibilityDialog from "./components/RelationshipVisibilityDialog";
 const EntityBrowser = lazy(() => import("./components/EntityBrowser"));
@@ -30,6 +31,7 @@ import {
 } from "./utils/configManager";
 import {
   applyStyleOverride,
+  mergeChangedPreferences,
   DEFAULT_PREFERENCES,
   type CatalogingPreferences,
 } from "./utils/catalogingStyle";
@@ -206,6 +208,17 @@ const theme = createTheme({
   },
 });
 
+/** One tab: an error in it, or its code still loading, leaves the rest of the app alone. */
+function TabContent({ children, onError }: { children: ReactNode; onError?: () => void }) {
+  return (
+    <TabErrorBoundary onError={onError}>
+      <Suspense fallback={<Box sx={{ display: "flex", justifyContent: "center", pt: 8 }}><CircularProgress /></Box>}>
+        {children}
+      </Suspense>
+    </TabErrorBoundary>
+  );
+}
+
 function App() {
   return (
     <LoggingProvider>
@@ -226,10 +239,10 @@ function AppInner() {
   // EntityEditor registers/unregisters these based on its dirty state, so the
   // header Refresh button can offer "Save & refresh" and "Discard & refresh"
   // without prop-drilling the editor's mutators back up through the tree.
-  const saveHandlerRef = useRef<(() => Promise<void>) | null>(null);
+  const saveHandlerRef = useRef<(() => Promise<string | null>) | null>(null);
   const discardHandlerRef = useRef<(() => void) | null>(null);
   const registerEditorSave = useCallback(
-    (handler: (() => Promise<void>) | null) => {
+    (handler: (() => Promise<string | null>) | null) => {
       saveHandlerRef.current = handler;
     },
     [],
@@ -241,21 +254,40 @@ function AppInner() {
     [],
   );
   const { logEvent, isRecording } = useLogging();
-  const handleRefresh = useCallback(async (saveFirst: boolean) => {
+  // Resolves to null when refreshed, or to the reason the edits could not be saved first: then
+  // nothing is reloaded. Rejects when the data could not be fetched.
+  const handleRefresh = useCallback(async (saveFirst: boolean): Promise<string | null> => {
     logEvent({
       type: "data_refreshed",
       savedFirst: saveFirst,
       discardedEdits: !saveFirst && discardHandlerRef.current !== null,
     });
     if (saveFirst) {
-      if (saveHandlerRef.current) await saveHandlerRef.current();
+      const notSaved = saveHandlerRef.current ? await saveHandlerRef.current() : null;
+      if (notSaved) return notSaved;
     } else if (discardHandlerRef.current) {
       // Dirty + user chose Discard: reset editor state so the refetched data
       // is actually shown (EntityEditor guards against clobbering unsaved edits).
       discardHandlerRef.current();
     }
-    invalidateAllEntityData(queryClient);
+    await invalidateAllEntityData(queryClient);
+    return null;
   }, [logEvent]);
+
+  // Queries are cached by address, so a changed login has to ask again by itself. In an
+  // effect, once the queries on screen have been given the new login.
+  const connection = appConfig?.isConfigured
+    ? JSON.stringify([appConfig.endpoint.url, appConfig.endpoint.username, appConfig.endpoint.password])
+    : null;
+  const previousConnectionRef = useRef(connection);
+  useEffect(() => {
+    const previous = previousConnectionRef.current;
+    previousConnectionRef.current = connection;
+    if (previous === null || previous === connection) return;
+    // Back in the setup wizard, nothing is on screen and nothing loaded is worth keeping
+    if (connection === null) queryClient.clear();
+    else void reloadAfterConnectionChange(queryClient);
+  }, [connection]);
 
   // Ask the browser to confirm reload/close while the editor has unsaved edits
   useEffect(() => {
@@ -373,7 +405,16 @@ function AppInner() {
       }
       setAppConfig({ ...appConfig, endpoint: newConfig, preferences });
       if (!linkedEndpointUrl) {
-        saveConfiguration(newConfig, appConfig.language, preferences);
+        // A language or style from the link (?lang=, ?style=) is for this session, so only
+        // what the user changed here is stored on top of the stored settings
+        const stored = loadConfiguration();
+        saveConfiguration(
+          newConfig,
+          stored?.language ?? appConfig.language,
+          stored
+            ? mergeChangedPreferences(stored.preferences, appConfig.preferences, preferences)
+            : preferences,
+        );
       }
     }
   };
@@ -498,10 +539,10 @@ function AppInner() {
                 </Box>
 
                 <Box component="main" sx={{ py: 3, flexGrow: 1 }}>
-                  <Suspense fallback={<Box sx={{ display: "flex", justifyContent: "center", pt: 8 }}><CircularProgress /></Box>}>
                     {/* Kept mounted while hidden so switching to Search doesn't
                         discard unsaved edits or the selected class/entity. */}
                     <Box hidden={activeTab !== 0}>
+                      <TabContent onError={() => setIsEditorDirty(false)}>
                       <EntityBrowser
                         config={appConfig.endpoint}
                         selectedLanguage={appConfig.language}
@@ -510,8 +551,10 @@ function AppInner() {
                         onRegisterSave={registerEditorSave}
                         onRegisterDiscard={registerEditorDiscard}
                       />
+                      </TabContent>
                     </Box>
                     {activeTab === 1 && showSearchTab && (
+                      <TabContent>
                       <ResultDisplayContext.Provider value={resultDisplay}>
                         <SearchInterface
                           config={appConfig.endpoint}
@@ -519,8 +562,8 @@ function AppInner() {
                           onOpenRelationships={() => setRelationshipsOpen(true)}
                         />
                       </ResultDisplayContext.Provider>
+                      </TabContent>
                     )}
-                  </Suspense>
                 </Box>
               </Box>
             </Box>

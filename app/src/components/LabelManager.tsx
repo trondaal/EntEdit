@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -103,6 +103,16 @@ const LabelManager: React.FC<LabelManagerProps> = ({
   const { t } = useTranslation("entityEditor");
   const [labels, setLabels] = useState<LabelEntry[]>(initialLabels);
   const [error, setError] = useState<string | null>(null);
+  // A label can be stored in a language the interface does not have, which must be shown too
+  const languages = useMemo(
+    () => [
+      ...new Set<string>([
+        ...SUPPORTED_LANGUAGES,
+        ...initialLabels.map((label) => label.language).filter(Boolean),
+      ]),
+    ],
+    [initialLabels],
+  );
   const newRowRef = useRef<HTMLInputElement>(null);
 
   // Only sync from parent when the dialog opens, not on every parent re-render,
@@ -241,7 +251,7 @@ const LabelManager: React.FC<LabelManagerProps> = ({
                   sx={{ minWidth: 80 }}
                 >
                   <MenuItem value=""><em>—</em></MenuItem>
-                  {SUPPORTED_LANGUAGES.map((lang) => (
+                  {languages.map((lang) => (
                     <MenuItem key={lang} value={lang}>
                       {lang.toUpperCase()}
                     </MenuItem>

@@ -8,6 +8,7 @@ import {
   Alert,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import LoadError from "./LoadError";
 
 /** Result list of a search tab; each tab renders its own kind of result. */
 interface ResultSetProps<T extends { uri: string }> {
@@ -20,7 +21,9 @@ interface ResultSetProps<T extends { uri: string }> {
   fuzzy: boolean;
   searchResults: T[];
   searchLoading: boolean;
+  /** Why the search failed, or its next page when there are results already */
   searchError: Error | null;
+  onRetry: () => void;
   /** Shown before anything is searched for */
   emptyPrompt: string;
   renderResult: (result: T) => ReactNode;
@@ -39,6 +42,7 @@ const ResultSet = <T extends { uri: string }>({
   fuzzy,
   searchLoading,
   searchError,
+  onRetry,
   emptyPrompt,
   renderResult,
   headerAction,
@@ -53,11 +57,11 @@ const ResultSet = <T extends { uri: string }>({
     (e: React.UIEvent<HTMLUListElement>) => {
       const { scrollHeight, scrollTop, clientHeight } = e.currentTarget;
       const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      if (distanceFromBottom < 300 && hasNextPage && !isFetchingNextPage) {
+      if (distanceFromBottom < 300 && hasNextPage && !isFetchingNextPage && !searchError) {
         onFetchNextPage();
       }
     },
-    [hasNextPage, isFetchingNextPage, onFetchNextPage],
+    [hasNextPage, isFetchingNextPage, searchError, onFetchNextPage],
   );
 
   return (
@@ -97,17 +101,13 @@ const ResultSet = <T extends { uri: string }>({
 
       <Box sx={{ height: 8, flexShrink: 0, bgcolor: "background.default" }} />
 
-      {searchError && (
-        <Alert severity="error" sx={{ m: 2 }}>
-          {t("search.searchFailed")}
-        </Alert>
-      )}
-
       {!searchQuery && !filtered ? (
         <Box sx={{ p: 3, textAlign: "center", color: "text.secondary" }}>
           {emptyPrompt}
         </Box>
-      ) : searchError ? null : searchLoading ? (
+      ) : searchError && searchResults.length === 0 ? (
+        <LoadError error={searchError} onRetry={onRetry} note={t("search.searchFailed")} />
+      ) : searchLoading ? (
         <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
           <CircularProgress />
         </Box>
@@ -146,6 +146,9 @@ const ResultSet = <T extends { uri: string }>({
             <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
               <CircularProgress size={24} />
             </Box>
+          )}
+          {searchError && hasNextPage && !isFetchingNextPage && (
+            <LoadError error={searchError} onRetry={onFetchNextPage} />
           )}
         </List>
         </>

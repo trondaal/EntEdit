@@ -35,7 +35,8 @@
     "valueLanguage": "Språk",
     "noLanguage": "Uten språk",
     "collapseAll": "Skjul verdiene til alle egenskaper",
-    "expandAll": "Vis verdiene til alle egenskaper"
+    "expandAll": "Vis verdiene til alle egenskaper",
+    "notLoaded": "Vent til skjemaet er lastet"
   },
   "messages": {
     "noLabel": "Ingen label",
@@ -64,7 +65,8 @@
     "uriInUse": "Denne identifikatoren er allerede i bruk av «{{label}}» ({{types}}). Velg en annen identifikator, eller åpne den eksisterende entiteten fra listen.",
     "saveConflict": "Noen andre har endret denne entiteten mens du redigerte den ({{properties}}). Bruk Oppdater for å hente deres versjon, og gjør endringene dine på nytt.",
     "invalidUri": "Dette er ikke en gyldig URI",
-    "duplicateValue": "Allerede registrert for denne egenskapen — den fjernes når du lagrer"
+    "duplicateValue": "Allerede registrert for denne egenskapen — den fjernes når du lagrer",
+    "editsKept": "Endringene du ikke har lagret, er beholdt."
   },
   "labelManager": {
     "title": "Administrer labels",

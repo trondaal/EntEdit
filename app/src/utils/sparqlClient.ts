@@ -53,6 +53,13 @@ export function isResourceLimitError(error: unknown): boolean {
   );
 }
 
+/**
+ * HTTP Basic credentials, encoded as UTF-8 like browsers do. `btoa` alone takes
+ * only Latin-1: it threw on other characters and sent æ, ø and å as single bytes.
+ */
+const encodeCredentials = (username: string, password: string): string =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(`${username}:${password}`)));
+
 export class SparqlClient {
   private config: SparqlEndpointConfig;
 
@@ -76,10 +83,8 @@ export class SparqlClient {
   private buildHeaders(base: Record<string, string>): Record<string, string> {
     const headers = { ...base };
     if (this.config.username && this.config.password) {
-      const encodedAuth = btoa(
-        `${this.config.username}:${this.config.password}`,
-      );
-      headers["Authorization"] = `Basic ${encodedAuth}`;
+      headers["Authorization"] =
+        `Basic ${encodeCredentials(this.config.username, this.config.password)}`;
     }
     return headers;
   }

@@ -21,6 +21,7 @@ import {
   useInfiniteEntitiesByRange,
   useEntityCountByRange,
 } from "../hooks/useEntityQueries";
+import LoadError from "./LoadError";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { extractUriFragment, formatEntityListLabel } from "../utils/labelUtils";
 
@@ -51,8 +52,11 @@ const EntityPickerPanel: React.FC<EntityPickerPanelProps> = ({
 
   const {
     data: entitiesData,
-    isLoading,
+    isPending,
+    error,
+    refetch,
     isFetchingNextPage,
+    isFetchNextPageError,
     hasNextPage,
     fetchNextPage,
   } = useInfiniteEntitiesByRange(
@@ -98,11 +102,11 @@ const EntityPickerPanel: React.FC<EntityPickerPanelProps> = ({
     (e: React.UIEvent<HTMLDivElement>) => {
       const { scrollHeight, scrollTop, clientHeight } = e.currentTarget;
       const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      if (distanceFromBottom < 200 && hasNextPage && !isFetchingNextPage) {
+      if (distanceFromBottom < 200 && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
         fetchNextPage();
       }
     },
-    [hasNextPage, isFetchingNextPage, fetchNextPage],
+    [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage],
   );
 
   if (!rangeUri) {
@@ -126,7 +130,7 @@ const EntityPickerPanel: React.FC<EntityPickerPanelProps> = ({
     );
   }
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <Box
         sx={{ mb: 2, p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}
@@ -200,7 +204,9 @@ const EntityPickerPanel: React.FC<EntityPickerPanelProps> = ({
       </Box>
 
       {/* Entity list */}
-      {entities.length === 0 && !isFetchingNextPage ? (
+      {error && !entitiesData ? (
+        <LoadError error={error} onRetry={() => void refetch()} />
+      ) : entities.length === 0 && !isFetchingNextPage ? (
         <Box sx={{ p: 2, textAlign: "center", color: "text.secondary" }}>
           <Typography variant="body2">
             {filter
@@ -269,6 +275,9 @@ const EntityPickerPanel: React.FC<EntityPickerPanelProps> = ({
             <Box sx={{ display: "flex", justifyContent: "center", py: 1 }}>
               <CircularProgress size={16} />
             </Box>
+          )}
+          {isFetchNextPageError && !isFetchingNextPage && (
+            <LoadError error={error} onRetry={() => void fetchNextPage()} />
           )}
         </Box>
       )}
