@@ -744,6 +744,9 @@ password. `--per-repo N` makes N users per repository: member *m* of group *g* t
 shuffled index `m * last_group + g - 1`, so raising N keeps existing names but adding
 groups moves them; an existing user without `READ_REPO_<repo>` is reported, not
 skipped, to catch exactly that. Users are created with `POST /rest/security/users/<name>`
+The marker means *complete*: neither this script nor the Docker init (`import-types.sh`) writes
+it when a file or connector failed, and an unanswered marker query stops them, never counts as
+"not initialized" (it once led straight to `CLEAR ALL`). Only `FORCE_REINIT=1` clears data.
 (`ROLE_USER`, `READ_REPO_<id>`, `WRITE_REPO_<id>`); the admin check uses the
 admin-only `/rest/security/users`, because `/rest/security` answers anonymously.
 

@@ -253,13 +253,21 @@ create_repo() {
   return 0
 }
 
-marker_present() {
+# Prints "true" or "false", or "unknown" when GraphDB gave no proper answer. An error is
+# not a "no": importing into a repository in use would bring back deleted example data.
+marker_state() {
   local repo="$1" ask response
   ask="ASK { GRAPH <${INIT_MARKER_GRAPH}> { <${INIT_MARKER_SUBJ}> <${INIT_MARKER_PRED}> ?v } }"
-  response="$(api -G "${BASE_URL}/repositories/${repo}" \
+  response="$(api -f -G "${BASE_URL}/repositories/${repo}" \
     --data-urlencode "query=${ask}" \
     -H "Accept: application/sparql-results+json" || true)"
-  printf '%s' "$response" | grep -q '"boolean"[[:space:]]*:[[:space:]]*true'
+  if printf '%s' "$response" | grep -q '"boolean"[[:space:]]*:[[:space:]]*true'; then
+    echo true
+  elif printf '%s' "$response" | grep -q '"boolean"[[:space:]]*:[[:space:]]*false'; then
+    echo false
+  else
+    echo unknown
+  fi
 }
 
 sparql_update() {
@@ -284,8 +292,9 @@ import_file() {
   [ "$code" = "204" ]
 }
 
+# Fails when any file did
 import_dir() {
-  local repo="$1" dir="$2" graph="${3:-}" file filename ctype label
+  local repo="$1" dir="$2" graph="${3:-}" file filename ctype label failed=0
   label="(default graph)"
   [ -n "$graph" ] && label="(data graph)"
   while IFS= read -r file; do
@@ -301,33 +310,43 @@ import_dir() {
       echo "OK"
     else
       echo "FAILED"
+      failed=1
     fi
   done < <(find "$dir" -type f \( -name '*.ttl' -o -name '*.nt' -o -name '*.rdf' \) | sort)
+  [ "$failed" = 0 ]
 }
 
 # The vocabularies (each folder in its own named graph) and the search connectors
 # are installed by tools/install-vocabularies.sh, the same script one runs to
-# update an existing repository.
+# update an existing repository. --merge because a repository gets here only when it is
+# new, forced, or left incomplete by an earlier run: the installer would otherwise skip a
+# half-loaded graph as "already has content". Fails when the installer reports a problem.
 install_with_script() {
   local repo="$1"; shift
-  local merge=()
-  [ "$FORCE" = 1 ] && merge=(--merge)
   GRAPHDB_USER="$GDB_USER" GRAPHDB_PASSWORD="$GDB_PASS" \
     "${SCRIPT_DIR}/install-vocabularies.sh" -e "${BASE_URL}/repositories/${repo}" \
-      --types "$TYPES_DIR" --connectors "$SPARQL_DIR" ${merge[@]+"${merge[@]}"} "$@" \
-    2>&1 | sed 's/^/    /' || warn "  The installer reported problems for ${repo} (see above)"
+      --types "$TYPES_DIR" --connectors "$SPARQL_DIR" --merge "$@" \
+    2>&1 | sed 's/^/    /' && return 0
+  warn "  The installer reported problems for ${repo} (see above)"
+  return 1
 }
 
+# Fails, without writing the marker, when any part did, so that the next run tries again
 initialize_repo() {
-  local repo="$1" timestamp
+  local repo="$1" timestamp complete=1
   log "  Importing type files..."
-  install_with_script "$repo" --skip-connectors
+  install_with_script "$repo" --skip-connectors || complete=0
   if [ "$INCLUDE_TESTDATA" = 1 ]; then
     log "  Importing test data..."
-    import_dir "$repo" "$TESTDATA_DIR" "$DATA_GRAPH"
+    import_dir "$repo" "$TESTDATA_DIR" "$DATA_GRAPH" || complete=0
   fi
   log "  Running full-text connector queries..."
-  install_with_script "$repo" --skip-vocabularies
+  install_with_script "$repo" --skip-vocabularies || complete=0
+
+  if [ "$complete" = 0 ]; then
+    warn "  ${repo} is incomplete and not marked as initialized. Run the same command again to retry."
+    return 1
+  fi
 
   timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   if sparql_update "$repo" \
@@ -335,6 +354,7 @@ initialize_repo() {
     log "  Init marker written (${timestamp})."
   else
     warn "  Could not write init marker for ${repo}"
+    return 1
   fi
 }
 
@@ -373,14 +393,26 @@ for repo in "${REPOS[@]}"; do
     fi
   fi
 
-  if [ "$FORCE" != 1 ] && marker_present "$repo"; then
-    log "  Already initialized (init marker present) — skipping import. Use --force to re-import."
-    SKIPPED+=("$repo")
-    continue
+  if [ "$FORCE" != 1 ]; then
+    case "$(marker_state "$repo")" in
+      true)
+        log "  Already initialized (init marker present) — skipping import. Use --force to re-import."
+        SKIPPED+=("$repo")
+        continue
+        ;;
+      unknown)
+        warn "  GraphDB did not answer whether ${repo} is initialized; left as it is."
+        FAILED+=("$repo")
+        continue
+        ;;
+    esac
   fi
 
-  initialize_repo "$repo"
-  INITIALIZED+=("$repo")
+  if initialize_repo "$repo"; then
+    INITIALIZED+=("$repo")
+  else
+    FAILED+=("$repo")
+  fi
 done
 
 # ---------------------------------------------------------------------------

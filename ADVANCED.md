@@ -37,7 +37,12 @@ it can be reloaded; the examples go into `http://entedit.org/data`, with everyth
 create, and are deleted in the editor when they are not wanted), and creates the Lucene
 full-text indexes. It then writes a marker
 triple, so later restarts skip the import. To wipe the data and import again,
-restart that service with `FORCE_REINIT=1`.
+restart that service with `FORCE_REINIT=1`; nothing else makes it delete data.
+
+If a file or an index fails, the service lists what failed, writes no marker and exits with an
+error, and the next `up` tries again: it reloads the vocabulary graphs, and imports the examples
+only when the data graph is empty. If GraphDB does not answer whether the repository is
+initialised, the service stops without changing anything.
 
 If full-text search ever misses entities that clearly match — or returns them
 inconsistently between identical searches — the Lucene index is out of step with
@@ -398,7 +403,9 @@ and given the Lucene connectors; example data is imported only with `--testdata`
 To create repositories with exact names instead (for example `EntEdit` and a
 repository called `examples`), give `-r`/`--name` once per repository in place of
 `-p` and `-n`: `./tools/create-repos.sh -e http://localhost:7200 -r EntEdit -r examples
---testdata`. Repositories already carrying the init marker are skipped unless `--force`. When
+--testdata`. Repositories already carrying the init marker are skipped unless `--force`. A
+repository where something failed gets no marker and is listed as failed; run the same command
+again to retry it. When
 GraphDB security is enabled, the script merges read and write authorities for the
 new repositories into the server's free-access list, so users need no login. Run
 `--help` for all options.
