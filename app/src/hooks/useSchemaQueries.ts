@@ -63,6 +63,41 @@ export const useRdfClasses = (
   });
 };
 
+/**
+ * The data properties of a class: those whose domain is the class or one of its
+ * superclasses, or every data property when no class is given. The domain must not be
+ * OPTIONAL when there is a class: GraphDB 12 can then start from the superclasses and
+ * keep a property of another class, because its domain merely fails to match, so a
+ * person was offered the titles of works.
+ */
+export const buildDataPropertiesQuery = (
+  classUri: string | undefined,
+  language: string,
+): string => `
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX owl: <http://www.w3.org/2002/07/owl#>
+    PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+    PREFIX entedit: <http://oslomet.no/abi/vocab#>
+
+    SELECT DISTINCT ?property ?label ?domain ?range ?order ?linguistic
+    WHERE {
+      ?property a rdf:Property .
+      ?property entedit:status "data property" .
+      ?property entedit:order ?order
+      OPTIONAL { ?property entedit:linguistic ?linguistic }
+      ${createSchemaLabelFragment("?property", language)}
+
+      ${
+        classUri
+          ? `?property rdfs:domain ?domain .
+      <${sanitizeSparqlUri(classUri)}> rdfs:subClassOf* ?domain .`
+          : "OPTIONAL { ?property rdfs:domain ?domain }"
+      }
+      OPTIONAL { ?property rdfs:range ?range }
+    }
+    ORDER BY ?order ?label ?property
+  `;
+
 // Retrieve all data properties for a given class
 export const useRdfProperties = (
   config: SparqlEndpointConfig,
@@ -73,26 +108,7 @@ export const useRdfProperties = (
     queryKey: ["rdf-properties", config.url, classUri, language],
     queryFn: async ({ signal }): Promise<RdfProperty[]> => {
       const client = new SparqlClient(config);
-      const query = `
-        PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-        PREFIX owl: <http://www.w3.org/2002/07/owl#>
-        PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-        PREFIX entedit: <http://oslomet.no/abi/vocab#>
-
-        SELECT DISTINCT ?property ?label ?domain ?range ?order ?linguistic
-        WHERE {
-          ?property a rdf:Property .
-          ?property entedit:status "data property" .
-          ?property entedit:order ?order
-          OPTIONAL { ?property entedit:linguistic ?linguistic }
-          ${createSchemaLabelFragment("?property", language)}
-
-          OPTIONAL { ?property rdfs:domain ?domain }
-          OPTIONAL { ?property rdfs:range ?range }
-          ${classUri ? `<${sanitizeSparqlUri(classUri)}> rdfs:subClassOf* ?domain .` : ""}
-        }
-        ORDER BY ?order ?label ?property
-      `;
+      const query = buildDataPropertiesQuery(classUri, language);
 
       const response = await client.query(query, { signal });
       return dedupeByUri(

@@ -433,6 +433,12 @@ wherever values are listed:
   join). Instead give each block its own link and variable, and group
   subqueries by the scoped entity (see the work blocks in
   `buildExpressionDetailQuery`)
+- Never bind a variable in an `OPTIONAL` and restrict it afterwards: with
+  `OPTIONAL { ?property rdfs:domain ?domain } <class> rdfs:subClassOf* ?domain`, GraphDB 12.0
+  can start from the class and keep every property whose domain does not match, so persons
+  were offered the text fields of all classes. It depends on the surrounding patterns (moving
+  another `OPTIONAL` hid it), so a variant that works proves nothing. Make the restricted
+  pattern required (`buildDataPropertiesQuery`)
 - Keep grouped subqueries out of `OPTIONAL` blocks that can stand alone as a query:
   GraphDB 10.8.4 left the `OPTIONAL { SELECT … GROUP BY }` of the collection lookup
   unbound in the publication search (no `collectionCount`, so a collection was not
@@ -738,6 +744,9 @@ Each repository is created from `docker/graphdb/repositories/EntEdit/config.ttl`
 (repository ID and label substituted), loaded with `database/types`, and given the
 Lucene connectors from `database/lucene_connectors`; test data is imported only with
 `--testdata`. Repositories carrying the init marker are skipped unless `--force`.
+The marker means *complete*: neither this script nor the Docker init (`import-types.sh`) writes
+it when a file or connector failed, and an unanswered marker query stops them, never counts as
+"not initialized" (it once led straight to `CLEAR ALL`). Only `FORCE_REINIT=1` clears data.
 When GraphDB security is enabled, the script merges `READ_REPO_`/`WRITE_REPO_`
 authorities for the new repositories into the server's free-access list so users
 need no login (`--access read|write|none`). Run `--help` for all options.
@@ -750,9 +759,6 @@ password. `--per-repo N` makes N users per repository: member *m* of group *g* t
 shuffled index `m * last_group + g - 1`, so raising N keeps existing names but adding
 groups moves them; an existing user without `READ_REPO_<repo>` is reported, not
 skipped, to catch exactly that. Users are created with `POST /rest/security/users/<name>`
-The marker means *complete*: neither this script nor the Docker init (`import-types.sh`) writes
-it when a file or connector failed, and an unanswered marker query stops them, never counts as
-"not initialized" (it once led straight to `CLEAR ALL`). Only `FORCE_REINIT=1` clears data.
 (`ROLE_USER`, `READ_REPO_<id>`, `WRITE_REPO_<id>`); the admin check uses the
 admin-only `/rest/security/users`, because `/rest/security` answers anonymously.
 
